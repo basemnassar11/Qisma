@@ -75,6 +75,37 @@ test('soft-deleted bills are not listed', function () {
         ->assertInertia(fn (Assert $page) => $page->has('bills.data', 0));
 });
 
+test('the index carries the month total and the viewer\'s share of it', function () {
+    $me = Member::factory()->create(['user_id' => $this->user->id]);
+    $other = Member::factory()->create();
+    $mine = Bill::factory()->create(['amount' => 10000, 'bill_date' => '2026-12-05', 'category' => 'water']);
+    BillShare::factory()->for($mine)->for($me)->create(['bps' => 4000, 'amount' => 4000]);
+    BillShare::factory()->for($mine)->for($other)->create(['bps' => 6000, 'amount' => 6000]);
+    $notMine = Bill::factory()->create(['amount' => 2500, 'bill_date' => '2026-12-06', 'category' => 'water']);
+    BillShare::factory()->for($notMine)->for($other)->create(['bps' => 10000, 'amount' => 2500]);
+    Bill::factory()->create(['amount' => 999, 'bill_date' => '2026-11-06']);
+    Bill::factory()->create(['amount' => 777, 'bill_date' => '2026-12-06', 'category' => 'internet']);
+
+    $this->actingAs($this->user)->get(route('bills.index', ['category' => 'water']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('my_member_id', $me->id)
+            ->where('totals.all', 12500)
+            ->where('totals.mine', 4000)
+            ->where('bills.data.0.my_share', null)
+            ->where('bills.data.1.my_share', 4000));
+});
+
+test('a viewer without a member gets no personal figures', function () {
+    Bill::factory()->create(['amount' => 500, 'bill_date' => '2026-12-05']);
+
+    $this->actingAs($this->user)->get(route('bills.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('my_member_id', null)
+            ->where('totals.all', 500)
+            ->where('totals.mine', null)
+            ->where('bills.data.0.my_share', null));
+});
+
 test('the detail page shows the payer and every share', function () {
     $payer = Member::factory()->create(['name' => 'Mahmoud']);
     $other = Member::factory()->create(['name' => 'Sara']);
@@ -87,6 +118,7 @@ test('the detail page shows the payer and every share', function () {
     $this->actingAs($this->user)->get(route('bills.show', $bill))
         ->assertInertia(fn (Assert $page) => $page
             ->component('bills/Show')
+            ->where('my_member_id', null)
             ->where('bill.amount', 10001)
             ->where('bill.notes', 'Late fee included')
             ->where('bill.payer.name', 'Mahmoud')

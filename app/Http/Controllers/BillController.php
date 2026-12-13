@@ -10,6 +10,7 @@ use App\Http\Requests\StoreBillRequest;
 use App\Http\Requests\UpdateBillRequest;
 use App\Ledger\Hundredths;
 use App\Models\Bill;
+use App\Models\BillShare;
 use App\Models\Member;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,16 +27,28 @@ class BillController extends Controller
         $month = $request->month();
         $category = $request->validated('category');
 
-        $bills = Bill::query()
-            ->with('payer:id,name')
+        $myId = $request->user()->member?->id;
+
+        $filtered = Bill::query()
             ->inMonth($month)
-            ->when($category, fn ($query) => $query->where('category', $category))
+            ->when($category, fn ($query) => $query->where('category', $category));
+
+        $bills = (clone $filtered)
+            ->with('payer:id,name')
+            ->when($myId, fn ($query) => $query->withSum(['shares as my_share' => fn ($q) => $q->where('member_id', $myId)], 'amount'))
             ->orderByDesc('bill_date')->orderByDesc('id')
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (Bill $bill) => $bill->toRow());
+            ->through(fn (Bill $bill) => [...$bill->toRow(), 'my_share' => $bill->my_share === null ? null : (int) $bill->my_share]);
 
         return Inertia::render('bills/Index', [
+            'my_member_id' => $myId,
+            'totals' => [
+                'all' => (int) (clone $filtered)->sum('amount'),
+                'mine' => $myId ? (int) BillShare::where('member_id', $myId)
+                    ->whereIn('bill_id', (clone $filtered)->select('id'))
+                    ->sum('amount') : null,
+            ],
             'bills' => $bills,
             'filters' => ['month' => $month, 'category' => $category],
             'categories' => $this->categories(),
@@ -107,6 +120,7 @@ class BillController extends Controller
         $bill->load(['payer:id,name', 'creator:id,name', 'shares.member:id,name']);
 
         return Inertia::render('bills/Show', [
+            'my_member_id' => $request->user()->member?->id,
             'can' => [
                 'update' => $request->user()->can('update', $bill),
                 'delete' => $request->user()->can('delete', $bill),

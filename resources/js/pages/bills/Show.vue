@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Trash2 } from '@lucide/vue';
+import { computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
@@ -19,6 +20,7 @@ defineOptions({
 });
 
 const props = defineProps<{
+    my_member_id: number | null;
     can: { update: boolean; delete: boolean };
     bill: {
         id: number;
@@ -37,6 +39,15 @@ const props = defineProps<{
 
 const { t, money, percent } = useI18n();
 
+// The viewer's own Share leads; the rest keep their saved order.
+const shares = computed(() =>
+    [...props.bill.shares].sort(
+        (a, b) =>
+            Number(b.member.id === props.my_member_id) -
+            Number(a.member.id === props.my_member_id),
+    ),
+);
+
 function remove() {
     if (window.confirm(t('bills.confirm_delete'))) {
         router.delete(destroy(props.bill.id));
@@ -50,7 +61,7 @@ function remove() {
     <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
         <div>
             <div class="flex items-start justify-between gap-4">
-                <h2 class="text-xl font-semibold tracking-tight">
+                <h2 class="text-xl font-semibold tracking-tight break-words">
                     {{ bill.title }}
                 </h2>
                 <div class="flex shrink-0 items-center gap-1">
@@ -80,37 +91,99 @@ function remove() {
                     </Button>
                 </div>
             </div>
-            <p class="mt-1 text-2xl font-semibold" dir="auto">
-                {{ money(bill.amount) }}
-            </p>
-            <div
-                class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+            <p
+                class="mt-1 text-[clamp(1.75rem,9vw,2.25rem)] font-semibold tracking-tight tabular-nums"
             >
-                <Badge variant="secondary">{{
-                    t(`bills.category.${bill.category}`)
-                }}</Badge>
-                <span dir="ltr">{{ bill.bill_date }}</span>
+                <span dir="ltr">{{ money(bill.amount) }}</span>
+            </p>
+            <p
+                class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
+            >
                 <span>{{
                     t('bills.detail.paid_by', { name: bill.payer.name })
                 }}</span>
-                <span v-if="bill.created_by">{{
-                    t('bills.detail.created_by', { name: bill.created_by })
-                }}</span>
-            </div>
+                <span aria-hidden="true">·</span>
+                <span dir="ltr">{{ bill.bill_date }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ t(`bills.category.${bill.category}`) }}</span>
+            </p>
             <p v-if="bill.notes" class="mt-3 text-sm whitespace-pre-line">
                 {{ bill.notes }}
             </p>
         </div>
 
-        <section v-if="bill.receipt">
-            <h3 class="mb-2 text-base font-medium">
+        <section class="space-y-2">
+            <h3 class="font-semibold">
+                {{ t('bills.detail.shares') }}
+                <span class="text-sm font-normal text-muted-foreground">
+                    · {{ t(`bills.split.${bill.split_mode}`) }}
+                </span>
+            </h3>
+            <ul class="divide-y rounded-xl border">
+                <li
+                    v-for="share in shares"
+                    :key="share.member.id"
+                    class="flex items-center justify-between gap-4 px-4 py-3"
+                    :data-test="
+                        share.member.id === my_member_id
+                            ? 'my-share'
+                            : undefined
+                    "
+                >
+                    <div class="min-w-0">
+                        <p
+                            class="flex items-center gap-2"
+                            :class="
+                                share.member.id === my_member_id
+                                    ? 'font-semibold'
+                                    : 'font-medium'
+                            "
+                        >
+                            <span class="truncate">{{
+                                share.member.name
+                            }}</span>
+                            <Badge
+                                v-if="share.member.id === my_member_id"
+                                variant="secondary"
+                            >
+                                {{ t('bills.detail.you') }}
+                            </Badge>
+                        </p>
+                        <p class="text-sm text-muted-foreground tabular-nums">
+                            <span dir="ltr">{{ percent(share.bps) }}</span>
+                        </p>
+                    </div>
+                    <span
+                        class="tabular-nums"
+                        :class="
+                            share.member.id === my_member_id
+                                ? 'font-semibold'
+                                : 'font-medium'
+                        "
+                    >
+                        <span dir="ltr">{{ money(share.amount) }}</span>
+                    </span>
+                </li>
+                <li
+                    class="flex items-center justify-between gap-4 bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+                >
+                    <span>{{ t('bills.detail.total') }}</span>
+                    <span class="tabular-nums">
+                        <span dir="ltr">{{ money(bill.amount) }}</span>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <section v-if="bill.receipt" class="space-y-2">
+            <h3 class="font-semibold">
                 {{ t('bills.field.receipt') }}
             </h3>
             <a
                 :href="bill.receipt.url"
                 target="_blank"
                 rel="noopener"
-                class="block"
+                class="block w-fit"
                 data-test="receipt-link"
             >
                 <img
@@ -125,37 +198,13 @@ function remove() {
             </a>
         </section>
 
-        <section>
-            <h3 class="mb-2 text-base font-medium">
-                {{ t('bills.detail.shares') }}
-                <span class="text-sm font-normal text-muted-foreground">
-                    · {{ t(`bills.split.${bill.split_mode}`) }}
-                </span>
-            </h3>
-            <ul class="divide-y rounded-xl border">
-                <li
-                    v-for="share in bill.shares"
-                    :key="share.member.id"
-                    class="flex items-center justify-between gap-4 px-4 py-3"
-                >
-                    <div class="min-w-0">
-                        <p class="truncate font-medium">
-                            {{ share.member.name }}
-                        </p>
-                        <p class="text-sm text-muted-foreground" dir="ltr">
-                            {{ percent(share.bps) }}
-                        </p>
-                    </div>
-                    <span class="font-medium" dir="auto">{{
-                        money(share.amount)
-                    }}</span>
-                </li>
-            </ul>
-        </section>
+        <p v-if="bill.created_by" class="text-sm text-muted-foreground">
+            {{ t('bills.detail.created_by', { name: bill.created_by }) }}
+        </p>
 
         <Link
             :href="index()"
-            class="text-sm text-muted-foreground underline underline-offset-4"
+            class="w-fit text-sm text-muted-foreground underline underline-offset-4"
         >
             {{ t('bills.detail.back') }}
         </Link>

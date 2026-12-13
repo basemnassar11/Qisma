@@ -42,100 +42,97 @@ const amount = ref(props.values.amount);
 <template>
     <Form
         v-bind="form"
-        class="flex flex-col gap-4"
+        class="flex flex-col gap-6"
         v-slot="{ errors, processing }"
     >
         <div class="grid gap-2">
-            <Label for="title">{{ t('bills.field.title') }}</Label>
+            <Label for="amount">{{
+                t('bills.field.amount', { currency })
+            }}</Label>
             <Input
-                id="title"
-                name="title"
-                :default-value="values.title"
+                id="amount"
+                name="amount"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                class="h-12 text-start text-2xl font-semibold tabular-nums md:text-2xl"
+                placeholder="0.00"
+                v-model="amount"
                 required
-                maxlength="255"
+                :autofocus="values.amount === ''"
             />
-            <InputError :message="errors.title" />
+            <InputError :message="errors.amount" />
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4">
             <div class="grid gap-2">
-                <Label for="amount">{{
-                    t('bills.field.amount', { currency })
-                }}</Label>
+                <Label for="title">{{ t('bills.field.title') }}</Label>
                 <Input
-                    id="amount"
-                    name="amount"
-                    type="text"
-                    inputmode="decimal"
-                    dir="ltr"
-                    class="text-start"
-                    placeholder="0.00"
-                    v-model="amount"
+                    id="title"
+                    name="title"
+                    :default-value="values.title"
                     required
+                    maxlength="255"
                 />
-                <InputError :message="errors.amount" />
+                <InputError :message="errors.title" />
             </div>
 
-            <div class="grid gap-2">
-                <Label for="bill_date">{{ t('bills.field.date') }}</Label>
-                <Input
-                    id="bill_date"
-                    name="bill_date"
-                    type="date"
-                    :default-value="values.bill_date"
-                    required
-                />
-                <InputError :message="errors.bill_date" />
-            </div>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div class="grid gap-2">
-                <Label for="category">{{ t('bills.field.category') }}</Label>
-                <NativeSelect id="category" name="category" v-model="category">
-                    <option
-                        v-for="value in categories"
-                        :key="value"
-                        :value="value"
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="paid_by_member_id">{{
+                        t('bills.field.payer')
+                    }}</Label>
+                    <NativeSelect
+                        id="paid_by_member_id"
+                        name="paid_by_member_id"
+                        v-model="payer"
+                        required
                     >
-                        {{ t(`bills.category.${value}`) }}
-                    </option>
-                </NativeSelect>
-                <InputError :message="errors.category" />
-            </div>
+                        <option v-for="m in members" :key="m.id" :value="m.id">
+                            {{ m.name }}
+                            {{
+                                m.is_active
+                                    ? ''
+                                    : `(${t('members.status.inactive')})`
+                            }}
+                        </option>
+                    </NativeSelect>
+                    <InputError :message="errors.paid_by_member_id" />
+                </div>
 
-            <div class="grid gap-2">
-                <Label for="paid_by_member_id">{{
-                    t('bills.field.payer')
-                }}</Label>
-                <NativeSelect
-                    id="paid_by_member_id"
-                    name="paid_by_member_id"
-                    v-model="payer"
-                    required
-                >
-                    <option v-for="m in members" :key="m.id" :value="m.id">
-                        {{ m.name }}
-                        {{
-                            m.is_active
-                                ? ''
-                                : `(${t('members.status.inactive')})`
-                        }}
-                    </option>
-                </NativeSelect>
-                <InputError :message="errors.paid_by_member_id" />
-            </div>
-        </div>
+                <div class="grid gap-2">
+                    <Label for="bill_date">{{ t('bills.field.date') }}</Label>
+                    <Input
+                        id="bill_date"
+                        name="bill_date"
+                        type="date"
+                        dir="ltr"
+                        :default-value="values.bill_date"
+                        required
+                    />
+                    <InputError :message="errors.bill_date" />
+                </div>
 
-        <div class="grid gap-2">
-            <Label for="notes">{{ t('bills.field.notes') }}</Label>
-            <Input
-                id="notes"
-                name="notes"
-                :default-value="values.notes"
-                maxlength="2000"
-            />
-            <InputError :message="errors.notes" />
+                <div class="grid gap-2">
+                    <Label for="category">{{
+                        t('bills.field.category')
+                    }}</Label>
+                    <NativeSelect
+                        id="category"
+                        name="category"
+                        v-model="category"
+                    >
+                        <option
+                            v-for="value in categories"
+                            :key="value"
+                            :value="value"
+                        >
+                            {{ t(`bills.category.${value}`) }}
+                        </option>
+                    </NativeSelect>
+                    <InputError :message="errors.category" />
+                </div>
+            </div>
         </div>
 
         <BillSplit
@@ -145,11 +142,29 @@ const amount = ref(props.values.amount);
             :errors="errors"
         />
 
-        <!-- Extension point: the receipt upload (#12) slots in here. -->
-        <slot :errors="errors" />
+        <div class="grid gap-4">
+            <div class="grid gap-2">
+                <Label for="notes">{{ t('bills.field.notes') }}</Label>
+                <Input
+                    id="notes"
+                    name="notes"
+                    :default-value="values.notes"
+                    maxlength="2000"
+                />
+                <InputError :message="errors.notes" />
+            </div>
+
+            <!-- Extension point: the receipt upload (#12) slots in here. -->
+            <slot :errors="errors" />
+        </div>
 
         <div>
-            <Button :disabled="processing" data-test="save-bill-button">
+            <Button
+                size="lg"
+                class="w-full sm:w-auto"
+                :disabled="processing"
+                data-test="save-bill-button"
+            >
                 {{ submitLabel }}
             </Button>
         </div>

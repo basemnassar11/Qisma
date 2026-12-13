@@ -90,44 +90,45 @@ const weights = computed<Map<number, number> | null>(() => {
     return sum > 0 && [...map.values()].every((w) => w > 0) ? map : null;
 });
 
-const preview = computed(() => {
+const preview = computed<Map<number, number>>(() => {
     const total = parseHundredths(props.amount);
 
     if (!total || !weights.value) {
-        return [];
+        return new Map();
     }
 
-    const shares = allocate(
+    return allocate(
         total,
         new Map([...weights.value].sort((a, b) => a[0] - b[0])),
     );
-
-    return [...shares].map(([id, piasters]) => ({
-        id,
-        name: props.members.find((m) => m.id === id)?.name ?? '',
-        piasters,
-    }));
 });
+
+/** The rows the list shows: the Default mode's fixed set, or everyone pickable. */
+const rows = computed(() =>
+    mode.value === 'default' ? defaults.value : pickable.value,
+);
 </script>
 
 <template>
     <fieldset class="grid gap-3">
-        <legend class="mb-1 text-sm font-medium">
+        <legend class="mb-2 text-sm font-medium">
             {{ t('bills.split.mode') }}
         </legend>
 
-        <div class="flex flex-wrap gap-4">
+        <div
+            class="grid w-full grid-cols-3 rounded-lg border p-1 sm:inline-grid sm:w-fit"
+        >
             <label
                 v-for="m in modes"
                 :key="m"
-                class="flex items-center gap-2 text-sm"
+                class="relative rounded-md px-2 py-1.5 text-center text-sm whitespace-nowrap text-muted-foreground transition-colors has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 sm:px-4"
             >
                 <input
                     v-model="mode"
                     type="radio"
                     name="split_mode"
                     :value="m"
-                    class="size-4 accent-primary"
+                    class="sr-only"
                 />
                 {{ t(`bills.split.${m}`) }}
             </label>
@@ -136,33 +137,40 @@ const preview = computed(() => {
             {{ t(`bills.split.${mode}_hint`) }}
         </p>
 
-        <ul v-if="mode !== 'default'" class="grid gap-2">
+        <ul class="divide-y rounded-xl border">
             <li
-                v-for="m in pickable"
+                v-for="m in rows"
                 :key="m.id"
-                class="flex items-center gap-3"
+                class="flex min-h-14 items-center gap-3 px-4 py-2"
+                :class="{
+                    'opacity-60': mode === 'subset' && m.default_bps <= 0,
+                }"
+                :data-test="preview.has(m.id) ? 'split-preview-row' : undefined"
             >
-                <label class="flex flex-1 items-center gap-2 text-sm">
+                <label
+                    v-if="mode !== 'default'"
+                    class="flex min-w-0 flex-1 items-center gap-3 text-sm"
+                >
                     <input
                         v-model="selected"
                         type="checkbox"
                         name="participants[]"
                         :value="m.id"
                         :disabled="mode === 'subset' && m.default_bps <= 0"
-                        class="size-4 accent-primary"
+                        class="size-4 shrink-0 accent-primary"
                     />
-                    {{ m.name }}
-                    <span
-                        v-if="mode === 'subset'"
-                        dir="ltr"
-                        class="text-muted-foreground"
-                    >
-                        {{ percent(m.default_bps) }}
-                    </span>
+                    <span class="truncate font-medium">{{ m.name }}</span>
                 </label>
+                <span
+                    v-else
+                    class="min-w-0 flex-1 truncate text-sm font-medium"
+                >
+                    {{ m.name }}
+                </span>
+
                 <div
                     v-if="mode === 'custom' && selected.includes(m.id)"
-                    class="flex w-28 items-center gap-1"
+                    class="flex w-24 shrink-0 items-center gap-1"
                 >
                     <Input
                         v-model="percentages[m.id]"
@@ -170,26 +178,49 @@ const preview = computed(() => {
                         type="text"
                         inputmode="decimal"
                         dir="ltr"
-                        class="text-start"
+                        class="h-8 text-start tabular-nums"
                         placeholder="0.00"
                         :aria-label="m.name"
                     />
-                    <span>%</span>
+                    <span class="text-sm text-muted-foreground">%</span>
                 </div>
+                <span
+                    v-else-if="mode !== 'custom'"
+                    class="shrink-0 text-sm text-muted-foreground tabular-nums"
+                >
+                    <span dir="ltr">{{
+                        percent(weights?.get(m.id) ?? m.default_bps)
+                    }}</span>
+                </span>
+
+                <span
+                    class="w-28 shrink-0 text-end text-sm font-medium tabular-nums"
+                >
+                    <span v-if="preview.has(m.id)" dir="ltr">{{
+                        money(preview.get(m.id)!)
+                    }}</span>
+                </span>
+            </li>
+            <li
+                v-if="mode === 'custom'"
+                class="flex flex-wrap items-center justify-between gap-x-3 bg-muted/40 px-4 py-3 text-sm"
+                :class="
+                    customValid ? 'text-muted-foreground' : 'text-destructive'
+                "
+                aria-live="polite"
+            >
+                <span>
+                    {{ t('bills.split.total') }}:
+                    <span dir="ltr" class="font-medium tabular-nums">{{
+                        percent(customTotal)
+                    }}</span>
+                </span>
+                <span v-if="!customValid">{{
+                    t('bills.split.must_total')
+                }}</span>
             </li>
         </ul>
 
-        <p
-            v-if="mode === 'custom'"
-            class="text-sm font-medium"
-            :class="customValid ? 'text-green-600' : 'text-destructive'"
-        >
-            {{ t('bills.split.total') }}:
-            <span dir="ltr">{{ percent(customTotal) }}</span>
-            <template v-if="!customValid">
-                · {{ t('bills.split.must_total') }}
-            </template>
-        </p>
         <p
             v-if="mode !== 'default' && selected.length === 0"
             class="text-sm text-destructive"
@@ -200,22 +231,5 @@ const preview = computed(() => {
         <InputError :message="errors.split_mode" />
         <InputError :message="errors.participants" />
         <InputError :message="errors.percentages" />
-
-        <div v-if="preview.length" class="rounded-md border p-3">
-            <p class="mb-2 text-sm font-medium">
-                {{ t('bills.split.preview') }}
-            </p>
-            <ul class="grid gap-1 text-sm">
-                <li
-                    v-for="row in preview"
-                    :key="row.id"
-                    class="flex justify-between"
-                    data-test="split-preview-row"
-                >
-                    <span>{{ row.name }}</span>
-                    <span dir="ltr">{{ money(row.piasters) }}</span>
-                </li>
-            </ul>
-        </div>
     </fieldset>
 </template>

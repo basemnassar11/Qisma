@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Plus } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue';
 import NativeSelect from '@/components/NativeSelect.vue';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useI18n } from '@/composables/useI18n';
 import { create, index, show } from '@/routes/bills';
 
@@ -16,6 +14,7 @@ type BillRow = {
     amount: number;
     bill_date: string;
     payer: string;
+    my_share: number | null;
 };
 
 type PageLink = { url: string | null; label: string; active: boolean };
@@ -27,6 +26,8 @@ defineOptions({
 });
 
 const props = defineProps<{
+    my_member_id: number | null;
+    totals: { all: number; mine: number | null };
     bills: {
         data: BillRow[];
         prev_page_url: string | null;
@@ -54,6 +55,15 @@ function filter(changes: Partial<{ month: string; category: string }>) {
         { preserveScroll: true, preserveState: true },
     );
 }
+
+/** "2026-12" shifted by `by` months, e.g. -1 -> "2026-11". */
+function shiftMonth(by: number): string {
+    const [year, month] = props.filters.month.split('-').map(Number);
+
+    return new Date(Date.UTC(year, month - 1 + by, 1))
+        .toISOString()
+        .slice(0, 7);
+}
 </script>
 
 <template>
@@ -76,61 +86,143 @@ function filter(changes: Partial<{ month: string; category: string }>) {
             </Button>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div class="grid gap-2">
-                <Label for="month">{{ t('bills.filter.month') }}</Label>
+        <div class="flex flex-wrap items-center gap-2">
+            <div
+                class="flex w-full items-center gap-1 sm:w-auto"
+                role="group"
+                :aria-label="t('bills.filter.month')"
+            >
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    :aria-label="t('bills.month.prev')"
+                    data-test="month-prev"
+                    @click="filter({ month: shiftMonth(-1) })"
+                >
+                    <ChevronLeft class="rtl:-scale-x-100" />
+                </Button>
                 <Input
                     id="month"
                     type="month"
+                    class="flex-1 sm:w-40 sm:flex-none"
+                    dir="ltr"
+                    :aria-label="t('bills.filter.month')"
                     :model-value="filters.month"
                     @update:model-value="filter({ month: String($event) })"
                 />
-            </div>
-            <div class="grid gap-2">
-                <Label for="category">{{ t('bills.filter.category') }}</Label>
-                <NativeSelect
-                    id="category"
-                    :model-value="filters.category ?? ''"
-                    @update:model-value="filter({ category: String($event) })"
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    :aria-label="t('bills.month.next')"
+                    data-test="month-next"
+                    @click="filter({ month: shiftMonth(1) })"
                 >
-                    <option value="">{{ t('bills.filter.all') }}</option>
-                    <option v-for="c in categories" :key="c" :value="c">
-                        {{ t(`bills.category.${c}`) }}
-                    </option>
-                </NativeSelect>
+                    <ChevronRight class="rtl:-scale-x-100" />
+                </Button>
             </div>
+            <NativeSelect
+                id="category"
+                class="w-full sm:ms-auto sm:w-auto"
+                :aria-label="t('bills.filter.category')"
+                :model-value="filters.category ?? ''"
+                @update:model-value="filter({ category: String($event) })"
+            >
+                <option value="">{{ t('bills.filter.all') }}</option>
+                <option v-for="c in categories" :key="c" :value="c">
+                    {{ t(`bills.category.${c}`) }}
+                </option>
+            </NativeSelect>
         </div>
 
-        <p v-if="bills.data.length === 0" class="text-sm text-muted-foreground">
-            {{ t('bills.empty') }}
-        </p>
+        <section
+            class="divide-y rounded-xl border"
+            :aria-label="t('bills.title')"
+        >
+            <dl
+                class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 bg-muted/40 px-4 py-4"
+                data-test="month-totals"
+            >
+                <div>
+                    <dt class="text-sm text-muted-foreground">
+                        {{
+                            t(
+                                filters.category
+                                    ? 'bills.totals.category'
+                                    : 'bills.totals.month',
+                            )
+                        }}
+                    </dt>
+                    <dd
+                        class="text-2xl font-semibold tracking-tight tabular-nums"
+                    >
+                        <span dir="ltr">{{ money(totals.all) }}</span>
+                    </dd>
+                </div>
+                <div v-if="totals.mine !== null" class="text-end">
+                    <dt class="text-sm text-muted-foreground">
+                        {{ t('bills.totals.mine') }}
+                    </dt>
+                    <dd class="text-lg font-semibold tabular-nums">
+                        <span dir="ltr">{{ money(totals.mine) }}</span>
+                    </dd>
+                </div>
+            </dl>
 
-        <ul v-else class="divide-y rounded-xl border">
-            <li v-for="bill in bills.data" :key="bill.id">
-                <Link
-                    :href="show(bill.id)"
-                    class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-accent/50"
+            <div
+                v-if="bills.data.length === 0"
+                class="flex flex-col items-start gap-3 px-4 py-6"
+            >
+                <p class="text-sm text-muted-foreground">
+                    {{ t('bills.empty') }}
+                </p>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    @click="filter({ month: shiftMonth(-1) })"
                 >
-                    <div class="min-w-0">
-                        <p class="truncate font-medium">{{ bill.title }}</p>
-                        <p
-                            class="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
-                        >
-                            <span dir="ltr">{{ bill.bill_date }}</span>
-                            <span>{{ bill.payer }}</span>
-                        </p>
-                    </div>
-                    <div class="flex shrink-0 flex-col items-end gap-1">
-                        <span class="font-medium" dir="auto">{{
-                            money(bill.amount)
-                        }}</span>
-                        <Badge variant="secondary">{{
-                            t(`bills.category.${bill.category}`)
-                        }}</Badge>
-                    </div>
-                </Link>
-            </li>
-        </ul>
+                    {{ t('bills.month.prev') }}
+                </Button>
+            </div>
+
+            <ul v-else class="divide-y">
+                <li v-for="bill in bills.data" :key="bill.id">
+                    <Link
+                        :href="show(bill.id)"
+                        class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-accent/50"
+                    >
+                        <div class="min-w-0">
+                            <p class="truncate font-medium">{{ bill.title }}</p>
+                            <p
+                                class="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
+                            >
+                                <span dir="ltr">{{ bill.bill_date }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{{ bill.payer }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{{
+                                    t(`bills.category.${bill.category}`)
+                                }}</span>
+                            </p>
+                        </div>
+                        <div class="flex shrink-0 flex-col items-end">
+                            <span class="font-medium tabular-nums">
+                                <span dir="ltr">{{ money(bill.amount) }}</span>
+                            </span>
+                            <span
+                                v-if="bill.my_share !== null"
+                                class="text-sm text-muted-foreground tabular-nums"
+                                data-test="my-share"
+                            >
+                                {{ t('bills.my_share') }}
+                                <span dir="ltr">{{
+                                    money(bill.my_share)
+                                }}</span>
+                            </span>
+                        </div>
+                    </Link>
+                </li>
+            </ul>
+        </section>
 
         <nav
             v-if="bills.prev_page_url || bills.next_page_url"

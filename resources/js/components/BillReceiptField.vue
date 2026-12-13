@@ -44,6 +44,7 @@ const { t } = useI18n();
                     type="checkbox"
                     name="remove_receipt"
                     value="1"
+                    class="size-4 accent-primary"
                     data-test="remove-receipt"
                 />
                 {{ t('bills.receipt.remove') }}
