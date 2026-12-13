@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T13:09:02.662468+00:00",
+  "title": "Design System: Qisma",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "ink-strong": {
+        "role": "primary",
+        "displayName": "Ink Strong",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "paper-tint": {
+        "role": "neutral",
+        "displayName": "Paper Tint",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "oklch(0.922 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "focus-ring": {
+        "role": "neutral",
+        "displayName": "Focus Ring",
+        "canonical": "oklch(0.87 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.439 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "destructive": {
+        "role": "error",
+        "displayName": "Destructive",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.258 0.092 26.042)",
+          "oklch(0.396 0.141 25.723)",
+          "oklch(0.444 0.177 26.899)",
+          "oklch(0.505 0.213 27.518)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.704 0.191 22.216)",
+          "oklch(0.885 0.062 18.334)",
+          "oklch(0.936 0.032 17.717)"
+        ]
+      },
+      "creditor-green": {
+        "role": "status",
+        "displayName": "Creditor Green (له)",
+        "canonical": "oklch(0.527 0.154 150.069)",
+        "tonalRamp": [
+          "oklch(0.266 0.065 152.934)",
+          "oklch(0.393 0.095 152.535)",
+          "oklch(0.448 0.119 151.328)",
+          "oklch(0.527 0.154 150.069)",
+          "oklch(0.627 0.194 149.214)",
+          "oklch(0.792 0.209 151.711)",
+          "oklch(0.925 0.084 155.995)",
+          "oklch(0.962 0.044 156.743)"
+        ]
+      },
+      "creditor-green-wash": {
+        "role": "status",
+        "displayName": "Creditor Green Wash",
+        "canonical": "oklch(0.962 0.044 156.743)",
+        "tonalRamp": [
+          "oklch(0.266 0.065 152.934)",
+          "oklch(0.393 0.095 152.535)",
+          "oklch(0.448 0.119 151.328)",
+          "oklch(0.527 0.154 150.069)",
+          "oklch(0.627 0.194 149.214)",
+          "oklch(0.792 0.209 151.711)",
+          "oklch(0.925 0.084 155.995)",
+          "oklch(0.962 0.044 156.743)"
+        ]
+      },
+      "creditor-green-deep": {
+        "role": "status",
+        "displayName": "Creditor Green Deep",
+        "canonical": "oklch(0.448 0.119 151.328)",
+        "tonalRamp": [
+          "oklch(0.266 0.065 152.934)",
+          "oklch(0.393 0.095 152.535)",
+          "oklch(0.448 0.119 151.328)",
+          "oklch(0.527 0.154 150.069)",
+          "oklch(0.627 0.194 149.214)",
+          "oklch(0.792 0.209 151.711)",
+          "oklch(0.925 0.084 155.995)",
+          "oklch(0.962 0.044 156.743)"
+        ]
+      },
+      "debtor-red": {
+        "role": "status",
+        "displayName": "Debtor Red (عليه)",
+        "canonical": "oklch(0.505 0.213 27.518)",
+        "tonalRamp": [
+          "oklch(0.258 0.092 26.042)",
+          "oklch(0.396 0.141 25.723)",
+          "oklch(0.444 0.177 26.899)",
+          "oklch(0.505 0.213 27.518)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.704 0.191 22.216)",
+          "oklch(0.885 0.062 18.334)",
+          "oklch(0.936 0.032 17.717)"
+        ]
+      },
+      "debtor-red-wash": {
+        "role": "status",
+        "displayName": "Debtor Red Wash",
+        "canonical": "oklch(0.936 0.032 17.717)",
+        "tonalRamp": [
+          "oklch(0.258 0.092 26.042)",
+          "oklch(0.396 0.141 25.723)",
+          "oklch(0.444 0.177 26.899)",
+          "oklch(0.505 0.213 27.518)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.704 0.191 22.216)",
+          "oklch(0.885 0.062 18.334)",
+          "oklch(0.936 0.032 17.717)"
+        ]
+      },
+      "debtor-red-deep": {
+        "role": "status",
+        "displayName": "Debtor Red Deep",
+        "canonical": "oklch(0.444 0.177 26.899)",
+        "tonalRamp": [
+          "oklch(0.258 0.092 26.042)",
+          "oklch(0.396 0.141 25.723)",
+          "oklch(0.444 0.177 26.899)",
+          "oklch(0.505 0.213 27.518)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.704 0.191 22.216)",
+          "oklch(0.885 0.062 18.334)",
+          "oklch(0.936 0.032 17.717)"
+        ]
+      },
+      "brand-teal": {
+        "role": "brand",
+        "displayName": "Brand Teal",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "oklch(0.277 0.046 192.524)",
+          "oklch(0.386 0.063 188.416)",
+          "oklch(0.437 0.078 188.216)",
+          "oklch(0.511 0.096 186.391)",
+          "oklch(0.6 0.118 184.704)",
+          "oklch(0.777 0.152 181.912)",
+          "oklch(0.91 0.096 180.426)",
+          "oklch(0.953 0.051 180.801)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The user's own Net Balance; one per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Report card title and page headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "List rows, descriptions, buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badges and tab bar labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-xs",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Outline buttons and inputs."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "FAB, dialogs, dropdowns, sheets."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-all",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Tailwind default on buttons, inputs and badges (colour and focus ring)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Bottom tab bar below, sidebar at and above."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main form action (Save Bill, Record Settlement).",
+      "html": "<button class=\"ds-btn-primary\">حفظ الفاتورة</button>",
+      "css": ".ds-btn-primary{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,box-shadow .15s;background:oklch(0.205 0 0);color:oklch(0.985 0 0);border:1px solid transparent} .ds-btn-primary:hover{background:oklch(0.205 0 0 / .9)} .ds-btn-primary:focus-visible{outline:none;border-color:oklch(0.87 0 0);box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)} .ds-btn-primary:active{background:oklch(0.145 0 0)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary and in-row actions such as Record transfer.",
+      "html": "<button class=\"ds-btn-outline\">تسجيل التحويل</button>",
+      "css": ".ds-btn-outline{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,box-shadow .15s;height:32px;padding:6px 12px;background:oklch(1 0 0);color:oklch(0.145 0 0);border:1px solid oklch(0.922 0 0);box-shadow:0 1px 2px 0 rgb(0 0 0 / .05)} .ds-btn-outline:hover{background:oklch(0.97 0 0)} .ds-btn-outline:focus-visible{outline:none;border-color:oklch(0.87 0 0);box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)} .ds-btn-outline:active{background:oklch(0.922 0 0)}"
+    },
+    {
+      "name": "Add-Bill FAB",
+      "kind": "button",
+      "refersTo": "button-fab",
+      "description": "Floating add-Bill action on the dashboard.",
+      "html": "<button class=\"ds-fab\" aria-label=\"إضافة فاتورة\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button>",
+      "css": ".ds-fab{width:56px;height:56px;border-radius:9999px;border:none;display:inline-flex;align-items:center;justify-content:center;background:oklch(0.205 0 0);color:oklch(0.985 0 0);box-shadow:0 10px 15px -3px rgb(0 0 0 / .1),0 4px 6px -4px rgb(0 0 0 / .1);cursor:pointer} .ds-fab:hover{background:oklch(0.205 0 0 / .9)} .ds-fab:focus-visible{outline:none;border-color:oklch(0.87 0 0);box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)} .ds-fab:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text and amount field with label.",
+      "html": "<label class=\"ds-field\" dir=\"rtl\"><span>المبلغ</span><input class=\"ds-input\" dir=\"ltr\" placeholder=\"0.00\"></label>",
+      "css": ".ds-field{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;display:grid;gap:8px;font-size:14px;font-weight:500;color:oklch(0.145 0 0);width:280px} .ds-input{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;height:36px;padding:4px 12px;border-radius:8px;border:1px solid oklch(0.922 0 0);background:transparent;font-size:14px;color:oklch(0.145 0 0);box-shadow:0 1px 2px 0 rgb(0 0 0 / .05);transition:box-shadow .15s} .ds-input::placeholder{color:oklch(0.556 0 0)} .ds-input:hover{border-color:oklch(0.87 0 0)} .ds-input:focus-visible{outline:none;border-color:oklch(0.87 0 0);box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)} .ds-input[aria-invalid=true]{border-color:oklch(0.577 0.245 27.325)}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-creditor",
+      "description": "Balance status pills: له, عليه, خالص.",
+      "html": "<div class=\"ds-badges\" dir=\"rtl\"><span class=\"ds-badge ds-badge-cr\">له</span><span class=\"ds-badge ds-badge-db\">مكسور عليه</span><span class=\"ds-badge ds-badge-st\">خالص</span></div>",
+      "css": ".ds-badges{display:flex;gap:8px;font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif} .ds-badge{display:inline-flex;align-items:center;border-radius:9999px;padding:2px 8px;font-size:12px;font-weight:500;line-height:16px;white-space:nowrap} .ds-badge-cr{background:oklch(0.962 0.044 156.743);color:oklch(0.448 0.119 151.328)} .ds-badge-db{background:oklch(0.936 0.032 17.717);color:oklch(0.444 0.177 26.899)} .ds-badge-st{background:oklch(0.97 0 0);color:oklch(0.556 0 0)}"
+    },
+    {
+      "name": "Balance Card",
+      "kind": "card",
+      "refersTo": "balance-card",
+      "description": "The user's own Net Balance at the top of the dashboard.",
+      "html": "<section class=\"ds-balance\" dir=\"rtl\"><p class=\"ds-balance-label\">رصيدي</p><p class=\"ds-balance-fig\" dir=\"ltr\">+1,250.00 ج.م</p><span class=\"ds-balance-badge\">له</span></section>",
+      "css": ".ds-balance{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;border:1px solid oklch(0.922 0 0);border-radius:12px;padding:20px;background:oklch(1 0 0);width:320px} .ds-balance-label{margin:0;font-size:14px;color:oklch(0.556 0 0)} .ds-balance-fig{margin:4px 0 0;font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:oklch(0.527 0.154 150.069);text-align:end} .ds-balance-badge{display:inline-flex;margin-top:8px;border-radius:9999px;padding:2px 8px;font-size:12px;font-weight:500;background:oklch(0.962 0.044 156.743);color:oklch(0.448 0.119 151.328)}"
+    },
+    {
+      "name": "Ruled List",
+      "kind": "custom",
+      "refersTo": "ledger-list",
+      "description": "Signature ledger page: bordered container with ruled rows.",
+      "html": "<ul class=\"ds-list\" dir=\"rtl\"><li><span class=\"ds-name\">أحمد</span><span class=\"ds-amt ds-cr\" dir=\"ltr\">+820.00</span></li><li><span class=\"ds-name\">سارة</span><span class=\"ds-amt ds-db\" dir=\"ltr\">-430.00</span></li><li><span class=\"ds-name\">جدّو</span><span class=\"ds-amt ds-st\" dir=\"ltr\">0.00</span></li></ul>",
+      "css": ".ds-list{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;list-style:none;margin:0;padding:0;border:1px solid oklch(0.922 0 0);border-radius:12px;width:360px;background:oklch(1 0 0)} .ds-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;font-size:14px} .ds-list li+li{border-top:1px solid oklch(0.922 0 0)} .ds-list li:hover{background:oklch(0.97 0 0)} .ds-name{font-weight:500;color:oklch(0.145 0 0)} .ds-amt{font-weight:600} .ds-cr{color:oklch(0.527 0.154 150.069)} .ds-db{color:oklch(0.505 0.213 27.518)} .ds-st{color:oklch(0.556 0 0)}"
+    },
+    {
+      "name": "Bottom Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar-item",
+      "description": "Phone navigation below 768px.",
+      "html": "<nav class=\"ds-tabs\" dir=\"rtl\"><a href=\"#\" class=\"ds-tab\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>الرئيسية</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/></svg><span>الفواتير</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><span>الأعضاء</span></a></nav>",
+      "css": ".ds-tabs{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;display:grid;grid-template-columns:repeat(3,1fr);width:360px;border-top:1px solid oklch(0.922 0 0);background:oklch(1 0 0)} .ds-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:12px;color:oklch(0.556 0 0);text-decoration:none} .ds-tab:hover{color:oklch(0.145 0 0)} .ds-tab:focus-visible{outline:none;border-color:oklch(0.87 0 0);box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)} .ds-tab[aria-current=page]{color:oklch(0.145 0 0);font-weight:500}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Family Ledger Book",
+    "overview": "Qisma looks like the account book one relative keeps for the whole household. Pages are white, figures are in dark ink, and lists are separated by fine ruled lines. Nothing on the page competes with the numbers. The interface is almost entirely grayscale, so the two colors it does use, له green and عليه red, always carry meaning: they show who is owed and who owes. A reader should be able to scan down a column of names and see the family's position before reading a single figure.\n\nThe system is built on shadcn-vue with Tailwind v4, using the neutral base theme largely unchanged. That restraint is part of the ledger: no ornaments, no gradients, no decorative illustration. Pages are a single centred column, the same on phone and laptop, with a bottom tab bar on phones and a sidebar from `md` up. Arabic and right-to-left are the default; layout uses logical properties (`start`/`end`) so English mirrors cleanly.\n\nThe brand teal (`#0f766e`) lives only on the logo mark, favicon, app icons and PWA theme colour. The UI itself stays in ink and paper.",
+    "keyCharacteristics": [
+      "Grayscale ink-on-paper surfaces; colour is reserved for balance status and destructive actions.",
+      "Flat, bordered containers with fine ruled dividers between rows.",
+      "One centred reading column (max 42rem) on every screen size.",
+      "Amounts always rendered left-to-right inside RTL text.",
+      "Light and dark themes, with `.light` pinning exported report cards to paper."
+    ],
+    "rules": [
+      {
+        "name": "The Colour Means Money Rule",
+        "body": "Green and red appear only to show a Member's balance status (له, عليه); red additionally marks destructive actions. A green or red element that isn't a balance or a delete is a bug.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Source Rule",
+        "body": "Balance colours come from `balanceStatus()` in `resources/js/lib/balanceStatus.ts`. Never hand-write `text-green-*` or `text-red-*` for a balance.",
+        "section": "colors"
+      },
+      {
+        "name": "The Teal Stays on the Cover Rule",
+        "body": "Brand teal marks the book's cover (icon, splash, theme colour), not its pages.",
+        "section": "colors"
+      },
+      {
+        "name": "The LTR Figures Rule",
+        "body": "Every money amount and date is wrapped in `dir=\"ltr\"`, even inside Arabic text, so the minus sign and digits read correctly.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nothing Floats But Tools Rule",
+        "body": "A shadow means the element floats above the page (an action button or an overlay). Content never casts one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do get every balance colour and label from `balanceStatus()`.",
+      "Do wrap every amount and date in `dir=\"ltr\"`.",
+      "Do use one bordered, `divide-y` Ruled List for any list of records, with 16px × 12px rows.",
+      "Do keep pages in the centred `max-w-2xl` column with `px-4 py-6`.",
+      "Do use logical spacing and position utilities (`start`/`end`, `ms`/`me`) so RTL and LTR both work.",
+      "Do pin exported or printed surfaces to `.light`.",
+      "Do keep the 3px ring focus style on every interactive element."
+    ],
+    "donts": [
+      "Don't use green or red for anything other than balance status (and red for destructive actions).",
+      "Don't put brand teal (`#0f766e`) in UI chrome; it belongs to the icon and theme colour.",
+      "Don't add shadows to cards, lists or other content; shadows are for the FAB and overlays.",
+      "Don't use `font-bold` on new text: weight 700 isn't loaded, so the browser fakes it. Use 600 (`font-semibold`).",
+      "Don't split a list into separate cards per row.",
+      "Don't use `left`/`right`, `ml`/`mr` or `pl`/`pr` for layout that should mirror."
+    ]
+  }
+}
