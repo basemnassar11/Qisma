@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Head } from "@inertiajs/vue3";
 import BillForm from "@/components/BillForm.vue";
+import BillReceiptField from "@/components/BillReceiptField.vue";
+import type { Receipt } from "@/components/BillReceiptField.vue";
 import type { SplitMember, SplitValues } from "@/components/BillSplit.vue";
 import Heading from "@/components/Heading.vue";
 import { useI18n } from "@/composables/useI18n";
@@ -15,6 +17,7 @@ const props = defineProps<{
         bill_date: string;
         paid_by_member_id: number;
         notes: string | null;
+        receipt: Receipt | null;
     } & SplitValues;
     members: SplitMember[];
     categories: string[];
@@ -50,6 +53,13 @@ const { t } = useI18n();
                 ...props.bill,
                 notes: props.bill.notes ?? '',
             }"
-        />
+        >
+            <template #default="{ errors }">
+                <BillReceiptField
+                    :current="props.bill.receipt"
+                    :error="errors.receipt"
+                />
+            </template>
+        </BillForm>
     </div>
 </template>

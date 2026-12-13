@@ -27,6 +27,7 @@ const props = defineProps<{
         amount: number;
         bill_date: string;
         notes: string | null;
+        receipt: { url: string; is_image: boolean } | null;
         split_mode: string;
         payer: { id: number; name: string };
         created_by: string | null;
@@ -103,6 +104,29 @@ function remove() {
                 {{ bill.notes }}
             </p>
         </div>
+
+        <section v-if="bill.receipt">
+            <h3 class="mb-2 text-base font-medium">
+                {{ t('bills.field.receipt') }}
+            </h3>
+            <a
+                :href="bill.receipt.url"
+                target="_blank"
+                rel="noopener"
+                class="block"
+                data-test="receipt-link"
+            >
+                <img
+                    v-if="bill.receipt.is_image"
+                    :src="bill.receipt.url"
+                    :alt="t('bills.field.receipt')"
+                    class="max-h-96 rounded-xl border"
+                />
+                <span v-else class="text-sm underline underline-offset-4">
+                    {{ t('bills.receipt.open_pdf') }}
+                </span>
+            </a>
+        </section>
 
         <section>
             <h3 class="mb-2 text-base font-medium">

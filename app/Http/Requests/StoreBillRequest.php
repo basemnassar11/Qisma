@@ -28,6 +28,9 @@ class StoreBillRequest extends FormRequest
             'bill_date' => ['required', 'date_format:Y-m-d'],
             'paid_by_member_id' => ['required', 'integer', Rule::exists('members', 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],
+            // Image or PDF up to 5 MB (KB here). SVG is left out on purpose: it can carry script.
+            'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'remove_receipt' => ['sometimes', 'boolean'],
             // Absent means Default. Subset and Custom name their participants; Custom adds a percentage for each.
             'split_mode' => ['sometimes', Rule::enum(SplitMode::class)],
             'participants' => ['required_if:split_mode,subset,custom', 'array'],

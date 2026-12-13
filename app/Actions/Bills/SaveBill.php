@@ -8,13 +8,17 @@ use App\Ledger\Piasters;
 use App\Models\Bill;
 use App\Models\Member;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 /**
  * Write path for creating or editing a Bill: resolve who participates and at what bps, allocate, freeze the Shares.
  * An edit replaces the Bill's Shares, so they are recomputed from the current split.
+ * A receipt upload replaces the old one and `remove_receipt` drops it; the replaced file is deleted from the private disk.
  */
 class SaveBill
 {
@@ -27,11 +31,14 @@ class SaveBill
         $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
         [$weights, $bps] = $this->participants($mode, $data);
 
-        return DB::transaction(function () use ($data, $user, $bill, $piasters, $mode, $weights, $bps) {
+        $oldReceipt = $bill?->receipt_path;
+
+        $bill = DB::transaction(function () use ($data, $user, $bill, $piasters, $mode, $weights, $bps) {
             $attributes = [
                 ...collect($data)->only(['title', 'category', 'bill_date', 'notes', 'paid_by_member_id'])->all(),
                 'amount' => $piasters,
                 'split_mode' => $mode,
+                ...$this->receipt($data),
             ];
 
             if ($bill === null) {
@@ -47,6 +54,27 @@ class SaveBill
 
             return $bill;
         });
+
+        if ($oldReceipt !== null && $oldReceipt !== $bill->receipt_path) {
+            Storage::disk('local')->delete($oldReceipt);
+        }
+
+        return $bill;
+    }
+
+    /**
+     * The `receipt_path` change this save makes: a new upload, a removal, or none (key absent).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string|null>
+     */
+    private function receipt(array $data): array
+    {
+        if (($data['receipt'] ?? null) instanceof UploadedFile) {
+            return ['receipt_path' => $data['receipt']->store('receipts', 'local') ?: throw new RuntimeException('The receipt could not be stored.')];
+        }
+
+        return ($data['remove_receipt'] ?? false) ? ['receipt_path' => null] : [];
     }
 
     /**

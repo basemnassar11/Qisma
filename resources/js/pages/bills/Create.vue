@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from "@inertiajs/vue3";
 import BillForm from "@/components/BillForm.vue";
+import BillReceiptField from "@/components/BillReceiptField.vue";
 import type { SplitMember } from "@/components/BillSplit.vue";
 import Heading from "@/components/Heading.vue";
 import { useI18n } from "@/composables/useI18n";
@@ -50,6 +51,10 @@ const { t } = useI18n();
                 participants: [],
                 percentages: {},
             }"
-        />
+        >
+            <template #default="{ errors }">
+                <BillReceiptField :error="errors.receipt" />
+            </template>
+        </BillForm>
     </div>
 </template>

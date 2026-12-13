@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AcceptInvitationController;
 use App\Http\Controllers\BillController;
+use App\Http\Controllers\BillReceiptController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
@@ -33,6 +34,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('split-rules', [SplitRuleController::class, 'edit'])->name('split-rules.edit');
     Route::put('split-rules', [SplitRuleController::class, 'update'])->name('split-rules.update');
     Route::resource('settlements', SettlementController::class)->except(['show']);
+    Route::get('bills/{bill}/receipt', BillReceiptController::class)->name('bills.receipt');
     Route::resource('bills', BillController::class);
     Route::get('reports', ReportController::class)->name('reports.show');
 });

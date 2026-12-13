@@ -81,6 +81,7 @@ class BillController extends Controller
                 'paid_by_member_id' => $bill->paid_by_member_id,
                 'notes' => $bill->notes,
                 'split_mode' => $bill->split_mode,
+                'receipt' => $this->receipt($bill),
                 // Default bills have no chosen participants; the form starts from everyone active.
                 'participants' => $bill->split_mode === SplitMode::Default ? [] : $bill->shares->pluck('member_id'),
                 'percentages' => $bill->split_mode === SplitMode::Custom
@@ -125,6 +126,7 @@ class BillController extends Controller
                 'bill_date' => $bill->bill_date->toDateString(),
                 'notes' => $bill->notes,
                 'split_mode' => $bill->split_mode,
+                'receipt' => $this->receipt($bill),
                 'payer' => $bill->payer,
                 'created_by' => $bill->creator?->name,
                 'shares' => $bill->shares->map(fn ($share) => [
@@ -134,6 +136,15 @@ class BillController extends Controller
                 ]),
             ],
         ]);
+    }
+
+    /** @return array{url: string, is_image: bool}|null */
+    private function receipt(Bill $bill): ?array
+    {
+        return $bill->receipt_path === null ? null : [
+            'url' => route('bills.receipt', $bill, false),
+            'is_image' => ! str_ends_with($bill->receipt_path, '.pdf'),
+        ];
     }
 
     /** @return list<string> */

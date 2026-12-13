@@ -96,6 +96,7 @@ return [
         'amount' => 'المبلغ',
         'date' => 'التاريخ',
         'notes' => 'الملاحظات',
+        'receipt' => 'الإيصال',
         'category' => 'الفئة',
         'bill_date' => 'تاريخ الفاتورة',
         'paid_by_member_id' => 'الدافع',

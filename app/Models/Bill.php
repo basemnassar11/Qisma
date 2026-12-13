@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int $amount Piasters, always > 0.
  * @property Carbon $bill_date
  * @property string|null $notes
+ * @property string|null $receipt_path Path on the private `local` disk.
  * @property int $paid_by_member_id
  * @property SplitMode $split_mode
  * @property int|null $created_by_user_id
@@ -35,7 +36,7 @@ use Illuminate\Support\Carbon;
  * @property-read User|null $creator
  * @property-read Collection<int, BillShare> $shares
  */
-#[Fillable(['title', 'category', 'amount', 'bill_date', 'notes', 'paid_by_member_id', 'split_mode', 'created_by_user_id'])]
+#[Fillable(['title', 'category', 'amount', 'bill_date', 'notes', 'receipt_path', 'paid_by_member_id', 'split_mode', 'created_by_user_id'])]
 class Bill extends Model
 {
     /** @use HasFactory<BillFactory> */
