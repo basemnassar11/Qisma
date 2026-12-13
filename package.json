@@ -52,5 +52,6 @@
     },
     "overrides": {
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
-    }
+    },
+    "version": "0.1.0"
 }
