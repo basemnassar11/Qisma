@@ -126,5 +126,7 @@ test('the demo family has an owed keeper, an owing viewer, and Net Balances that
         ->assertInertia(fn (Assert $page) => $page->where('my_balance', fn (int $balance) => $balance > 0));
     $this->actingAs(User::firstWhere('email', 'viewer@example.test'))->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('my_balance', fn (int $balance) => $balance < 0));
-    expect(array_sum(NetBalances::all()))->toBe(0);
+    expect(array_sum(NetBalances::all()))->toBe(0)
+        ->and(Bill::max('bill_date'))->toBeLessThanOrEqual(today()->toDateString())
+        ->and(Settlement::max('settled_at'))->toBeLessThanOrEqual(today()->toDateString());
 });

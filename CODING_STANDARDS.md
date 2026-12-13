@@ -25,3 +25,7 @@ Classes, components, props and routes use the terms in `GLOSSARY.md` (Member, Bi
 ## Both languages, both directions
 
 Every user-facing string goes through `t()`, with the key added to both the Arabic and English file. Layout must work in both RTL and LTR. Where a direction really matters (an icon arrow, a sidebar side), derive it from `dir`; never hardcode it.
+
+## Migrations before the first deploy
+
+Nothing is deployed yet. Change schema and seed values by editing the existing migration; a new migration for such a change is a finding. Once a deployed database exists, add new migrations instead, and delete this section.

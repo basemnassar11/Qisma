@@ -14,14 +14,14 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazi
 
 ### Releases
 
-Every change to the app ends in a release; docs- or agent-only changes skip it.
+Every change to the app ends in a release; docs- or agent-only changes skip it. Work lands directly on `main`; there are no feature branches.
 
-1. Pick the bump from the change: `patch` for fixes, `minor` for features, `major` for breaking changes.
-2. Push the change and run `gh run watch --exit-status` on its CI run; release only from a green `main`.
-3. On a clean `main`, run `npm version <bump> -m "Release v%s"`: it bumps `package.json` and `package-lock.json`, commits, and tags `vX.Y.Z`.
-4. Run `git push --follow-tags`, then `gh release create vX.Y.Z --generate-notes`.
+Push the change, then run `scripts/release.sh patch|minor|major` (`patch` for fixes, `minor` for features, `major` for breaking changes). It waits for green CI on the pushed commit, bumps and tags, waits for the tag's CI, creates the GitHub release, and prints its URL.
 
-The release is done when the tag's CI run is green and `gh release view vX.Y.Z` shows the release.
+## Local dev
+
+- Format, lint and fix with `npm run check:fix`; type check with `npm run types:check`.
+- Before `migrate:fresh` or any destructive database command, check `fuser database/database.sqlite`. A running `boost:mcp` holds the file locked; reconnect it with `/mcp` first.
 
 ## Architecture map
 
