@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Bills\CreateBill;
+use App\Actions\Bills\SaveBill;
 use App\Enums\BillCategory;
 use App\Http\Requests\FilterBillsRequest;
 use App\Http\Requests\StoreBillRequest;
+use App\Http\Requests\UpdateBillRequest;
+use App\Ledger\Piasters;
 use App\Models\Bill;
 use App\Models\Member;
 use Illuminate\Http\RedirectResponse;
@@ -58,20 +60,56 @@ class BillController extends Controller
         ]);
     }
 
-    public function store(StoreBillRequest $request, CreateBill $createBill): RedirectResponse
+    public function store(StoreBillRequest $request, SaveBill $saveBill): RedirectResponse
     {
-        $bill = $createBill($request->validated(), $request->user());
-
-        return to_route('bills.show', $bill);
+        return to_route('bills.show', $saveBill($request->validated(), $request->user()));
     }
 
-    public function show(Bill $bill): Response
+    public function edit(Bill $bill): Response
+    {
+        Gate::authorize('update', $bill);
+
+        return Inertia::render('bills/Edit', [
+            'bill' => [
+                'id' => $bill->id,
+                'title' => $bill->title,
+                'category' => $bill->category,
+                // Decimal string, the format the form posts back.
+                'amount' => Piasters::toDecimal($bill->amount),
+                'bill_date' => $bill->bill_date->toDateString(),
+                'paid_by_member_id' => $bill->paid_by_member_id,
+                'notes' => $bill->notes,
+            ],
+            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active']),
+            'categories' => $this->categories(),
+        ]);
+    }
+
+    public function update(UpdateBillRequest $request, Bill $bill, SaveBill $saveBill): RedirectResponse
+    {
+        return to_route('bills.show', $saveBill($request->validated(), $request->user(), $bill));
+    }
+
+    public function destroy(Bill $bill): RedirectResponse
+    {
+        Gate::authorize('delete', $bill);
+
+        $bill->delete();
+
+        return to_route('bills.index');
+    }
+
+    public function show(Request $request, Bill $bill): Response
     {
         Gate::authorize('view', $bill);
 
         $bill->load(['payer:id,name', 'creator:id,name', 'shares.member:id,name']);
 
         return Inertia::render('bills/Show', [
+            'can' => [
+                'update' => $request->user()->can('update', $bill),
+                'delete' => $request->user()->can('delete', $bill),
+            ],
             'bill' => [
                 'id' => $bill->id,
                 'title' => $bill->title,

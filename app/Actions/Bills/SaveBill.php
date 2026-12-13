@@ -13,26 +13,33 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Write path for a new Bill: resolve who participates and at what bps, allocate, freeze the Shares.
+ * Write path for creating or editing a Bill: resolve who participates and at what bps, allocate, freeze the Shares.
+ * An edit replaces the Bill's Shares, so they are recomputed from the current split.
  * Subset and Custom splits plug in at participants().
  */
-class CreateBill
+class SaveBill
 {
     /**
      * @param  array<string, mixed>  $data  validated input; `amount` is a decimal string
      */
-    public function __invoke(array $data, User $user): Bill
+    public function __invoke(array $data, User $user, ?Bill $bill = null): Bill
     {
         $piasters = Piasters::fromDecimal(Arr::string($data, 'amount'));
         $bps = $this->participants(SplitMode::Default);
 
-        return DB::transaction(function () use ($data, $user, $piasters, $bps) {
-            $bill = Bill::create([
+        return DB::transaction(function () use ($data, $user, $bill, $piasters, $bps) {
+            $attributes = [
                 ...collect($data)->only(['title', 'category', 'bill_date', 'notes', 'paid_by_member_id'])->all(),
                 'amount' => $piasters,
                 'split_mode' => SplitMode::Default,
-                'created_by_user_id' => $user->id,
-            ]);
+            ];
+
+            if ($bill === null) {
+                $bill = Bill::create([...$attributes, 'created_by_user_id' => $user->id]);
+            } else {
+                $bill->update($attributes);
+                $bill->shares()->delete();
+            }
 
             foreach (Ledger::allocate($piasters, $bps) as $memberId => $share) {
                 $bill->shares()->create(['member_id' => $memberId, 'bps' => $bps[$memberId], 'amount' => $share]);

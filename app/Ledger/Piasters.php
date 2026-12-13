@@ -16,4 +16,10 @@ final class Piasters
 
         return (int) $parts[1] * 100 + (int) str_pad($parts[2] ?? '', 2, '0');
     }
+
+    /** 10010 -> "100.10". */
+    public static function toDecimal(int $piasters): string
+    {
+        return intdiv($piasters, 100).'.'.str_pad((string) ($piasters % 100), 2, '0', STR_PAD_LEFT);
+    }
 }

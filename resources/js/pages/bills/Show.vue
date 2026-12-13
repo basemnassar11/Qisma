@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
-import { index } from '@/routes/bills';
+import { destroy, edit, index } from '@/routes/bills';
 
 type Share = {
     member: { id: number; name: string };
@@ -16,7 +18,8 @@ defineOptions({
     },
 });
 
-defineProps<{
+const props = defineProps<{
+    can: { update: boolean; delete: boolean };
     bill: {
         id: number;
         title: string;
@@ -35,6 +38,12 @@ const { t, money } = useI18n();
 
 /** Basis points -> "50.00%". */
 const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
+
+function remove() {
+    if (window.confirm(t('bills.confirm_delete'))) {
+        router.delete(destroy(props.bill.id));
+    }
+}
 </script>
 
 <template>
@@ -42,9 +51,37 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
 
     <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight">
-                {{ bill.title }}
-            </h2>
+            <div class="flex items-start justify-between gap-4">
+                <h2 class="text-xl font-semibold tracking-tight">
+                    {{ bill.title }}
+                </h2>
+                <div class="flex shrink-0 items-center gap-1">
+                    <Button
+                        v-if="can.update"
+                        as-child
+                        variant="ghost"
+                        size="icon-sm"
+                    >
+                        <Link
+                            :href="edit(bill.id)"
+                            :aria-label="t('bills.edit')"
+                            data-test="edit-bill"
+                        >
+                            <Pencil />
+                        </Link>
+                    </Button>
+                    <Button
+                        v-if="can.delete"
+                        variant="ghost"
+                        size="icon-sm"
+                        :aria-label="t('bills.delete')"
+                        data-test="delete-bill"
+                        @click="remove"
+                    >
+                        <Trash2 />
+                    </Button>
+                </div>
+            </div>
             <p class="mt-1 text-2xl font-semibold" dir="auto">
                 {{ money(bill.amount) }}
             </p>

@@ -32,6 +32,15 @@ class Member extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** True once the Member has paid a Bill, owes a Share or sent/received a Settlement (soft-deleted ones count). */
+    public function hasLedgerHistory(): bool
+    {
+        return Bill::withTrashed()->where('paid_by_member_id', $this->id)->exists()
+            || BillShare::where('member_id', $this->id)->exists()
+            || Settlement::withTrashed()->where(fn ($query) => $query
+                ->where('from_member_id', $this->id)->orWhere('to_member_id', $this->id))->exists();
+    }
+
     protected function casts(): array
     {
         return [
