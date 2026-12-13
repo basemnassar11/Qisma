@@ -5,6 +5,7 @@ import { computed } from "vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/composables/useI18n";
+import { balanceStatus } from "@/lib/balanceStatus";
 import { dashboard } from "@/routes";
 import { create as createBill, show as showBill } from "@/routes/bills";
 import { create as createSettlement } from "@/routes/settlements";
@@ -42,31 +43,6 @@ const { t, money } = useI18n();
 const names = computed(
     () => new Map(props.members.map((member) => [member.id, member.name])),
 );
-
-/** Creditor (له) green, Debtor (مكسور عليه) red, Settled (خالص) gray. */
-function status(balance: number) {
-    if (balance > 0) {
-        return {
-            label: "dashboard.creditor",
-            class: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-            text: "text-green-700 dark:text-green-400",
-        };
-    }
-
-    if (balance < 0) {
-        return {
-            label: "dashboard.debtor",
-            class: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
-            text: "text-red-700 dark:text-red-400",
-        };
-    }
-
-    return {
-        label: "dashboard.settled",
-        class: "bg-muted text-muted-foreground",
-        text: "text-muted-foreground",
-    };
-}
 </script>
 
 <template>
@@ -84,16 +60,16 @@ function status(balance: number) {
             <template v-if="props.my_balance !== null">
                 <p
                     class="mt-1 text-4xl font-bold tracking-tight"
-                    :class="status(props.my_balance).text"
+                    :class="balanceStatus(props.my_balance).text"
                     dir="ltr"
                 >
                     {{ money(props.my_balance) }}
                 </p>
                 <Badge
                     class="mt-2 border-transparent"
-                    :class="status(props.my_balance).class"
+                    :class="balanceStatus(props.my_balance).class"
                 >
-                    {{ t(status(props.my_balance).label) }}
+                    {{ t(balanceStatus(props.my_balance).label) }}
                 </Badge>
             </template>
             <p v-else class="mt-1 text-sm text-muted-foreground">
@@ -121,16 +97,16 @@ function status(balance: number) {
                     <span class="flex shrink-0 items-center gap-2">
                         <span
                             class="text-sm"
-                            :class="status(member.balance).text"
+                            :class="balanceStatus(member.balance).text"
                             dir="ltr"
                         >
                             {{ money(member.balance) }}
                         </span>
                         <Badge
                             class="border-transparent"
-                            :class="status(member.balance).class"
+                            :class="balanceStatus(member.balance).class"
                         >
-                            {{ t(status(member.balance).label) }}
+                            {{ t(balanceStatus(member.balance).label) }}
                         </Badge>
                     </span>
                 </li>
