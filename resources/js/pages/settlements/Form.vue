@@ -31,7 +31,7 @@ const props = defineProps<{
     settlement?: Values & { id: number };
 }>();
 
-const { t, money } = useI18n();
+const { t, money, currency } = useI18n();
 
 const initial: Values = props.settlement ??
     props.prefill ?? {
@@ -131,7 +131,9 @@ const overpayment = computed(() => {
             </div>
 
             <div class="grid gap-2">
-                <Label for="amount">{{ t('settlements.amount') }}</Label>
+                <Label for="amount">{{
+                    t('settlements.amount', { currency })
+                }}</Label>
                 <Input
                     id="amount"
                     v-model="amount"

@@ -32,7 +32,7 @@ test('the ledger currency defaults to EGP and is shared with every page', functi
 });
 
 test('the shared prop follows the stored ledger currency', function () {
-    DB::table('settings')->update(['currency' => 'SAR']);
+    Currency::SAR->makeLedger();
 
     $this->actingAs(User::factory()->create())
         ->get(route('dashboard'))
@@ -80,6 +80,18 @@ test('non-admins get 403 on the page and on save', function () {
 
     expect(Currency::ledger())->toBe(Currency::EGP);
 });
+
+test('an admin can switch to every listed currency', function (Currency $currency) {
+    if ($currency === Currency::EGP) {
+        Currency::GBP->makeLedger(); // start elsewhere, so EGP is a real change too
+    }
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('ledger-currency.update'), ['currency' => $currency->value])
+        ->assertSessionHasNoErrors();
+
+    expect(Currency::ledger())->toBe($currency);
+})->with(Currency::cases());
 
 test('an admin changes the ledger currency, relabelling without converting, and the change is logged once', function () {
     seedAmounts();

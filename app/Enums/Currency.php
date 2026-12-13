@@ -21,4 +21,10 @@ enum Currency: string
     {
         return self::from(DB::table('settings')->value('currency'));
     }
+
+    /** Make this the Ledger Currency. Relabels every amount; never converts one (ADR 0004). */
+    public function makeLedger(): void
+    {
+        DB::table('settings')->update(['currency' => $this->value, 'updated_at' => now()]);
+    }
 }

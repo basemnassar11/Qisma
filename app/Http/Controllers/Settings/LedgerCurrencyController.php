@@ -30,14 +30,14 @@ class LedgerCurrencyController extends Controller
     {
         Gate::authorize('updateLedgerCurrency');
 
-        $after = $request->validate(['currency' => ['required', Rule::enum(Currency::class)]])['currency'];
+        $after = Currency::from($request->validate(['currency' => ['required', Rule::enum(Currency::class)]])['currency']);
 
         DB::transaction(function () use ($after): void {
-            $before = Currency::ledger()->value;
+            $before = Currency::ledger();
 
             if ($before !== $after) {
-                DB::table('settings')->update(['currency' => $after, 'updated_at' => now()]);
-                ActivityLog::record('LedgerCurrency', null, 'updated', ['currency' => $before], ['currency' => $after]);
+                $after->makeLedger();
+                ActivityLog::record('LedgerCurrency', null, 'updated', ['currency' => $before->value], ['currency' => $after->value]);
             }
         });
 

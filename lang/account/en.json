@@ -114,10 +114,5 @@
     "passkeys.name_hint": "A name helps you identify this passkey later.",
     "passkeys.default_name": ":browser on :os",
     "passkeys.registering": "Registering...",
-    "passkeys.register": "Register passkey",
-    "ledgerCurrency.title": "Ledger currency",
-    "ledgerCurrency.description": "The currency every amount in the family's ledger is shown in.",
-    "ledgerCurrency.label": "Currency",
-    "ledgerCurrency.hint": "Changing it renames the currency of every amount, past ones included. Amounts are never converted.",
-    "ledgerCurrency.confirm": "Show every amount, past ones included, in :currency? Amounts are not converted: 100 stays 100."
+    "passkeys.register": "Register passkey"
 }

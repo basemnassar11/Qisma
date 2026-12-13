@@ -16,13 +16,13 @@ defineOptions({
 
 defineProps<{ currencies: string[] }>();
 
-const { t } = useI18n();
+const { t, currencyLabel } = useI18n();
 const page = usePage();
 const form = useForm({ currency: page.props.currency });
 
-/** "SAR" -> "ر.س (SAR)" in Arabic; just "SAR" where the label is the code. */
+/** "SAR" -> "ر.س (SAR)" in Arabic; just "SAR" in English, where the label is the code. */
 function optionLabel(code: string): string {
-    const label = t(`currency.${code}`);
+    const label = currencyLabel(code);
 
     return label === code ? code : `${label} (${code})`;
 }
