@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { Head } from "@inertiajs/vue3";
-import BillForm from "@/components/BillForm.vue";
-import BillReceiptField from "@/components/BillReceiptField.vue";
-import type { SplitMember } from "@/components/BillSplit.vue";
-import Heading from "@/components/Heading.vue";
-import { useI18n } from "@/composables/useI18n";
-import { index, store } from "@/routes/bills";
+import { Head } from '@inertiajs/vue3';
+import BillForm from '@/components/BillForm.vue';
+import BillReceiptField from '@/components/BillReceiptField.vue';
+import type { SplitMember } from '@/components/BillSplit.vue';
+import Heading from '@/components/Heading.vue';
+import { useI18n } from '@/composables/useI18n';
+import { index, store } from '@/routes/bills';
 
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: "bills.title", href: index() },
-            { title: "bills.form.create", href: "#" },
+            { title: 'bills.title', href: index() },
+            { title: 'bills.form.create', href: '#' },
         ],
     },
 });

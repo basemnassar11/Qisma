@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, router } from "@inertiajs/vue3";
-import Heading from "@/components/Heading.vue";
-import NativeSelect from "@/components/NativeSelect.vue";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
-import { index } from "@/routes/audit-log";
+import { Head, Link, router } from '@inertiajs/vue3';
+import Heading from '@/components/Heading.vue';
+import NativeSelect from '@/components/NativeSelect.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
+import { index } from '@/routes/audit-log';
 
 type Row = {
     id: number;
@@ -21,7 +21,7 @@ type Row = {
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "audit.title", href: index() }],
+        breadcrumbs: [{ title: 'audit.title', href: index() }],
     },
 });
 
@@ -39,7 +39,7 @@ const { t, locale } = useI18n();
 
 const when = (iso: string) =>
     new Date(iso).toLocaleString(
-        locale.value === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+        locale.value === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
     );
 
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
@@ -65,13 +65,13 @@ function filter(subject: string) {
         />
 
         <div class="grid gap-2">
-            <Label for="subject">{{ t("audit.filter") }}</Label>
+            <Label for="subject">{{ t('audit.filter') }}</Label>
             <NativeSelect
                 id="subject"
                 :model-value="props.filters.subject ?? ''"
                 @update:model-value="filter(String($event))"
             >
-                <option value="">{{ t("audit.all") }}</option>
+                <option value="">{{ t('audit.all') }}</option>
                 <option v-for="s in subjects" :key="s" :value="s">
                     {{ t(`audit.subject.${s}`) }}
                 </option>
@@ -79,7 +79,7 @@ function filter(subject: string) {
         </div>
 
         <p v-if="logs.data.length === 0" class="text-sm text-muted-foreground">
-            {{ t("audit.empty") }}
+            {{ t('audit.empty') }}
         </p>
 
         <ul v-else class="divide-y rounded-xl border">
@@ -98,7 +98,7 @@ function filter(subject: string) {
                             >
                         </span>
                         <span class="text-sm text-muted-foreground">
-                            {{ log.user ?? t("audit.system") }}
+                            {{ log.user ?? t('audit.system') }}
                         </span>
                         <span
                             class="ms-auto text-sm text-muted-foreground"
@@ -110,7 +110,7 @@ function filter(subject: string) {
                     <div class="mt-3 grid gap-3 text-xs" dir="ltr">
                         <div v-if="log.before !== null">
                             <p class="mb-1 font-medium">
-                                {{ t("audit.before") }}
+                                {{ t('audit.before') }}
                             </p>
                             <pre
                                 class="overflow-x-auto rounded-md bg-muted p-2"
@@ -118,7 +118,7 @@ function filter(subject: string) {
                         </div>
                         <div v-if="log.after !== null">
                             <p class="mb-1 font-medium">
-                                {{ t("audit.after") }}
+                                {{ t('audit.after') }}
                             </p>
                             <pre
                                 class="overflow-x-auto rounded-md bg-muted p-2"
@@ -140,7 +140,7 @@ function filter(subject: string) {
                 size="sm"
             >
                 <Link :href="logs.prev_page_url" preserve-scroll>{{
-                    t("bills.page.prev")
+                    t('bills.page.prev')
                 }}</Link>
             </Button>
             <span v-else />
@@ -151,7 +151,7 @@ function filter(subject: string) {
                 size="sm"
             >
                 <Link :href="logs.next_page_url" preserve-scroll>{{
-                    t("bills.page.next")
+                    t('bills.page.next')
                 }}</Link>
             </Button>
         </nav>

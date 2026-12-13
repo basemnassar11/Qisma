@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useI18n } from "@/composables/useI18n";
-import type { Report } from "@/types/report";
+import { useI18n } from '@/composables/useI18n';
+import type { Report } from '@/types/report';
 
-defineProps<{ totals: Report["totals"] }>();
+defineProps<{ totals: Report['totals'] }>();
 
 const { t, money } = useI18n();
 </script>

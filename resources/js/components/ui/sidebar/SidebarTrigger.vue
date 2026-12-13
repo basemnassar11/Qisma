@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
+import { useI18n } from "@/composables/useI18n"
 import { PanelLeftClose, PanelLeftOpen } from "@lucide/vue"
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/ui/button'
 import { useSidebar } from "./utils"
 
+const { t } = useI18n()
 const props = defineProps<{
   class?: HTMLAttributes["class"]
 }>()
@@ -23,6 +25,6 @@ const { isMobile, state, toggleSidebar } = useSidebar()
   >
     <PanelLeftOpen v-if="isMobile || state === 'collapsed'" class="rtl:-scale-x-100" />
     <PanelLeftClose v-else class="rtl:-scale-x-100" />
-    <span class="sr-only">Toggle sidebar</span>
+    <span class="sr-only">{{ t('nav.toggle_sidebar') }}</span>
   </Button>
 </template>

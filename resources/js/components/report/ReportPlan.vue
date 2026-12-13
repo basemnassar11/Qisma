@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useI18n } from "@/composables/useI18n";
-import type { Report } from "@/types/report";
+import { computed } from 'vue';
+import { useI18n } from '@/composables/useI18n';
+import type { Report } from '@/types/report';
 
 const props = defineProps<{
-    transfers: Report["transfers"];
-    members: Report["members"];
+    transfers: Report['transfers'];
+    members: Report['members'];
 }>();
 
 const { t, money } = useI18n();
@@ -17,7 +17,7 @@ const names = computed(
 
 <template>
     <p v-if="transfers.length === 0" class="text-sm text-muted-foreground">
-        {{ t("dashboard.plan_empty") }}
+        {{ t('dashboard.plan_empty') }}
     </p>
     <ul v-else class="divide-y rounded-xl border" data-test="report-plan">
         <li

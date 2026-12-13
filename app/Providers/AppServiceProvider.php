@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Account/auth strings live in a second JSON file so neither file outgrows the 20 KB commit hook.
+        $this->app['translator']->addJsonPath(lang_path('account'));
     }
 
     /**

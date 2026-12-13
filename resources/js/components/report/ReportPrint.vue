@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useI18n } from "@/composables/useI18n";
-import type { Report } from "@/types/report";
-import ReportKpis from "./ReportKpis.vue";
-import ReportStatement from "./ReportStatement.vue";
+import { useI18n } from '@/composables/useI18n';
+import type { Report } from '@/types/report';
+import ReportKpis from './ReportKpis.vue';
+import ReportStatement from './ReportStatement.vue';
 
 defineProps<{ report: Report }>();
 
@@ -19,10 +19,10 @@ const { t } = useI18n();
         >
             <header class="space-y-1 border-b pb-4">
                 <h1 class="text-2xl font-bold">
-                    {{ t("reports.card_title") }}
+                    {{ t('reports.card_title') }}
                 </h1>
                 <p>
-                    {{ t("reports.period") }}:
+                    {{ t('reports.period') }}:
                     <span dir="ltr">{{ report.month }}</span>
                 </p>
             </header>

@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { Form, Head } from "@inertiajs/vue3";
-import InputError from "@/components/InputError.vue";
-import PasswordInput from "@/components/PasswordInput.vue";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { useI18n } from "@/composables/useI18n";
+import { Form, Head } from '@inertiajs/vue3';
+import InputError from '@/components/InputError.vue';
+import PasswordInput from '@/components/PasswordInput.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { useI18n } from '@/composables/useI18n';
 
 defineOptions({
     layout: {
-        title: "invitations.accept.title",
+        title: 'invitations.accept.title',
     },
 });
 
@@ -27,7 +27,7 @@ const { t } = useI18n();
     <Head :title="t('invitations.accept.title')" />
 
     <p class="mb-6 text-center text-sm text-muted-foreground">
-        {{ t("invitations.accept.description", { name }) }}
+        {{ t('invitations.accept.description', { name }) }}
     </p>
 
     <Form
@@ -38,13 +38,13 @@ const { t } = useI18n();
         class="flex flex-col gap-6"
     >
         <div class="grid gap-2">
-            <Label for="name">{{ t("invitations.accept.name") }}</Label>
+            <Label for="name">{{ t('invitations.accept.name') }}</Label>
             <Input id="name" name="name" :default-value="name" required />
             <InputError :message="errors.name" />
         </div>
 
         <div class="grid gap-2">
-            <Label for="email">{{ t("auth.email") }}</Label>
+            <Label for="email">{{ t('auth.email') }}</Label>
             <Input
                 id="email"
                 type="email"
@@ -57,7 +57,7 @@ const { t } = useI18n();
         </div>
 
         <div class="grid gap-2">
-            <Label for="password">{{ t("auth.password") }}</Label>
+            <Label for="password">{{ t('auth.password') }}</Label>
             <PasswordInput
                 id="password"
                 name="password"
@@ -70,7 +70,7 @@ const { t } = useI18n();
 
         <div class="grid gap-2">
             <Label for="password_confirmation">{{
-                t("auth.password_confirmation")
+                t('auth.password_confirmation')
             }}</Label>
             <PasswordInput
                 id="password_confirmation"
@@ -89,7 +89,7 @@ const { t } = useI18n();
             data-test="accept-invitation-button"
         >
             <Spinner v-if="processing" />
-            {{ t("invitations.accept.submit") }}
+            {{ t('invitations.accept.submit') }}
         </Button>
     </Form>
 </template>

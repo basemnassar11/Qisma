@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useI18n } from "@/composables/useI18n";
-import type { Report } from "@/types/report";
+import { useI18n } from '@/composables/useI18n';
+import type { Report } from '@/types/report';
 
 defineProps<{
-    bills: Report["bills"];
-    settlements: Report["settlements"];
+    bills: Report['bills'];
+    settlements: Report['settlements'];
 }>();
 
 const { t, money } = useI18n();
@@ -13,9 +13,9 @@ const { t, money } = useI18n();
 <template>
     <div class="space-y-6" data-test="report-statement">
         <section class="space-y-2">
-            <h3 class="font-semibold">{{ t("reports.bills") }}</h3>
+            <h3 class="font-semibold">{{ t('reports.bills') }}</h3>
             <p v-if="bills.length === 0" class="text-sm text-muted-foreground">
-                {{ t("bills.empty") }}
+                {{ t('bills.empty') }}
             </p>
             <ul v-else class="divide-y rounded-xl border">
                 <li
@@ -28,7 +28,7 @@ const { t, money } = useI18n();
                         <p class="text-sm text-muted-foreground">
                             <span dir="ltr">{{ bill.bill_date }}</span>
                             · {{ t(`bills.category.${bill.category}`) }} ·
-                            {{ t("dashboard.paid_by", { name: bill.payer }) }}
+                            {{ t('dashboard.paid_by', { name: bill.payer }) }}
                         </p>
                     </div>
                     <span class="shrink-0 font-semibold" dir="ltr">
@@ -39,12 +39,12 @@ const { t, money } = useI18n();
         </section>
 
         <section class="space-y-2">
-            <h3 class="font-semibold">{{ t("reports.settlements") }}</h3>
+            <h3 class="font-semibold">{{ t('reports.settlements') }}</h3>
             <p
                 v-if="settlements.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                {{ t("settlements.empty") }}
+                {{ t('settlements.empty') }}
             </p>
             <ul v-else class="divide-y rounded-xl border">
                 <li

@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { Form, Head, Link } from "@inertiajs/vue3";
-import Heading from "@/components/Heading.vue";
-import InputError from "@/components/InputError.vue";
-import MemberRow from "@/components/MemberRow.vue";
-import type { Member } from "@/components/MemberRow.vue";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
-import MemberController from "@/actions/App/Http/Controllers/MemberController";
-import { index } from "@/routes/members";
-import { edit as editSplitRules } from "@/routes/split-rules";
+import { Form, Head, Link } from '@inertiajs/vue3';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import MemberRow from '@/components/MemberRow.vue';
+import type { Member } from '@/components/MemberRow.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
+import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { index } from '@/routes/members';
+import { edit as editSplitRules } from '@/routes/split-rules';
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "members.title", href: index() }],
+        breadcrumbs: [{ title: 'members.title', href: index() }],
     },
 });
 
@@ -45,7 +45,7 @@ const { t } = useI18n();
                 v-if="members.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                {{ t("members.empty") }}
+                {{ t('members.empty') }}
             </p>
 
             <ul v-else class="divide-y rounded-xl border">
@@ -64,7 +64,7 @@ const { t } = useI18n();
                 variant="outline"
                 data-test="edit-split-rules-link"
             >
-                <Link :href="editSplitRules()">{{ t("splitRules.edit") }}</Link>
+                <Link :href="editSplitRules()">{{ t('splitRules.edit') }}</Link>
             </Button>
         </div>
 
@@ -82,7 +82,7 @@ const { t } = useI18n();
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="name">{{ t("members.add.name") }}</Label>
+                    <Label for="name">{{ t('members.add.name') }}</Label>
                     <Input id="name" name="name" required />
                     <InputError :message="errors.name" />
                 </div>
@@ -92,7 +92,7 @@ const { t } = useI18n();
                         :disabled="processing"
                         data-test="add-member-button"
                     >
-                        {{ t("members.add.submit") }}
+                        {{ t('members.add.submit') }}
                     </Button>
                 </div>
             </Form>

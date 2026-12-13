@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Head, Link } from "@inertiajs/vue3";
-import { Plus } from "@lucide/vue";
-import { computed } from "vue";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useI18n } from "@/composables/useI18n";
-import { balanceStatus } from "@/lib/balanceStatus";
-import { dashboard } from "@/routes";
-import { create as createBill, show as showBill } from "@/routes/bills";
-import { create as createSettlement } from "@/routes/settlements";
+import { Head, Link } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
+import { computed } from 'vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useI18n } from '@/composables/useI18n';
+import { balanceStatus } from '@/lib/balanceStatus';
+import { dashboard } from '@/routes';
+import { create as createBill, show as showBill } from '@/routes/bills';
+import { create as createSettlement } from '@/routes/settlements';
 
 type MemberBalance = {
     id: number;
@@ -27,7 +27,7 @@ type RecentBill = {
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "nav.home", href: dashboard() }],
+        breadcrumbs: [{ title: 'nav.home', href: dashboard() }],
     },
 });
 
@@ -55,7 +55,7 @@ const names = computed(
             :aria-label="t('dashboard.my_balance')"
         >
             <p class="text-sm text-muted-foreground">
-                {{ t("dashboard.my_balance") }}
+                {{ t('dashboard.my_balance') }}
             </p>
             <template v-if="props.my_balance !== null">
                 <p
@@ -73,12 +73,12 @@ const names = computed(
                 </Badge>
             </template>
             <p v-else class="mt-1 text-sm text-muted-foreground">
-                {{ t("dashboard.no_member") }}
+                {{ t('dashboard.no_member') }}
             </p>
         </section>
 
         <section class="space-y-2">
-            <h2 class="font-semibold">{{ t("dashboard.members") }}</h2>
+            <h2 class="font-semibold">{{ t('dashboard.members') }}</h2>
             <ul class="divide-y rounded-xl border">
                 <li
                     v-for="member in members"
@@ -91,7 +91,7 @@ const names = computed(
                             v-if="!member.is_active"
                             class="text-xs font-normal text-muted-foreground"
                         >
-                            ({{ t("dashboard.inactive") }})
+                            ({{ t('dashboard.inactive') }})
                         </span>
                     </span>
                     <span class="flex shrink-0 items-center gap-2">
@@ -114,12 +114,12 @@ const names = computed(
         </section>
 
         <section class="space-y-2">
-            <h2 class="font-semibold">{{ t("dashboard.plan") }}</h2>
+            <h2 class="font-semibold">{{ t('dashboard.plan') }}</h2>
             <p
                 v-if="transfers.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                {{ t("dashboard.plan_empty") }}
+                {{ t('dashboard.plan_empty') }}
             </p>
             <ul v-else class="divide-y rounded-xl border">
                 <li
@@ -149,7 +149,7 @@ const names = computed(
                                 })
                             "
                         >
-                            {{ t("dashboard.record_transfer") }}
+                            {{ t('dashboard.record_transfer') }}
                         </Link>
                     </Button>
                 </li>
@@ -157,12 +157,12 @@ const names = computed(
         </section>
 
         <section class="space-y-2">
-            <h2 class="font-semibold">{{ t("dashboard.recent_bills") }}</h2>
+            <h2 class="font-semibold">{{ t('dashboard.recent_bills') }}</h2>
             <p
                 v-if="recent_bills.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                {{ t("dashboard.recent_empty") }}
+                {{ t('dashboard.recent_empty') }}
             </p>
             <ul v-else class="divide-y rounded-xl border">
                 <li v-for="bill in recent_bills" :key="bill.id">
@@ -176,7 +176,7 @@ const names = computed(
                                 <span dir="ltr">{{ bill.bill_date }}</span>
                                 ·
                                 {{
-                                    t("dashboard.paid_by", { name: bill.payer })
+                                    t('dashboard.paid_by', { name: bill.payer })
                                 }}
                             </p>
                         </div>

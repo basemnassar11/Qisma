@@ -3,7 +3,7 @@ export function parseHundredths(value: string): number | null {
     const match = /^(\d{1,15})(?:\.(\d{1,2}))?$/.exec(value.trim());
 
     return match
-        ? Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"))
+        ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
         : null;
 }
 

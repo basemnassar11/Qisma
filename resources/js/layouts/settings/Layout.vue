@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { Link, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
-import Heading from "@/components/Heading.vue";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { useCurrentUrl } from "@/composables/useCurrentUrl";
-import { useI18n } from "@/composables/useI18n";
-import { toUrl } from "@/lib/utils";
-import { index as auditLogIndex } from "@/routes/audit-log";
-import { index as membersIndex } from "@/routes/members";
-import { edit as editAppearance } from "@/routes/appearance";
-import { edit as editProfile } from "@/routes/profile";
-import { edit as editSecurity } from "@/routes/security";
-import type { NavItem } from "@/types";
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useI18n } from '@/composables/useI18n';
+import { toUrl } from '@/lib/utils';
+import { index as auditLogIndex } from '@/routes/audit-log';
+import { index as membersIndex } from '@/routes/members';
+import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editProfile } from '@/routes/profile';
+import { edit as editSecurity } from '@/routes/security';
+import type { NavItem } from '@/types';
 
 const { t } = useI18n();
 
@@ -20,23 +20,23 @@ const page = usePage();
 
 const sidebarNavItems = computed<NavItem[]>(() => [
     {
-        title: "settings.profile",
+        title: 'settings.profile',
         href: editProfile(),
     },
     {
-        title: "settings.security",
+        title: 'settings.security',
         href: editSecurity(),
     },
     {
-        title: "settings.appearance",
+        title: 'settings.appearance',
         href: editAppearance(),
     },
     {
-        title: "members.title",
+        title: 'members.title',
         href: membersIndex(),
     },
     ...(page.props.auth.user.is_admin
-        ? [{ title: "audit.title", href: auditLogIndex() }]
+        ? [{ title: 'audit.title', href: auditLogIndex() }]
         : []),
 ]);
 
@@ -53,7 +53,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
         <div class="flex flex-col lg:flex-row lg:gap-12">
             <aside class="w-full max-w-xl lg:w-48">
                 <nav
-                    class="flex flex-col space-y-1 space-x-0"
+                    class="flex flex-col space-y-1"
                     :aria-label="t('settings.title')"
                 >
                     <Button

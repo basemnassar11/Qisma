@@ -61,7 +61,9 @@ const { t } = useI18n();
             </div>
         </Form>
 
-        <div class="space-x-1 text-center text-sm text-muted-foreground">
+        <div
+            class="flex justify-center gap-1 text-center text-sm text-muted-foreground"
+        >
             <span>{{ t('auth.forgot.back') }}</span>
             <TextLink :href="login()">{{ t('auth.login.submit') }}</TextLink>
         </div>

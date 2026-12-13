@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import InputError from "@/components/InputError.vue";
-import { Input } from "@/components/ui/input";
-import { useI18n } from "@/composables/useI18n";
-import { formatPiasters } from "@/lib/money";
-import { allocate, parseHundredths } from "@/lib/split";
+import { computed, ref } from 'vue';
+import InputError from '@/components/InputError.vue';
+import { Input } from '@/components/ui/input';
+import { useI18n } from '@/composables/useI18n';
+import { formatPiasters } from '@/lib/money';
+import { allocate, parseHundredths } from '@/lib/split';
 
 export type SplitMember = {
     id: number;
@@ -29,7 +29,7 @@ const props = defineProps<{
 
 const { t, money } = useI18n();
 
-const modes = ["default", "subset", "custom"] as const;
+const modes = ['default', 'subset', 'custom'] as const;
 const mode = ref(props.values.split_mode);
 const percentages = ref<Record<string, string>>({
     ...props.values.percentages,
@@ -53,7 +53,7 @@ const selected = ref<number[]>(
 
 const customBps = computed(() =>
     selected.value.map(
-        (id) => parseHundredths(percentages.value[id] ?? "") ?? 0,
+        (id) => parseHundredths(percentages.value[id] ?? '') ?? 0,
     ),
 );
 const customTotal = computed(() => customBps.value.reduce((a, b) => a + b, 0));
@@ -64,9 +64,9 @@ const customValid = computed(
 /** memberId -> weight for the current mode; null when the choice isn't saveable yet. */
 const weights = computed<Map<number, number> | null>(() => {
     const map = new Map<number, number>();
-    if (mode.value === "default") {
+    if (mode.value === 'default') {
         defaults.value.forEach((m) => map.set(m.id, m.default_bps));
-    } else if (mode.value === "subset") {
+    } else if (mode.value === 'subset') {
         selected.value.forEach((id) =>
             map.set(
                 id,
@@ -96,7 +96,7 @@ const preview = computed(() => {
 
     return [...shares].map(([id, piasters]) => ({
         id,
-        name: props.members.find((m) => m.id === id)?.name ?? "",
+        name: props.members.find((m) => m.id === id)?.name ?? '',
         piasters,
     }));
 });
@@ -105,7 +105,7 @@ const preview = computed(() => {
 <template>
     <fieldset class="grid gap-3">
         <legend class="mb-1 text-sm font-medium">
-            {{ t("bills.split.mode") }}
+            {{ t('bills.split.mode') }}
         </legend>
 
         <div class="flex flex-wrap gap-4">
@@ -176,17 +176,17 @@ const preview = computed(() => {
             class="text-sm font-medium"
             :class="customValid ? 'text-green-600' : 'text-destructive'"
         >
-            {{ t("bills.split.total") }}:
+            {{ t('bills.split.total') }}:
             <span dir="ltr">{{ formatPiasters(customTotal) }}%</span>
             <template v-if="!customValid">
-                · {{ t("bills.split.must_total") }}
+                · {{ t('bills.split.must_total') }}
             </template>
         </p>
         <p
             v-if="mode !== 'default' && selected.length === 0"
             class="text-sm text-destructive"
         >
-            {{ t("bills.split.pick") }}
+            {{ t('bills.split.pick') }}
         </p>
 
         <InputError :message="errors.split_mode" />
@@ -195,7 +195,7 @@ const preview = computed(() => {
 
         <div v-if="preview.length" class="rounded-md border p-3">
             <p class="mb-2 text-sm font-medium">
-                {{ t("bills.split.preview") }}
+                {{ t('bills.split.preview') }}
             </p>
             <ul class="grid gap-1 text-sm">
                 <li

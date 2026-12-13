@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import { Head, router } from "@inertiajs/vue3";
-import { Download, FileText, Printer, Share2 } from "@lucide/vue";
-import { onMounted, ref, watch } from "vue";
-import { toast } from "vue-sonner";
-import ReportCard from "@/components/report/ReportCard.vue";
-import ReportKpis from "@/components/report/ReportKpis.vue";
-import ReportMembers from "@/components/report/ReportMembers.vue";
-import ReportPlan from "@/components/report/ReportPlan.vue";
-import ReportPrint from "@/components/report/ReportPrint.vue";
-import ReportStatement from "@/components/report/ReportStatement.vue";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
-import { buildReportText } from "@/lib/reportText";
+import { Head, router } from '@inertiajs/vue3';
+import { Download, FileText, Printer, Share2 } from '@lucide/vue';
+import { onMounted, ref, watch } from 'vue';
+import { toast } from 'vue-sonner';
+import ReportCard from '@/components/report/ReportCard.vue';
+import ReportKpis from '@/components/report/ReportKpis.vue';
+import ReportMembers from '@/components/report/ReportMembers.vue';
+import ReportPlan from '@/components/report/ReportPlan.vue';
+import ReportPrint from '@/components/report/ReportPrint.vue';
+import ReportStatement from '@/components/report/ReportStatement.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
+import { buildReportText } from '@/lib/reportText';
 import {
     downloadBlob,
     renderReportPng,
     shareOrDownload,
-} from "@/lib/reportImage";
-import { show } from "@/routes/reports";
-import type { Report } from "@/types/report";
+} from '@/lib/reportImage';
+import { show } from '@/routes/reports';
+import type { Report } from '@/types/report';
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "nav.reports", href: show() }],
+        breadcrumbs: [{ title: 'nav.reports', href: show() }],
     },
 });
 
@@ -56,16 +56,16 @@ async function exportPng(share: boolean) {
         const blob = await png;
 
         if (!blob) {
-            throw new Error("card not rendered");
+            throw new Error('card not rendered');
         }
 
         if (share) {
-            await shareOrDownload(blob, filename(), t("reports.card_title"));
+            await shareOrDownload(blob, filename(), t('reports.card_title'));
         } else {
             downloadBlob(blob, filename());
         }
     } catch {
-        toast.error(t("reports.png_failed"));
+        toast.error(t('reports.png_failed'));
     }
 }
 
@@ -76,9 +76,9 @@ async function copyText() {
         await navigator.clipboard.writeText(
             buildReportText(props.report, t, money),
         );
-        toast.success(t("reports.copied"));
+        toast.success(t('reports.copied'));
     } catch {
-        toast.error(t("reports.copy_failed"));
+        toast.error(t('reports.copy_failed'));
     }
 }
 
@@ -95,15 +95,15 @@ function pick(month: string) {
     <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 pb-28">
         <div class="space-y-0.5">
             <h2 class="text-xl font-semibold tracking-tight">
-                {{ t("reports.title") }}
+                {{ t('reports.title') }}
             </h2>
             <p class="text-sm text-muted-foreground">
-                {{ t("reports.description") }}
+                {{ t('reports.description') }}
             </p>
         </div>
 
         <div class="grid max-w-xs gap-2">
-            <Label for="month">{{ t("reports.period") }}</Label>
+            <Label for="month">{{ t('reports.period') }}</Label>
             <Input
                 id="month"
                 type="month"
@@ -114,28 +114,28 @@ function pick(month: string) {
 
         <div class="flex flex-wrap gap-2 print:hidden">
             <Button variant="outline" @click="exportPng(false)">
-                <Download /> {{ t("reports.download_png") }}
+                <Download /> {{ t('reports.download_png') }}
             </Button>
             <Button variant="outline" @click="exportPng(true)">
-                <Share2 /> {{ t("reports.share_whatsapp") }}
+                <Share2 /> {{ t('reports.share_whatsapp') }}
             </Button>
             <Button variant="outline" @click="copyText">
-                <FileText /> {{ t("reports.copy_text") }}
+                <FileText /> {{ t('reports.copy_text') }}
             </Button>
             <Button variant="outline" @click="printStatement">
-                <Printer /> {{ t("reports.print") }}
+                <Printer /> {{ t('reports.print') }}
             </Button>
         </div>
 
         <ReportKpis :totals="report.totals" />
 
         <section class="space-y-2">
-            <h3 class="font-semibold">{{ t("reports.members") }}</h3>
+            <h3 class="font-semibold">{{ t('reports.members') }}</h3>
             <ReportMembers :members="report.members" />
         </section>
 
         <section class="space-y-2">
-            <h3 class="font-semibold">{{ t("dashboard.plan") }}</h3>
+            <h3 class="font-semibold">{{ t('dashboard.plan') }}</h3>
             <ReportPlan
                 :transfers="report.transfers"
                 :members="report.members"

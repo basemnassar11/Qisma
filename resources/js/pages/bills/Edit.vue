@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head } from "@inertiajs/vue3";
-import BillForm from "@/components/BillForm.vue";
-import BillReceiptField from "@/components/BillReceiptField.vue";
-import type { Receipt } from "@/components/BillReceiptField.vue";
-import type { SplitMember, SplitValues } from "@/components/BillSplit.vue";
-import Heading from "@/components/Heading.vue";
-import { useI18n } from "@/composables/useI18n";
-import { index, update } from "@/routes/bills";
+import { Head } from '@inertiajs/vue3';
+import BillForm from '@/components/BillForm.vue';
+import BillReceiptField from '@/components/BillReceiptField.vue';
+import type { Receipt } from '@/components/BillReceiptField.vue';
+import type { SplitMember, SplitValues } from '@/components/BillSplit.vue';
+import Heading from '@/components/Heading.vue';
+import { useI18n } from '@/composables/useI18n';
+import { index, update } from '@/routes/bills';
 
 const props = defineProps<{
     bill: {
@@ -26,8 +26,8 @@ const props = defineProps<{
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: "bills.title", href: index() },
-            { title: "bills.form.edit", href: "#" },
+            { title: 'bills.title', href: index() },
+            { title: 'bills.form.edit', href: '#' },
         ],
     },
 });

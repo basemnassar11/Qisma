@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, router } from "@inertiajs/vue3";
-import { Pencil, Plus, Trash2 } from "@lucide/vue";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
-import { create, destroy, edit, index } from "@/routes/settlements";
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
+import { create, destroy, edit, index } from '@/routes/settlements';
 
 type Settlement = {
     id: number;
@@ -19,7 +19,7 @@ type Settlement = {
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "nav.settlements", href: index() }],
+        breadcrumbs: [{ title: 'nav.settlements', href: index() }],
     },
 });
 
@@ -36,7 +36,7 @@ function changeMonth(event: Event) {
 }
 
 function remove(settlement: Settlement) {
-    if (window.confirm(t("settlements.confirm_delete"))) {
+    if (window.confirm(t('settlements.confirm_delete'))) {
         router.delete(destroy(settlement.id), { preserveScroll: true });
     }
 }
@@ -49,21 +49,21 @@ function remove(settlement: Settlement) {
         <div class="flex items-start justify-between gap-4">
             <div class="space-y-0.5">
                 <h1 class="text-xl font-semibold tracking-tight">
-                    {{ t("settlements.title") }}
+                    {{ t('settlements.title') }}
                 </h1>
                 <p class="text-sm text-muted-foreground">
-                    {{ t("settlements.description") }}
+                    {{ t('settlements.description') }}
                 </p>
             </div>
             <Button as-child data-test="add-settlement">
                 <Link :href="create()">
-                    <Plus />{{ t("settlements.add") }}
+                    <Plus />{{ t('settlements.add') }}
                 </Link>
             </Button>
         </div>
 
         <div class="grid max-w-48 gap-2">
-            <Label for="month">{{ t("settlements.month") }}</Label>
+            <Label for="month">{{ t('settlements.month') }}</Label>
             <Input
                 id="month"
                 type="month"
@@ -76,7 +76,7 @@ function remove(settlement: Settlement) {
             v-if="settlements.length === 0"
             class="text-sm text-muted-foreground"
         >
-            {{ t("settlements.empty") }}
+            {{ t('settlements.empty') }}
         </p>
 
         <ul v-else class="divide-y rounded-xl border">

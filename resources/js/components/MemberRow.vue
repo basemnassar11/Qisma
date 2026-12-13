@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
-import { Copy, Link2, ShieldCheck, ShieldOff, Trash2, X } from "@lucide/vue";
-import { toast } from "vue-sonner";
-import InvitationController from "@/actions/App/Http/Controllers/InvitationController";
-import MemberAdminController from "@/actions/App/Http/Controllers/MemberAdminController";
-import MemberController from "@/actions/App/Http/Controllers/MemberController";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useI18n } from "@/composables/useI18n";
+import { router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Copy, Link2, ShieldCheck, ShieldOff, Trash2, X } from '@lucide/vue';
+import { toast } from 'vue-sonner';
+import InvitationController from '@/actions/App/Http/Controllers/InvitationController';
+import MemberAdminController from '@/actions/App/Http/Controllers/MemberAdminController';
+import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useI18n } from '@/composables/useI18n';
 
 export type Member = {
     id: number;
@@ -34,7 +34,8 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
 /** The just-created link, flashed once by the server for this Member only. */
 const link = computed(() => {
     const flashed = page.flash.invitation as
-        { member_id: number; url: string } | undefined;
+        | { member_id: number; url: string }
+        | undefined;
 
     return flashed?.member_id === props.member.id ? flashed.url : null;
 });
@@ -49,11 +50,11 @@ const expires = computed(() =>
 
 async function copy(url: string) {
     await navigator.clipboard.writeText(url);
-    toast.success(t("invitations.copied"));
+    toast.success(t('invitations.copied'));
 }
 
 function remove() {
-    if (window.confirm(t("members.confirm_delete"))) {
+    if (window.confirm(t('members.confirm_delete'))) {
         router.delete(MemberController.destroy(props.member.id));
     }
 }
@@ -65,19 +66,19 @@ function remove() {
             <div class="min-w-0">
                 <p class="truncate font-medium">{{ member.name }}</p>
                 <p class="text-sm text-muted-foreground">
-                    {{ t("members.percentage") }}:
+                    {{ t('members.percentage') }}:
                     <span dir="ltr">{{ percent(member.default_bps) }}</span>
                 </p>
             </div>
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
                 <Badge v-if="member.is_admin">
-                    {{ t("members.admin") }}
+                    {{ t('members.admin') }}
                 </Badge>
                 <Badge :variant="member.is_active ? 'default' : 'secondary'">
                     {{
                         member.is_active
-                            ? t("members.status.active")
-                            : t("members.status.inactive")
+                            ? t('members.status.active')
+                            : t('members.status.inactive')
                     }}
                 </Badge>
                 <Button
@@ -118,7 +119,7 @@ function remove() {
         >
             <template v-if="expires">
                 <span class="text-muted-foreground">
-                    {{ t("invitations.pending", { date: expires }) }}
+                    {{ t('invitations.pending', { date: expires }) }}
                 </span>
                 <Button
                     variant="outline"
@@ -127,7 +128,7 @@ function remove() {
                     @click="router.post(InvitationController.store(member.id))"
                 >
                     <Link2 />
-                    {{ t("invitations.regenerate") }}
+                    {{ t('invitations.regenerate') }}
                 </Button>
                 <Button
                     variant="ghost"
@@ -138,7 +139,7 @@ function remove() {
                     "
                 >
                     <X />
-                    {{ t("invitations.revoke") }}
+                    {{ t('invitations.revoke') }}
                 </Button>
             </template>
             <Button
@@ -149,16 +150,16 @@ function remove() {
                 @click="router.post(InvitationController.store(member.id))"
             >
                 <Link2 />
-                {{ t("invitations.invite") }}
+                {{ t('invitations.invite') }}
             </Button>
         </div>
 
         <div v-if="link" class="grid gap-2 rounded-lg border bg-muted/40 p-3">
             <p class="text-sm font-medium">
-                {{ t("invitations.link_title") }}
+                {{ t('invitations.link_title') }}
             </p>
             <p class="text-sm text-muted-foreground">
-                {{ t("invitations.link_hint", { name: member.name }) }}
+                {{ t('invitations.link_hint', { name: member.name }) }}
             </p>
             <div class="flex items-center gap-2">
                 <input
@@ -175,7 +176,7 @@ function remove() {
                     @click="copy(link)"
                 >
                     <Copy />
-                    {{ t("invitations.copy") }}
+                    {{ t('invitations.copy') }}
                 </Button>
             </div>
         </div>

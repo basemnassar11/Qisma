@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Badge } from "@/components/ui/badge";
-import { useI18n } from "@/composables/useI18n";
-import { balanceStatus } from "@/lib/balanceStatus";
-import type { Report } from "@/types/report";
+import { Badge } from '@/components/ui/badge';
+import { useI18n } from '@/composables/useI18n';
+import { balanceStatus } from '@/lib/balanceStatus';
+import type { Report } from '@/types/report';
 
-defineProps<{ members: Report["members"] }>();
+defineProps<{ members: Report['members'] }>();
 
 const { t, money } = useI18n();
 
@@ -18,22 +18,22 @@ const percent = (bps: number) => `${bps / 100}%`;
             <thead class="bg-muted/50 text-muted-foreground">
                 <tr>
                     <th class="px-3 py-2 text-start font-medium">
-                        {{ t("reports.member") }}
+                        {{ t('reports.member') }}
                     </th>
                     <th class="px-3 py-2 text-end font-medium">
-                        {{ t("reports.default_share") }}
+                        {{ t('reports.default_share') }}
                     </th>
                     <th class="px-3 py-2 text-end font-medium">
-                        {{ t("reports.paid") }}
+                        {{ t('reports.paid') }}
                     </th>
                     <th class="px-3 py-2 text-end font-medium">
-                        {{ t("reports.share") }}
+                        {{ t('reports.share') }}
                     </th>
                     <th class="px-3 py-2 text-end font-medium">
-                        {{ t("reports.balance") }}
+                        {{ t('reports.balance') }}
                     </th>
                     <th class="px-3 py-2 text-start font-medium">
-                        {{ t("reports.status") }}
+                        {{ t('reports.status') }}
                     </th>
                 </tr>
             </thead>

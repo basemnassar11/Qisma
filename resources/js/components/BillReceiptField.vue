@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import InputError from "@/components/InputError.vue";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
+import InputError from '@/components/InputError.vue';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
 
 export type Receipt = { url: string; is_image: boolean };
 
@@ -17,7 +17,7 @@ const { t } = useI18n();
 
 <template>
     <div class="grid gap-2">
-        <Label for="receipt">{{ t("bills.field.receipt") }}</Label>
+        <Label for="receipt">{{ t('bills.field.receipt') }}</Label>
         <Input
             id="receipt"
             name="receipt"
@@ -25,7 +25,7 @@ const { t } = useI18n();
             accept="image/jpeg,image/png,image/webp,application/pdf"
         />
         <p class="text-sm text-muted-foreground">
-            {{ t("bills.receipt.hint") }}
+            {{ t('bills.receipt.hint') }}
         </p>
         <InputError :message="error" />
 
@@ -37,7 +37,7 @@ const { t } = useI18n();
                 class="text-sm underline underline-offset-4"
                 data-test="current-receipt"
             >
-                {{ t("bills.receipt.current") }}
+                {{ t('bills.receipt.current') }}
             </a>
             <label class="flex items-center gap-2 text-sm">
                 <input
@@ -46,7 +46,7 @@ const { t } = useI18n();
                     value="1"
                     data-test="remove-receipt"
                 />
-                {{ t("bills.receipt.remove") }}
+                {{ t('bills.receipt.remove') }}
             </label>
         </template>
     </div>

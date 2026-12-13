@@ -4,13 +4,13 @@ Qisma runs on one VPS: PHP-FPM + a web server, one SQLite file, receipts on loca
 
 ## Environment (`.env`)
 
-| Variable | Production value |
-|---|---|
-| `APP_ENV` / `APP_DEBUG` / `APP_URL` | `production` / `false` / `https://your-domain` |
-| `APP_KEY` | `php artisan key:generate` once; keep it safe (sessions and 2FA secrets depend on it) |
-| `DB_CONNECTION` / `DB_DATABASE` | `sqlite` / absolute path to the database file |
-| `SESSION_DRIVER`, `CACHE_STORE` | `database` (default) |
-| `MAIL_*` | real SMTP credentials, see below |
+| Variable                                                                                                | Production value                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APP_ENV` / `APP_DEBUG` / `APP_URL`                                                                     | `production` / `false` / `https://your-domain`                                                                                                                           |
+| `APP_KEY`                                                                                               | `php artisan key:generate` once; keep it safe (sessions and 2FA secrets depend on it)                                                                                    |
+| `DB_CONNECTION` / `DB_DATABASE`                                                                         | `sqlite` / absolute path to the database file                                                                                                                            |
+| `SESSION_DRIVER`, `CACHE_STORE`                                                                         | `database` (default)                                                                                                                                                     |
+| `MAIL_*`                                                                                                | real SMTP credentials, see below                                                                                                                                         |
 | `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY`, `BACKUP_BUCKET`, `BACKUP_ENDPOINT`, `BACKUP_REGION` | S3-compatible bucket (Cloudflare R2: endpoint `https://<account>.r2.cloudflarestorage.com`, region `auto`; Backblaze B2: endpoint `https://s3.<region>.backblazeb2.com`) |
 
 ## Database: WAL mode

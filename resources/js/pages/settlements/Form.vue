@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Form, Head, Link } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
-import Heading from "@/components/Heading.vue";
-import InputError from "@/components/InputError.vue";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
-import { index } from "@/routes/settlements";
-import SettlementController from "@/actions/App/Http/Controllers/SettlementController";
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
+import { index } from '@/routes/settlements';
+import SettlementController from '@/actions/App/Http/Controllers/SettlementController';
 
 type Member = { id: number; name: string; is_active: boolean };
 type Values = {
@@ -40,11 +40,11 @@ const initial: Values = props.settlement ??
 
 /** Integer piasters -> "350.25" (the string the server parses). */
 const toDecimal = (piasters: number) =>
-    `${Math.floor(piasters / 100)}.${String(piasters % 100).padStart(2, "0")}`;
+    `${Math.floor(piasters / 100)}.${String(piasters % 100).padStart(2, '0')}`;
 
-const from = ref(initial.from ? String(initial.from) : "");
-const to = ref(initial.to ? String(initial.to) : "");
-const amount = ref(initial.amount ? toDecimal(initial.amount) : "");
+const from = ref(initial.from ? String(initial.from) : '');
+const to = ref(initial.to ? String(initial.to) : '');
+const amount = ref(initial.amount ? toDecimal(initial.amount) : '');
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -64,14 +64,14 @@ const overpayment = computed(() => {
     }
 
     const piasters =
-        Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+        Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
     const owed = Math.max(0, -(props.balances[payer.id] ?? 0));
 
     return piasters > owed ? { name: payer.name, owed } : null;
 });
 
 const selectClass =
-    "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 </script>
 
 <template>
@@ -88,7 +88,7 @@ const selectClass =
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="from_member_id">{{ t("settlements.from") }}</Label>
+                <Label for="from_member_id">{{ t('settlements.from') }}</Label>
                 <select
                     id="from_member_id"
                     v-model="from"
@@ -97,7 +97,7 @@ const selectClass =
                     :class="selectClass"
                 >
                     <option value="" disabled>
-                        {{ t("settlements.select") }}
+                        {{ t('settlements.select') }}
                     </option>
                     <option
                         v-for="member in members"
@@ -106,7 +106,7 @@ const selectClass =
                     >
                         {{ member.name }}
                         <template v-if="!member.is_active">
-                            ({{ t("settlements.inactive") }})
+                            ({{ t('settlements.inactive') }})
                         </template>
                     </option>
                 </select>
@@ -114,7 +114,7 @@ const selectClass =
             </div>
 
             <div class="grid gap-2">
-                <Label for="to_member_id">{{ t("settlements.to") }}</Label>
+                <Label for="to_member_id">{{ t('settlements.to') }}</Label>
                 <select
                     id="to_member_id"
                     v-model="to"
@@ -123,7 +123,7 @@ const selectClass =
                     :class="selectClass"
                 >
                     <option value="" disabled>
-                        {{ t("settlements.select") }}
+                        {{ t('settlements.select') }}
                     </option>
                     <option
                         v-for="member in members"
@@ -132,7 +132,7 @@ const selectClass =
                     >
                         {{ member.name }}
                         <template v-if="!member.is_active">
-                            ({{ t("settlements.inactive") }})
+                            ({{ t('settlements.inactive') }})
                         </template>
                     </option>
                 </select>
@@ -140,7 +140,7 @@ const selectClass =
             </div>
 
             <div class="grid gap-2">
-                <Label for="amount">{{ t("settlements.amount") }}</Label>
+                <Label for="amount">{{ t('settlements.amount') }}</Label>
                 <Input
                     id="amount"
                     v-model="amount"
@@ -155,7 +155,7 @@ const selectClass =
                 <Alert v-if="overpayment" data-test="overpay-warning">
                     <AlertDescription>
                         {{
-                            t("settlements.overpay_warning", {
+                            t('settlements.overpay_warning', {
                                 name: overpayment.name,
                                 owed: money(overpayment.owed),
                             })
@@ -165,7 +165,7 @@ const selectClass =
             </div>
 
             <div class="grid gap-2">
-                <Label for="settled_at">{{ t("settlements.date") }}</Label>
+                <Label for="settled_at">{{ t('settlements.date') }}</Label>
                 <Input
                     id="settled_at"
                     name="settled_at"
@@ -177,7 +177,7 @@ const selectClass =
             </div>
 
             <div class="grid gap-2">
-                <Label for="note">{{ t("settlements.note") }}</Label>
+                <Label for="note">{{ t('settlements.note') }}</Label>
                 <Input
                     id="note"
                     name="note"
@@ -188,10 +188,10 @@ const selectClass =
 
             <div class="flex gap-2">
                 <Button :disabled="processing" data-test="save-settlement">
-                    {{ t("settlements.save") }}
+                    {{ t('settlements.save') }}
                 </Button>
                 <Button as-child variant="outline">
-                    <Link :href="index()">{{ t("settlements.cancel") }}</Link>
+                    <Link :href="index()">{{ t('settlements.cancel') }}</Link>
                 </Button>
             </div>
         </Form>
