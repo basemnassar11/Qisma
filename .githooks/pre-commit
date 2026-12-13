@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Blocks staged files over 5,000 tokens (tokens = bytes / 4).
+# Skips lockfiles, codegen, vendored/built output, binaries, and anything
+# marked `linguist-generated` in .gitattributes.
+set -euo pipefail
+
+MAX_TOKENS=5000
+
+is_ignored() {
+    case "$1" in
+        *.lock|*-lock.json|*-lock.yaml|*.lockb|composer.lock|package-lock.json|pnpm-lock.yaml|yarn.lock|skills-lock.json) return 0 ;;
+        vendor/*|node_modules/*|public/build/*|bootstrap/ssr/*|bootstrap/cache/*|storage/*) return 0 ;;
+        resources/js/actions/*|resources/js/routes/*|resources/js/wayfinder/*) return 0 ;; # Wayfinder codegen
+        database/schema/*|*.min.js|*.min.css|*.map|*.snap|*.svg) return 0 ;;
+    esac
+    [ "$(git check-attr linguist-generated -- "$1" | awk '{print $NF}')" = "set" ] && return 0
+    return 1
+}
+
+offenders=()
+# numstat prints "-" for binary files; -z keeps odd filenames intact.
+while IFS=$'\t' read -r -d '' added _ file; do
+    [ "$added" = "-" ] && continue
+    is_ignored "$file" && continue
+    bytes=$(git cat-file -s ":$file")
+    tokens=$(( bytes / 4 ))
+    if [ "$tokens" -gt "$MAX_TOKENS" ]; then
+        offenders+=("  $file  (~$tokens tokens, $bytes bytes)")
+    fi
+done < <(git diff --cached --numstat -z --diff-filter=ACMR --no-renames)
+
+[ "${#offenders[@]}" -eq 0 ] && exit 0
+
+cat >&2 <<MSG
+pre-commit: blocked. These staged files exceed $MAX_TOKENS tokens (tokens = bytes/4, limit ~$(( MAX_TOKENS * 4 )) bytes):
+
+$(printf '%s\n' "${offenders[@]}")
+
+Split each file before committing:
+  1. Find the seams: group the file's contents by responsibility (one class,
+     component, concern, or feature per file). Do not split arbitrarily by line count.
+  2. Move each group into its own file next to the original, following sibling
+     naming conventions:
+       - PHP: extract classes/traits/services (php artisan make:class), Form
+         Requests, Actions, or Enums; one class per file.
+       - Vue: extract child components into resources/js/components, and shared
+         logic into composables (resources/js/composables/useX.ts).
+       - TS: move types to a *.types.ts file and helpers to their own modules.
+       - Tests: split by behaviour into separate *Test.php files.
+       - Routes/config: split into included files (e.g. routes/settings.php).
+  3. Update imports/usages in the original and in every caller (grep for them).
+  4. Make sure each new file is under the limit: echo \$(( \$(wc -c < FILE) / 4 ))
+  5. Run the affected tests, then: git add <original> <new files> && git commit
+
+If the file is generated (codegen/lockfile), mark it in .gitattributes:
+  path/to/file linguist-generated
+MSG
+exit 1
