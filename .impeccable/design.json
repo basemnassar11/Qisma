@@ -97,7 +97,7 @@
       "focus-ring": {
         "role": "neutral",
         "displayName": "Focus Ring",
-        "canonical": "oklch(0.87 0 0)",
+        "canonical": "oklch(0.205 0 0)",
         "tonalRamp": [
           "oklch(0.145 0 0)",
           "oklch(0.205 0 0)",

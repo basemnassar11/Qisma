@@ -3,6 +3,7 @@ import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/vue3';
 import { usePasskeyVerify } from '@laravel/passkeys/vue';
 import { KeyRound } from '@lucide/vue';
+import { computed } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -17,12 +18,14 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    // 'after': passkey is the secondary path, so the divider sits above the button.
+    placement?: 'before' | 'after';
 };
 
 const props = defineProps<Props>();
 const { t } = useI18n();
 
-const { verify, isLoading, error, isSupported } = usePasskeyVerify({
+const { verify, isLoading, errorInstance, isSupported } = usePasskeyVerify({
     ...(props.routes
         ? {
               routes: {
@@ -35,10 +38,25 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         router.visit(response.redirect ?? '/dashboard');
     },
 });
+
+// The library's messages are English-only. Cancelling the prompt is the person's own choice, so it shows nothing.
+const error = computed(() => {
+    const name = errorInstance.value?.name;
+
+    if (!name || name === 'UserCancelledError') {
+        return null;
+    }
+
+    return t(
+        name === 'NotSupportedError'
+            ? 'passkeys.unsupported'
+            : 'auth.passkey.failed',
+    );
+});
 </script>
 
 <template>
-    <div v-if="isSupported">
+    <div v-if="isSupported" class="flex flex-col">
         <div class="grid gap-2">
             <Button
                 type="button"
@@ -61,7 +79,12 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             </div>
         </div>
 
-        <div class="relative my-6">
+        <!-- Decorative: hidden so a screen reader doesn't hear "or" after the button it follows in DOM order. -->
+        <div
+            aria-hidden="true"
+            class="relative my-6"
+            :class="{ 'order-first': placement === 'after' }"
+        >
             <div class="absolute inset-0 flex items-center">
                 <Separator class="w-full" />
             </div>

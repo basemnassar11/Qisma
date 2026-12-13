@@ -184,5 +184,7 @@
     "common.confirm": "تأكيد",
     "common.name": "الاسم",
     "common.error_title": "حدث خطأ ما.",
-    "nav.toggle_sidebar": "تبديل الشريط الجانبي"
+    "nav.toggle_sidebar": "تبديل الشريط الجانبي",
+    "errors.network": "تعذّر الاتصال. تحقّق من الإنترنت ثم حاول مرة أخرى.",
+    "errors.throttled": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى."
 }

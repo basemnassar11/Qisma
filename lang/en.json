@@ -184,5 +184,7 @@
     "common.confirm": "Confirm",
     "common.name": "Name",
     "common.error_title": "Something went wrong.",
-    "nav.toggle_sidebar": "Toggle sidebar"
+    "nav.toggle_sidebar": "Toggle sidebar",
+    "errors.network": "Couldn't connect. Check your internet, then try again.",
+    "errors.throttled": "Too many attempts. Wait a minute, then try again."
 }

@@ -8,7 +8,7 @@ colors:
   paper-tint: "oklch(0.97 0 0)"
   pencil: "oklch(0.556 0 0)"
   rule-line: "oklch(0.922 0 0)"
-  focus-ring: "oklch(0.87 0 0)"
+  focus-ring: "oklch(0.205 0 0)"
   destructive: "oklch(0.577 0.245 27.325)"
   creditor-green: "oklch(0.527 0.154 150.069)"
   creditor-green-wash: "oklch(0.962 0.044 156.743)"
@@ -128,7 +128,7 @@ Qisma looks like the account book one relative keeps for the whole household. Pa
 
 The system is built on shadcn-vue with Tailwind v4, using the neutral base theme largely unchanged. That restraint is part of the ledger: no ornaments, no gradients, no decorative illustration. Pages are a single centred column, the same on phone and laptop, with a bottom tab bar on phones and a sidebar from `md` up. Arabic and right-to-left are the default; layout uses logical properties (`start`/`end`) so English mirrors cleanly.
 
-The brand teal (`#0f766e`) lives only on the logo mark, favicon, app icons and PWA theme colour. The UI itself stays in ink and paper.
+The brand teal (`#0f766e`) lives only on the logo mark, favicon, app icons, PWA theme colour, and the cover band of the sign-in screens (`AuthSimpleLayout`). The UI itself stays in ink and paper.
 
 **Key Characteristics:**
 - Grayscale ink-on-paper surfaces; colour is reserved for balance status and destructive actions.
@@ -158,7 +158,8 @@ Ink and paper, plus two status colours that mean money.
 - **Rule Line** (`oklch(0.922 0 0)`): every border, divider and input outline.
 
 ### Brand
-- **Brand Teal** (`#0f766e`): logo mark, favicon, app icons and `theme_color` only.
+- **Brand Teal** (`#0f766e`): logo mark, favicon, app icons, `theme_color`, and the auth cover band only.
+- **Cover ramp** (on the auth band only): Teal Deep `#115e59` for the language switcher track, Teal Tint `#ccfbf1` for secondary text and focus rings on teal (4.9:1), white for the mark, wordmark and the selected chip (5.5:1).
 
 ### Named Rules
 
@@ -166,7 +167,7 @@ Ink and paper, plus two status colours that mean money.
 
 **The Single Source Rule.** Balance colours come from `balanceStatus()` in `resources/js/lib/balanceStatus.ts`. Never hand-write `text-green-*` or `text-red-*` for a balance.
 
-**The Teal Stays on the Cover Rule.** Brand teal marks the book's cover (icon, splash, theme colour), not its pages.
+**The Teal Stays on the Cover Rule.** Brand teal marks the book's cover (icon, splash, theme colour, and the full-bleed band atop every sign-in screen, which continues the theme-colour status bar), not its pages.
 
 ## Typography
 
@@ -230,7 +231,7 @@ Pill (full radius, 2px × 8px, Label). Three variants (creditor, debtor, settled
 - **Outline:** Paper fill, Rule Line border, `shadow-xs`, Paper Tint on hover. Used for in-row actions such as "Record transfer".
 - **Destructive:** Destructive fill, white text.
 - **Ghost / Link:** no fill; ghost tints on hover, link underlines.
-- **Focus:** border turns to the ring colour, plus a 3px ring at 50% opacity.
+- **Focus:** border turns to the ring colour, plus a 3px ring at 50% opacity. The ring is Ink Strong (light) and `oklch(0.87 0 0)` (dark), so it clears 3:1 against the page at that opacity.
 - **Disabled:** 50% opacity, no pointer events.
 
 ### FAB
@@ -258,7 +259,7 @@ An 800px-wide exported image, pinned to light with `.light`. Headline title and 
 
 ### Don't:
 - **Don't** use green or red for anything other than balance status (and red for destructive actions).
-- **Don't** put brand teal (`#0f766e`) in UI chrome; it belongs to the icon and theme colour.
+- **Don't** put brand teal (`#0f766e`) in UI chrome; it belongs to the icon, theme colour and the auth cover band.
 - **Don't** add shadows to cards, lists or other content; shadows are for the FAB and overlays.
 - **Don't** use `font-bold` on new text: weight 700 isn't loaded, so the browser fakes it. Use 600 (`font-semibold`).
 - **Don't** split a list into separate cards per row.

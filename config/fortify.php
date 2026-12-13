@@ -115,7 +115,9 @@ return [
     */
 
     'limiters' => [
-        'login' => 'login',
+        // null: Fortify's own throttle (5 failed tries per email+IP) answers with the localized
+        // auth.throttle error under the field, not a bare English 429 page.
+        'login' => null,
         'two-factor' => 'two-factor',
         'passkeys' => 'passkeys',
     ],

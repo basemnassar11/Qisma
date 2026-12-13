@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
+import { Toaster } from '@/components/ui/sonner';
 import { useI18n } from '@/composables/useI18n';
 import { home } from '@/routes';
 
@@ -15,39 +16,45 @@ defineProps<{
 </script>
 
 <template>
-    <div
-        class="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
-    >
-        <div class="absolute end-4 top-4">
-            <LanguageSwitcher />
-        </div>
-        <div class="w-full max-w-sm">
-            <div class="flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
-                    <Link
-                        :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
-                    >
-                        <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                        >
-                            <AppLogoIcon
-                                class="size-9 fill-current text-[#0f766e] dark:text-[#5eead4]"
-                            />
-                        </div>
-                        <span class="sr-only">{{ t(title ?? '') }}</span>
-                    </Link>
-                    <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">
-                            {{ t(title ?? '') }}
-                        </h1>
-                        <p class="text-center text-sm text-muted-foreground">
-                            {{ t(description ?? '') }}
-                        </p>
-                    </div>
-                </div>
-                <slot />
+    <div class="flex min-h-svh flex-col bg-background">
+        <!-- The book's cover: the one place brand teal fills a region (it continues the PWA theme-colour bar). -->
+        <header class="relative bg-[#0f766e] text-white">
+            <div class="absolute end-4 top-4">
+                <LanguageSwitcher tone="cover" />
             </div>
-        </div>
+            <Link
+                :href="home()"
+                class="mx-auto flex w-full max-w-sm flex-col items-center gap-2.5 px-6 pt-16 pb-7 outline-none focus-visible:ring-[3px] focus-visible:ring-[#ccfbf1]/70 md:gap-3 md:pt-16 md:pb-12"
+            >
+                <AppLogoIcon
+                    class="size-10 fill-current md:size-12"
+                    aria-hidden="true"
+                />
+                <span class="text-3xl leading-none font-semibold">
+                    {{ t('app.name') }}
+                </span>
+                <span class="text-sm text-[#ccfbf1]">
+                    {{ t('auth.cover.tagline') }}
+                </span>
+            </Link>
+        </header>
+
+        <main
+            class="mx-auto flex w-full max-w-sm flex-col gap-8 px-6 pt-8 pb-12"
+        >
+            <div class="space-y-1.5">
+                <h1 class="text-2xl font-semibold text-balance">
+                    {{ t(title ?? '') }}
+                </h1>
+                <p
+                    v-if="description"
+                    class="text-sm text-pretty text-muted-foreground"
+                >
+                    {{ t(description) }}
+                </p>
+            </div>
+            <slot />
+        </main>
+        <Toaster />
     </div>
 </template>
