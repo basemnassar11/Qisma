@@ -67,12 +67,20 @@ const weights = computed<Map<number, number> | null>(() => {
     if (mode.value === 'default') {
         defaults.value.forEach((m) => map.set(m.id, m.default_bps));
     } else if (mode.value === 'subset') {
-        selected.value.forEach((id) =>
-            map.set(
-                id,
-                props.members.find((m) => m.id === id)?.default_bps ?? 0,
-            ),
+        const chosen = new Map(
+            [...selected.value]
+                .sort((a, b) => a - b)
+                .map((id) => [
+                    id,
+                    props.members.find((m) => m.id === id)?.default_bps ?? 0,
+                ]),
         );
+        const sum = [...chosen.values()].reduce((a, b) => a + b, 0);
+
+        if (sum > 0 && [...chosen.values()].every((w) => w > 0)) {
+            // Rescale to 10000 first, exactly like SaveBill, so preview == saved Shares.
+            allocate(10000, chosen).forEach((bps, id) => map.set(id, bps));
+        }
     } else if (customValid.value) {
         selected.value.forEach((id, i) => map.set(id, customBps.value[i]));
     }

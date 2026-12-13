@@ -38,7 +38,7 @@
 
         <script>
             if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v={{ is_file(public_path('build/manifest.json')) ? md5_file(public_path('build/manifest.json')) : 'dev' }}'));
             }
         </script>
 

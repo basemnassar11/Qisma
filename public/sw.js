@@ -1,6 +1,9 @@
 // Hand-written service worker. Caches only the content-hashed build assets (JS, CSS, fonts)
 // and the offline page. Never caches HTML, Inertia JSON, receipts or any non-GET request.
-const CACHE = 'qisma-v1'; // bump to force the offline page to refresh; build assets are hashed so deploys need no bump
+// The page registers /sw.js?v=<build hash>, so every deploy installs a fresh worker with a fresh
+// cache name; activate then drops the old cache (stale hashed assets and the old offline page).
+const CACHE =
+    'qisma-' + (new URL(self.location).searchParams.get('v') || 'dev');
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (event) => {

@@ -29,12 +29,12 @@ class SaveBill
     {
         $piasters = Piasters::fromDecimal(Arr::string($data, 'amount'));
         $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
-        [$weights, $bps] = $this->participants($mode, $data);
+        $bps = $this->participants($mode, $data);
 
         $oldReceipt = $bill?->receipt_path;
         $before = $bill?->activitySnapshot();
 
-        $bill = DB::transaction(function () use ($data, $user, $bill, $before, $piasters, $mode, $weights, $bps) {
+        $bill = DB::transaction(function () use ($data, $user, $bill, $before, $piasters, $mode, $bps) {
             $attributes = [
                 ...collect($data)->only(['title', 'category', 'bill_date', 'notes', 'paid_by_member_id'])->all(),
                 'amount' => $piasters,
@@ -49,7 +49,7 @@ class SaveBill
                 $bill->shares()->delete();
             }
 
-            foreach (Ledger::allocate($piasters, $weights) as $memberId => $share) {
+            foreach (Ledger::allocate($piasters, $bps) as $memberId => $share) {
                 $bill->shares()->create(['member_id' => $memberId, 'bps' => $bps[$memberId], 'amount' => $share]);
             }
 
@@ -81,12 +81,11 @@ class SaveBill
     }
 
     /**
-     * Who participates, as [weights, bps], both memberId => int in id order.
-     * Weights drive the piaster allocation; bps (summing to 10000) are what each Share records.
-     * Default and Custom are their own weights; Subset weighs by default bps and records them rescaled to 10000.
+     * Each participant's bps (memberId => bps, id order). Subset rescales default bps to 10000 with
+     * largest-remainder, so the recorded bps reproduce the Shares via allocate().
      *
      * @param  array<string, mixed>  $data
-     * @return array{array<int, int>, array<int, int>}
+     * @return array<int, int>
      */
     private function participants(SplitMode $mode, array $data): array
     {
@@ -104,7 +103,7 @@ class SaveBill
             throw ValidationException::withMessages(['participants' => __('bills.error.subset_weight')]);
         }
 
-        return [$weights, $mode === SplitMode::Subset ? Ledger::allocate(10000, $weights) : $weights];
+        return $mode === SplitMode::Subset ? Ledger::allocate(10000, $weights) : $weights;
     }
 
     /**

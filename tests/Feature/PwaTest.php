@@ -4,7 +4,7 @@ test('the app shell links the manifest and registers the service worker', functi
     $this->get(route('login'))
         ->assertOk()
         ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
-        ->assertSee("navigator.serviceWorker.register('/sw.js')", false)
+        ->assertSee("navigator.serviceWorker.register('/sw.js?v=".md5_file(public_path('build/manifest.json'))."')", false)
         ->assertSee('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', false);
 });
 

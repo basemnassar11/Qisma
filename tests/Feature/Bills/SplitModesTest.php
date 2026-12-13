@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SplitMode;
+use App\Ledger\Ledger;
 use App\Models\Bill;
 use App\Models\Member;
 use App\Models\User;
@@ -38,7 +39,9 @@ test('subset mode rescales the chosen defaults to 10000 and the shares sum to th
     expect($bill->split_mode)->toBe(SplitMode::Subset)
         ->and($bill->shares->pluck('bps', 'member_id')->all())->toBe([$basem->id => 7692, $mahmoud->id => 2308])
         ->and($bill->shares->pluck('amount', 'member_id')->all())->toBe([$basem->id => 7693, $mahmoud->id => 2308])
-        ->and($bill->shares->sum('amount'))->toBe(10001);
+        ->and($bill->shares->sum('amount'))->toBe(10001)
+        ->and(Ledger::allocate(10001, $bill->shares->pluck('bps', 'member_id')->all()))
+        ->toBe($bill->shares->pluck('amount', 'member_id')->all());
 });
 
 test('subset needs participants who exist and carry a default percentage', function (array $participants) {

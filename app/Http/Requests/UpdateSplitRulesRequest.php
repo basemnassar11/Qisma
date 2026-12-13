@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Ledger\Piasters;
 use App\Models\Member;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -58,7 +59,7 @@ class UpdateSplitRulesRequest extends FormRequest
                 ->sum(fn (array $row) => (int) $row['default_bps']);
 
             if ($total !== self::TOTAL_BPS) {
-                $validator->errors()->add('members', __('splitRules.error.total', ['total' => number_format($total / 100, 2, '.', '')]));
+                $validator->errors()->add('members', __('splitRules.error.total', ['total' => Piasters::toDecimal($total)]));
             }
         }];
     }
