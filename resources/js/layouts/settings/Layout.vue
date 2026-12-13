@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
+import { Link, usePage } from "@inertiajs/vue3";
+import { computed } from "vue";
 import Heading from "@/components/Heading.vue";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCurrentUrl } from "@/composables/useCurrentUrl";
 import { useI18n } from "@/composables/useI18n";
 import { toUrl } from "@/lib/utils";
+import { index as auditLogIndex } from "@/routes/audit-log";
 import { index as membersIndex } from "@/routes/members";
 import { edit as editAppearance } from "@/routes/appearance";
 import { edit as editProfile } from "@/routes/profile";
@@ -14,7 +16,9 @@ import type { NavItem } from "@/types";
 
 const { t } = useI18n();
 
-const sidebarNavItems: NavItem[] = [
+const page = usePage();
+
+const sidebarNavItems = computed<NavItem[]>(() => [
     {
         title: "settings.profile",
         href: editProfile(),
@@ -31,7 +35,10 @@ const sidebarNavItems: NavItem[] = [
         title: "members.title",
         href: membersIndex(),
     },
-];
+    ...(page.props.auth.user.is_admin
+        ? [{ title: "audit.title", href: auditLogIndex() }]
+        : []),
+]);
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>

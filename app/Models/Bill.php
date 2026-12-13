@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\LogsActivity;
 use App\Enums\BillCategory;
 use App\Enums\SplitMode;
 use Database\Factories\BillFactory;
@@ -42,6 +43,10 @@ class Bill extends Model
     /** @use HasFactory<BillFactory> */
     use HasFactory, SoftDeletes;
 
+    use LogsActivity {
+        activitySnapshot as baseActivitySnapshot;
+    }
+
     /** @return BelongsTo<Member, $this> */
     public function payer(): BelongsTo
     {
@@ -58,6 +63,29 @@ class Bill extends Model
     public function shares(): HasMany
     {
         return $this->hasMany(BillShare::class)->orderBy('id');
+    }
+
+    /**
+     * The Bill and its Shares as one value, so one log row covers both.
+     *
+     * @return array<string, mixed>
+     */
+    public function activitySnapshot(): array
+    {
+        return [
+            ...$this->baseActivitySnapshot(),
+            'shares' => $this->shares()->get(['member_id', 'bps', 'amount'])->toArray(),
+        ];
+    }
+
+    /**
+     * Create and update are logged by SaveBill once the Shares exist.
+     *
+     * @return list<string>
+     */
+    protected function loggedActivity(): array
+    {
+        return ['deleted'];
     }
 
     /**

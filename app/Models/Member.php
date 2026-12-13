@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\LogsActivity;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
 class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

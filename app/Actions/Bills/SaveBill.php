@@ -32,8 +32,9 @@ class SaveBill
         [$weights, $bps] = $this->participants($mode, $data);
 
         $oldReceipt = $bill?->receipt_path;
+        $before = $bill?->activitySnapshot();
 
-        $bill = DB::transaction(function () use ($data, $user, $bill, $piasters, $mode, $weights, $bps) {
+        $bill = DB::transaction(function () use ($data, $user, $bill, $before, $piasters, $mode, $weights, $bps) {
             $attributes = [
                 ...collect($data)->only(['title', 'category', 'bill_date', 'notes', 'paid_by_member_id'])->all(),
                 'amount' => $piasters,
@@ -51,6 +52,8 @@ class SaveBill
             foreach (Ledger::allocate($piasters, $weights) as $memberId => $share) {
                 $bill->shares()->create(['member_id' => $memberId, 'bps' => $bps[$memberId], 'amount' => $share]);
             }
+
+            $bill->logActivity($before === null ? 'created' : 'updated', $before, $bill->activitySnapshot());
 
             return $bill;
         });
