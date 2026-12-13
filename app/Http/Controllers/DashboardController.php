@@ -17,7 +17,8 @@ class DashboardController extends Controller
         $balances = NetBalances::all();
 
         return Inertia::render('Dashboard', [
-            'my_balance' => ($myId = $request->user()->member?->id) ? $balances[$myId] : null,
+            'my_member_id' => $myId = $request->user()->member?->id,
+            'my_balance' => $myId ? $balances[$myId] : null,
             // Active Members always show; inactive ones only while they still carry a balance.
             'members' => Member::orderBy('id')->get(['id', 'name', 'is_active'])
                 ->filter(fn (Member $member) => $member->is_active || $balances[$member->id] !== 0)

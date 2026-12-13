@@ -27,6 +27,7 @@ fi
 all_files=$(staged '.')
 if [ -n "$all_files" ]; then
     echo "$all_files" | xargs node_modules/.bin/vp check --no-error-on-unmatched-pattern || { echo "pre-commit: vp check failed; run npm run check:fix." >&2; exit 1; }
+    echo "$all_files" | xargs scripts/check-design-rules.sh || { echo "pre-commit: design rules failed (see above)." >&2; exit 1; }
 fi
 
 offenders=()

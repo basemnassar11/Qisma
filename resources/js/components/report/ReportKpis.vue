@@ -27,7 +27,7 @@ const { t, money } = useI18n();
                     {{ t(`reports.${kpi.key}`) }}
                 </dt>
                 <dd
-                    class="mt-1 text-xl font-bold"
+                    class="mt-1 text-xl font-semibold"
                     :data-test="`kpi-${kpi.key}`"
                     dir="ltr"
                 >

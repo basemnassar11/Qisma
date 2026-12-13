@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TransferParties from '@/components/TransferParties.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
@@ -87,7 +88,10 @@ function remove(settlement: Settlement) {
             >
                 <div class="min-w-0">
                     <p class="truncate font-medium">
-                        {{ settlement.from }} → {{ settlement.to }}
+                        <TransferParties
+                            :from="settlement.from"
+                            :to="settlement.to"
+                        />
                     </p>
                     <p class="text-sm text-muted-foreground">
                         <span dir="ltr">{{ settlement.settled_at }}</span>

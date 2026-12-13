@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TransferParties from '@/components/TransferParties.vue';
 import { computed } from 'vue';
 import { useI18n } from '@/composables/useI18n';
 import type { Report } from '@/types/report';
@@ -26,7 +27,10 @@ const names = computed(
             class="flex items-center justify-between gap-3 px-4 py-3"
         >
             <span class="min-w-0 truncate font-medium">
-                {{ names.get(transfer.from) }} → {{ names.get(transfer.to) }}
+                <TransferParties
+                    :from="names.get(transfer.from)"
+                    :to="names.get(transfer.to)"
+                />
             </span>
             <span class="shrink-0" dir="ltr">
                 {{ money(transfer.piasters) }}

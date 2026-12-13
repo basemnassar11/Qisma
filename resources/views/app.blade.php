@@ -36,11 +36,14 @@
         <link rel="manifest" href="/manifest.webmanifest">
         <meta name="theme-color" content="#0f766e">
 
+        {{-- Not in local dev: an active worker hides page loads from browser-automation request interception. --}}
+        @unless (app()->isLocal())
         <script>
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v={{ is_file(public_path('build/manifest.json')) ? md5_file(public_path('build/manifest.json')) : 'dev' }}'));
             }
         </script>
+        @endunless
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>

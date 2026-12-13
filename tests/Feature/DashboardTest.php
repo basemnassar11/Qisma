@@ -53,6 +53,7 @@ test('the dashboard holds all-time balances across months, inactive members with
     $this->actingAs($user)->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('Dashboard')
+            ->where('my_member_id', $basem->id)
             ->where('my_balance', 15000)
             ->has('members', 3)
             ->where('members.0', ['id' => $basem->id, 'name' => 'Basem', 'is_active' => true, 'balance' => 15000])
@@ -118,9 +119,12 @@ test('a user without a Member has no personal balance', function () {
         ->assertInertia(fn (Assert $page) => $page->where('my_balance', null));
 });
 
-test('the demo family renders a Dashboard whose Net Balances sum to zero', function () {
+test('the demo family has an owed keeper, an owing viewer, and Net Balances that sum to zero', function () {
     $this->seed(DemoSeeder::class);
 
-    $this->actingAs(User::firstWhere('email', 'admin@example.test'))->get(route('dashboard'))->assertOk();
+    $this->actingAs(User::firstWhere('email', 'admin@example.test'))->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('my_balance', fn (int $balance) => $balance > 0));
+    $this->actingAs(User::firstWhere('email', 'viewer@example.test'))->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('my_balance', fn (int $balance) => $balance < 0));
     expect(array_sum(NetBalances::all()))->toBe(0);
 });

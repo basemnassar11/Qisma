@@ -21,7 +21,7 @@ typography:
   display:
     fontFamily: "IBM Plex Sans Arabic, ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.25rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.1
     letterSpacing: "-0.025em"
   headline:
@@ -148,6 +148,7 @@ Ink and paper, plus two status colours that mean money.
 - **Creditor Green** (له, `oklch(0.527 0.154 150.069)`): text of a positive Net Balance. Badge uses **Creditor Green Wash** background with **Creditor Green Deep** text.
 - **Debtor Red** (عليه / مكسور عليه, `oklch(0.505 0.213 27.518)`): text of a negative Net Balance. Badge uses **Debtor Red Wash** with **Debtor Red Deep**.
 - **Settled Gray** (خالص): uses **Paper Tint** and **Pencil**, no hue. Settled is the calm, neutral state.
+- **Status Wash** (Balance Card only): a region that *is* one Member's status takes the status hue as its surface: Creditor `green-50` with `green-200` rules and `green-800` secondary text, Debtor the same steps in red, Settled stays plain Paper. Dark mode uses the 950 step at 50% over Ink. Comes from `balanceStatus().surface`, `.rule` and `.muted`.
 - **Destructive** (`oklch(0.577 0.245 27.325)`): delete actions and validation errors only.
 
 ### Neutral
@@ -174,7 +175,7 @@ Ink and paper, plus two status colours that mean money.
 **Font:** IBM Plex Sans Arabic (self-hosted via Fontsource, Arabic and Latin subsets, weights 400/500/600), falling back to `ui-sans-serif, system-ui`. One family for both scripts, so Arabic and Latin figures share a baseline and weight.
 
 ### Hierarchy
-- **Display** (700, 2.25rem, tight tracking): the user's own Net Balance on the dashboard. Only one per screen.
+- **Display** (600, 2.25rem, tight tracking): the user's own Net Balance on the dashboard. Only one per screen.
 - **Headline** (700, 1.5rem): report card title, page-level headings.
 - **Title** (600, 1rem): section headings such as Members, Transfer Plan, Recent Bills.
 - **Body** (400, 0.875rem): almost everything: list rows, descriptions, buttons (500).
@@ -220,7 +221,7 @@ Lists are one rounded, bordered container with `divide-y` rules between rows, ne
 *The ledger page.* One bordered container (12px radius) with 1px Rule Line dividers. Each row: primary text (500) at the start, with an optional Pencil sub-line for date and payer, and the amount (600, LTR) at the end. Linked rows make the whole row the link target. Used for Members, Transfer Plan, Recent Bills, Bills and Settlements.
 
 ### Balance Card (signature)
-*Your page in the book.* A bordered 12px card with 20px padding: a Pencil label, then the Net Balance in Display, coloured by status, then a status badge. If the user has no linked Member, it shows a Pencil sentence instead of a figure.
+*Your page in the book.* A bordered 12px card with 20px padding: a Pencil label, then the Net Balance in Display, coloured by status, then a status badge. The card wears the Status Wash. Below them, the user's own Transfer Plan lines are ruled inside the card (full-bleed `divide-y` rows, "تدفع لـ …" / "… يدفع لك" with the amount beneath in its debit/credit colour and an Outline "Record transfer"). The plan section after the card then lists only everyone else's lines. If the user has no linked Member, it shows a Pencil sentence instead of a figure.
 
 ### Status Badge
 Pill (full radius, 2px × 8px, Label). Three variants (creditor, debtor, settled) from `balanceStatus()`. The badge always has text (له / عليه / خالص), so status never depends on colour alone.

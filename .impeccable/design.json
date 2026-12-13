@@ -324,9 +324,9 @@
       "name": "Balance Card",
       "kind": "card",
       "refersTo": "balance-card",
-      "description": "The user's own Net Balance at the top of the dashboard.",
+      "description": "The user's own Net Balance at the top of the dashboard, washed in its status hue, with their own Transfer Plan lines ruled inside it.",
       "html": "<section class=\"ds-balance\" dir=\"rtl\"><p class=\"ds-balance-label\">رصيدي</p><p class=\"ds-balance-fig\" dir=\"ltr\">+1,250.00 ج.م</p><span class=\"ds-balance-badge\">له</span></section>",
-      "css": ".ds-balance{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;border:1px solid oklch(0.922 0 0);border-radius:12px;padding:20px;background:oklch(1 0 0);width:320px} .ds-balance-label{margin:0;font-size:14px;color:oklch(0.556 0 0)} .ds-balance-fig{margin:4px 0 0;font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:oklch(0.527 0.154 150.069);text-align:end} .ds-balance-badge{display:inline-flex;margin-top:8px;border-radius:9999px;padding:2px 8px;font-size:12px;font-weight:500;background:oklch(0.962 0.044 156.743);color:oklch(0.448 0.119 151.328)}"
+      "css": ".ds-balance{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;border:1px solid oklch(0.922 0 0);border-radius:12px;padding:20px;background:oklch(1 0 0);width:320px} .ds-balance-label{margin:0;font-size:14px;color:oklch(0.556 0 0)} .ds-balance-fig{margin:4px 0 0;font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.025em;color:oklch(0.527 0.154 150.069);text-align:end} .ds-balance-badge{display:inline-flex;margin-top:8px;border-radius:9999px;padding:2px 8px;font-size:12px;font-weight:500;background:oklch(0.962 0.044 156.743);color:oklch(0.448 0.119 151.328)}"
     },
     {
       "name": "Ruled List",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import TransferParties from '@/components/TransferParties.vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +33,7 @@ defineOptions({
 });
 
 const props = defineProps<{
+    my_member_id: number | null;
     my_balance: number | null;
     members: MemberBalance[];
     transfers: Transfer[];
@@ -40,9 +42,32 @@ const props = defineProps<{
 
 const { t, money } = useI18n();
 
+const isAdmin = computed(() => usePage().props.auth.user.is_admin === true);
+
 const names = computed(
     () => new Map(props.members.map((member) => [member.id, member.name])),
 );
+
+const isMine = (transfer: Transfer) =>
+    transfer.from === props.my_member_id || transfer.to === props.my_member_id;
+// The viewer's own lines lead in the Balance Card; the plan below lists everyone else's.
+const myTransfers = computed(() => props.transfers.filter(isMine));
+const otherTransfers = computed(() =>
+    props.transfers.filter((transfer) => !isMine(transfer)),
+);
+
+const myStatus = computed(() =>
+    props.my_balance === null ? null : balanceStatus(props.my_balance),
+);
+
+const settlementHref = (transfer: Transfer) =>
+    createSettlement({
+        query: {
+            from: transfer.from,
+            to: transfer.to,
+            amount: transfer.piasters,
+        },
+    });
 </script>
 
 <template>
@@ -50,31 +75,138 @@ const names = computed(
 
     <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 pb-28">
         <section
-            class="rounded-xl border p-5"
+            class="mb-2 rounded-xl border p-5"
+            :class="myStatus?.surface"
             data-test="my-balance"
             :aria-label="t('dashboard.my_balance')"
         >
-            <p class="text-sm text-muted-foreground">
+            <p
+                class="text-sm"
+                :class="myStatus?.muted ?? 'text-muted-foreground'"
+            >
                 {{ t('dashboard.my_balance') }}
             </p>
             <template v-if="props.my_balance !== null">
                 <p
-                    class="mt-1 text-4xl font-bold tracking-tight"
-                    :class="balanceStatus(props.my_balance).text"
-                    dir="ltr"
+                    class="mt-1 text-[clamp(1.75rem,9vw,2.25rem)] font-semibold tracking-tight tabular-nums"
+                    :class="myStatus?.text"
                 >
-                    {{ money(props.my_balance) }}
+                    <span dir="ltr">{{ money(props.my_balance) }}</span>
                 </p>
-                <Badge
-                    class="mt-2 border-transparent"
-                    :class="balanceStatus(props.my_balance).class"
-                >
-                    {{ t(balanceStatus(props.my_balance).label) }}
+                <Badge class="mt-2 border-transparent" :class="myStatus?.class">
+                    {{ t(myStatus!.label) }}
                 </Badge>
+                <ul
+                    v-if="myTransfers.length > 0"
+                    class="-mx-5 mt-5 -mb-5 divide-y border-t"
+                    :class="myStatus?.rule"
+                >
+                    <li
+                        v-for="transfer in myTransfers"
+                        :key="`${transfer.from}-${transfer.to}`"
+                        class="flex items-center justify-between gap-3 px-5 py-3"
+                        data-test="transfer"
+                    >
+                        <div class="min-w-0">
+                            <p class="font-medium break-words">
+                                {{
+                                    transfer.from === my_member_id
+                                        ? t('dashboard.you_pay', {
+                                              name:
+                                                  names.get(transfer.to) ?? '',
+                                          })
+                                        : t('dashboard.pays_you', {
+                                              name:
+                                                  names.get(transfer.from) ??
+                                                  '',
+                                          })
+                                }}
+                            </p>
+                            <p
+                                class="font-semibold tabular-nums"
+                                :class="
+                                    balanceStatus(
+                                        transfer.from === my_member_id
+                                            ? -transfer.piasters
+                                            : transfer.piasters,
+                                    ).text
+                                "
+                            >
+                                <span dir="ltr">{{
+                                    money(transfer.piasters)
+                                }}</span>
+                            </p>
+                        </div>
+                        <Button
+                            as-child
+                            variant="outline"
+                            size="sm"
+                            class="shrink-0"
+                        >
+                            <Link :href="settlementHref(transfer)">
+                                {{ t('dashboard.record_transfer') }}
+                            </Link>
+                        </Button>
+                    </li>
+                </ul>
             </template>
             <p v-else class="mt-1 text-sm text-muted-foreground">
                 {{ t('dashboard.no_member') }}
             </p>
+        </section>
+
+        <section
+            v-if="transfers.length === 0 || otherTransfers.length > 0"
+            class="space-y-2"
+        >
+            <h2 class="font-semibold">
+                {{
+                    t(
+                        myTransfers.length > 0
+                            ? 'dashboard.plan_others'
+                            : 'dashboard.plan',
+                    )
+                }}
+            </h2>
+            <p
+                v-if="transfers.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                {{ t('dashboard.plan_empty') }}
+            </p>
+            <ul v-else class="divide-y rounded-xl border">
+                <li
+                    v-for="transfer in otherTransfers"
+                    :key="`${transfer.from}-${transfer.to}`"
+                    class="flex items-center justify-between gap-3 px-4 py-3"
+                    data-test="transfer"
+                >
+                    <div class="min-w-0">
+                        <p class="font-medium break-words">
+                            <TransferParties
+                                :from="names.get(transfer.from)"
+                                :to="names.get(transfer.to)"
+                            />
+                        </p>
+                        <p class="text-sm text-muted-foreground tabular-nums">
+                            <span dir="ltr">{{
+                                money(transfer.piasters)
+                            }}</span>
+                        </p>
+                    </div>
+                    <Button
+                        v-if="isAdmin"
+                        as-child
+                        variant="outline"
+                        size="sm"
+                        class="shrink-0"
+                    >
+                        <Link :href="settlementHref(transfer)">
+                            {{ t('dashboard.record_transfer') }}
+                        </Link>
+                    </Button>
+                </li>
+            </ul>
         </section>
 
         <section class="space-y-2">
@@ -96,7 +228,7 @@ const names = computed(
                     </span>
                     <span class="flex shrink-0 items-center gap-2">
                         <span
-                            class="text-sm"
+                            class="text-sm tabular-nums"
                             :class="balanceStatus(member.balance).text"
                             dir="ltr"
                         >
@@ -114,49 +246,6 @@ const names = computed(
         </section>
 
         <section class="space-y-2">
-            <h2 class="font-semibold">{{ t('dashboard.plan') }}</h2>
-            <p
-                v-if="transfers.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                {{ t('dashboard.plan_empty') }}
-            </p>
-            <ul v-else class="divide-y rounded-xl border">
-                <li
-                    v-for="transfer in transfers"
-                    :key="`${transfer.from}-${transfer.to}`"
-                    class="flex items-center justify-between gap-3 px-4 py-3"
-                    data-test="transfer"
-                >
-                    <div class="min-w-0">
-                        <p class="truncate font-medium">
-                            {{ names.get(transfer.from) }} →
-                            {{ names.get(transfer.to) }}
-                        </p>
-                        <p class="text-sm text-muted-foreground" dir="ltr">
-                            {{ money(transfer.piasters) }}
-                        </p>
-                    </div>
-                    <Button as-child variant="outline" size="sm">
-                        <Link
-                            :href="
-                                createSettlement({
-                                    query: {
-                                        from: transfer.from,
-                                        to: transfer.to,
-                                        amount: transfer.piasters,
-                                    },
-                                })
-                            "
-                        >
-                            {{ t('dashboard.record_transfer') }}
-                        </Link>
-                    </Button>
-                </li>
-            </ul>
-        </section>
-
-        <section class="space-y-2">
             <h2 class="font-semibold">{{ t('dashboard.recent_bills') }}</h2>
             <p
                 v-if="recent_bills.length === 0"
@@ -168,7 +257,7 @@ const names = computed(
                 <li v-for="bill in recent_bills" :key="bill.id">
                     <Link
                         :href="showBill(bill.id)"
-                        class="flex items-center justify-between gap-3 px-4 py-3"
+                        class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-accent/50"
                     >
                         <div class="min-w-0">
                             <p class="truncate font-medium">{{ bill.title }}</p>
@@ -180,7 +269,10 @@ const names = computed(
                                 }}
                             </p>
                         </div>
-                        <span class="shrink-0 font-semibold" dir="ltr">
+                        <span
+                            class="shrink-0 font-semibold tabular-nums"
+                            dir="ltr"
+                        >
                             {{ money(bill.amount) }}
                         </span>
                     </Link>

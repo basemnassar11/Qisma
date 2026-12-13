@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TransferParties from '@/components/TransferParties.vue';
 import { useI18n } from '@/composables/useI18n';
 import type { Report } from '@/types/report';
 
@@ -54,7 +55,10 @@ const { t, money } = useI18n();
                 >
                     <div class="min-w-0">
                         <p class="truncate font-medium">
-                            {{ settlement.from }} → {{ settlement.to }}
+                            <TransferParties
+                                :from="settlement.from"
+                                :to="settlement.to"
+                            />
                         </p>
                         <p class="text-sm text-muted-foreground" dir="ltr">
                             {{ settlement.settled_at }}

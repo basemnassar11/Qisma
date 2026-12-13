@@ -18,7 +18,9 @@ const { t, dir } = useI18n();
         data-test="report-card"
     >
         <header class="space-y-1 border-b pb-4">
-            <h2 class="text-2xl font-bold">{{ t('reports.card_title') }}</h2>
+            <h2 class="text-2xl font-semibold">
+                {{ t('reports.card_title') }}
+            </h2>
             <p class="text-muted-foreground">
                 {{ t('reports.period') }}:
                 <span dir="ltr">{{ report.month }}</span>

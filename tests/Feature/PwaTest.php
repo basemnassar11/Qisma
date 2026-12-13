@@ -75,3 +75,9 @@ test('the service worker and offline page ship with the app', function () {
         ->toContain("request.method !== 'GET'")
         ->toContain("has('X-Inertia')");
 });
+
+test('local development does not register the service worker', function () {
+    app()->detectEnvironment(fn () => 'local');
+
+    $this->get(route('login'))->assertDontSee('navigator.serviceWorker.register', false);
+});

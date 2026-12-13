@@ -15,7 +15,7 @@ export function buildReportText(
     const plan = report.transfers.length
         ? report.transfers.map(
               (x) =>
-                  `• ${names.get(x.from)} → ${names.get(x.to)}: ${money(x.piasters)}`,
+                  `• ${names.get(x.from)} ${t('dashboard.pays')} ${names.get(x.to)}: ${money(x.piasters)}`,
           )
         : [t('dashboard.plan_empty')];
 

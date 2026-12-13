@@ -18,7 +18,7 @@ const { t } = useI18n();
             data-test="report-print"
         >
             <header class="space-y-1 border-b pb-4">
-                <h1 class="text-2xl font-bold">
+                <h1 class="text-2xl font-semibold">
                     {{ t('reports.card_title') }}
                 </h1>
                 <p>
