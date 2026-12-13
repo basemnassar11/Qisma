@@ -32,7 +32,7 @@ defineProps<{
                             class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
                         >
                             <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
+                                class="size-9 fill-current text-[#0f766e] dark:text-[#5eead4]"
                             />
                         </div>
                         <span class="sr-only">{{ t(title ?? '') }}</span>
