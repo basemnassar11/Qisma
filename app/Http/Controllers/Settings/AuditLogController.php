@@ -11,7 +11,7 @@ use Inertia\Response;
 
 class AuditLogController extends Controller
 {
-    private const SUBJECTS = ['Bill', 'Settlement', 'Member', 'SplitRules'];
+    private const SUBJECTS = ['Bill', 'Settlement', 'Member', 'SplitRules', 'LedgerCurrency'];
 
     public function index(Request $request): Response
     {

@@ -8,6 +8,7 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useI18n } from '@/composables/useI18n';
 import { toUrl } from '@/lib/utils';
 import { index as auditLogIndex } from '@/routes/audit-log';
+import { edit as editLedgerCurrency } from '@/routes/ledger-currency';
 import { index as membersIndex } from '@/routes/members';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
@@ -36,7 +37,10 @@ const sidebarNavItems = computed<NavItem[]>(() => [
         href: membersIndex(),
     },
     ...(page.props.auth.user.is_admin
-        ? [{ title: 'audit.title', href: auditLogIndex() }]
+        ? [
+              { title: 'ledgerCurrency.title', href: editLedgerCurrency() },
+              { title: 'audit.title', href: auditLogIndex() },
+          ]
         : []),
 ]);
 

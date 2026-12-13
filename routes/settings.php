@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\AuditLogController;
+use App\Http\Controllers\Settings\LedgerCurrencyController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -23,6 +24,9 @@ Route::middleware(['auth'])->group(function () {
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
+
+    Route::get('settings/ledger-currency', [LedgerCurrencyController::class, 'edit'])->name('ledger-currency.edit');
+    Route::put('settings/ledger-currency', [LedgerCurrencyController::class, 'update'])->name('ledger-currency.update');
 
     Route::get('settings/audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
 

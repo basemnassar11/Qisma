@@ -41,6 +41,7 @@
     "audit.subject.Settlement": "تسوية",
     "audit.subject.Member": "فرد",
     "audit.subject.SplitRules": "نسب التقسيم",
+    "audit.subject.LedgerCurrency": "عملة الدفتر",
     "auth.password.show": "إظهار كلمة المرور",
     "auth.password.hide": "إخفاء كلمة المرور",
     "auth.or_you_can": "أو يمكنك",
@@ -113,5 +114,10 @@
     "passkeys.name_hint": "الاسم يساعدك على تمييز هذا المفتاح لاحقًا.",
     "passkeys.default_name": ":browser على :os",
     "passkeys.registering": "جارٍ التسجيل...",
-    "passkeys.register": "تسجيل مفتاح المرور"
+    "passkeys.register": "تسجيل مفتاح المرور",
+    "ledgerCurrency.title": "عملة الدفتر",
+    "ledgerCurrency.description": "العملة التي تظهر بها كل المبالغ في دفتر العائلة.",
+    "ledgerCurrency.label": "العملة",
+    "ledgerCurrency.hint": "تغييرها يغيّر اسم العملة لكل المبالغ، بما فيها السابقة، ولا يحوّل أي مبلغ.",
+    "ledgerCurrency.confirm": "عرض كل المبالغ، بما فيها السابقة، بعملة :currency؟ لن تُحوَّل المبالغ: 100 تبقى 100."
 }

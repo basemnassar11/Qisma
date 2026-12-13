@@ -41,6 +41,7 @@
     "audit.subject.Settlement": "Settlement",
     "audit.subject.Member": "Member",
     "audit.subject.SplitRules": "Split rules",
+    "audit.subject.LedgerCurrency": "Ledger currency",
     "auth.password.show": "Show password",
     "auth.password.hide": "Hide password",
     "auth.or_you_can": "or you can",
@@ -113,5 +114,10 @@
     "passkeys.name_hint": "A name helps you identify this passkey later.",
     "passkeys.default_name": ":browser on :os",
     "passkeys.registering": "Registering...",
-    "passkeys.register": "Register passkey"
+    "passkeys.register": "Register passkey",
+    "ledgerCurrency.title": "Ledger currency",
+    "ledgerCurrency.description": "The currency every amount in the family's ledger is shown in.",
+    "ledgerCurrency.label": "Currency",
+    "ledgerCurrency.hint": "Changing it renames the currency of every amount, past ones included. Amounts are never converted.",
+    "ledgerCurrency.confirm": "Show every amount, past ones included, in :currency? Amounts are not converted: 100 stays 100."
 }

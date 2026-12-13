@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Currency;
+use App\Models\ActivityLog;
 use App\Models\BillShare;
 use App\Models\Settlement;
 use App\Models\User;
@@ -56,3 +57,67 @@ test('every currency has a label in Arabic and English', function (string $local
         expect($labels)->toHaveKey("currency.{$currency->value}");
     }
 })->with(['ar', 'en']);
+
+test('guests are redirected to login from the ledger currency page', function () {
+    $this->get(route('ledger-currency.edit'))->assertRedirect(route('login'));
+    $this->put(route('ledger-currency.update'), ['currency' => 'SAR'])->assertRedirect(route('login'));
+});
+
+test('admins see the ledger currency page with the current currency and every option', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('ledger-currency.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('settings/LedgerCurrency')
+            ->where('currency', 'EGP')
+            ->where('currencies', array_column(Currency::cases(), 'value')));
+});
+
+test('non-admins get 403 on the page and on save', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('ledger-currency.edit'))->assertForbidden();
+    $this->actingAs($user)->put(route('ledger-currency.update'), ['currency' => 'SAR'])->assertForbidden();
+
+    expect(Currency::ledger())->toBe(Currency::EGP);
+});
+
+test('an admin changes the ledger currency, relabelling without converting, and the change is logged once', function () {
+    seedAmounts();
+    $before = storedAmounts();
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->put(route('ledger-currency.update'), ['currency' => 'JOD'])
+        ->assertRedirect(route('ledger-currency.edit'))
+        ->assertSessionHasNoErrors();
+
+    expect(Currency::ledger())->toBe(Currency::JOD)
+        ->and(storedAmounts())->toBe($before);
+
+    $log = ActivityLog::where('subject_type', 'LedgerCurrency')->sole();
+    expect($log->subject_id)->toBeNull()
+        ->and($log->user_id)->toBe($admin->id)
+        ->and($log->action)->toBe('updated')
+        ->and($log->before)->toBe(['currency' => 'EGP'])
+        ->and($log->after)->toBe(['currency' => 'JOD']);
+
+    $this->get(route('ledger-currency.edit'))->assertInertia(fn (Assert $page) => $page->where('currency', 'JOD'));
+    $this->get(route('audit-log.index', ['subject' => 'LedgerCurrency']))
+        ->assertInertia(fn (Assert $page) => $page->has('logs.data', 1));
+});
+
+test('saving the same currency logs nothing', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('ledger-currency.update'), ['currency' => 'EGP'])
+        ->assertSessionHasNoErrors();
+
+    expect(ActivityLog::where('subject_type', 'LedgerCurrency')->exists())->toBeFalse();
+});
+
+test('an unlisted or missing currency code is rejected', function (mixed $code) {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('ledger-currency.update'), ['currency' => $code])
+        ->assertSessionHasErrors('currency');
+
+    expect(Currency::ledger())->toBe(Currency::EGP);
+})->with(['KWD' => 'KWD', 'lowercase' => 'sar', 'empty' => '', 'null' => null]);
