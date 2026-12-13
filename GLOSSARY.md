@@ -18,6 +18,12 @@ _Avoid_: Account, profile
 A single-use, expiring link that lets one **Member** become a **User**.
 _Avoid_: Invite link, signup link
 
+### Money
+
+**Ledger Currency**:
+The single currency that every amount in the family's ledger is recorded in. Changing it renames the currency of all past amounts; it never converts them.
+_Avoid_: App currency, default currency
+
 ### Splitting costs
 
 **Bill**:

@@ -22,6 +22,8 @@ declare module '@inertiajs/core' {
             locale: 'ar' | 'en';
             dir: 'rtl' | 'ltr';
             translations: Record<string, string>;
+            /** The Ledger Currency code (App\Enums\Currency). */
+            currency: string;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

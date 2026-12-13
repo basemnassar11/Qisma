@@ -30,7 +30,7 @@ const props = defineProps<{
     submitLabel: string;
 }>();
 
-const { t } = useI18n();
+const { t, currency } = useI18n();
 
 // Local copy: the <select>s are controlled; text inputs use default-value so the browser owns them.
 const category = ref(props.values.category);
@@ -59,7 +59,9 @@ const amount = ref(props.values.amount);
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="grid gap-2">
-                <Label for="amount">{{ t('bills.field.amount') }}</Label>
+                <Label for="amount">{{
+                    t('bills.field.amount', { currency })
+                }}</Label>
                 <Input
                     id="amount"
                     name="amount"

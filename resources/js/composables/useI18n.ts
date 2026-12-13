@@ -20,14 +20,16 @@ export function useI18n() {
         );
     }
 
-    /** Integer piasters -> "1,234.50 ج.م" (ar) or "EGP 1,234.50" (en). */
+    /** The Ledger Currency's label in the active locale: "ج.م" (ar) or "EGP" (en). */
+    const currency = computed(() => t(`currency.${page.props.currency}`));
+
+    /** Integer piasters -> "1,234.50 ج.م" (ar) or "EGP 1,234.50" (en), in the Ledger Currency. */
     function money(piasters: number): string {
         const amount = formatPiasters(piasters);
-        const currency = t('money.currency');
 
         return locale.value === 'ar'
-            ? `${amount} ${currency}`
-            : `${currency} ${amount}`;
+            ? `${amount} ${currency.value}`
+            : `${currency.value} ${amount}`;
     }
 
     /** Basis points -> "76.92%" (always two decimals, Latin digits). */
@@ -35,5 +37,5 @@ export function useI18n() {
         return `${formatHundredths(bps)}%`;
     }
 
-    return { t, money, percent, locale, dir };
+    return { t, money, percent, currency, locale, dir };
 }
