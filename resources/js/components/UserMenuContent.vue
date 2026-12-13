@@ -35,7 +35,7 @@ const { t } = useI18n();
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">
-            <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
+            <Link class="block w-full" :href="edit()" prefetch>
                 <Settings class="me-2 h-4 w-4" />
                 {{ t('nav.settings') }}
             </Link>
@@ -44,7 +44,7 @@ const { t } = useI18n();
     <DropdownMenuSeparator />
     <DropdownMenuItem :as-child="true">
         <Link
-            class="block w-full cursor-pointer"
+            class="block w-full"
             :href="logout()"
             @click="handleLogout"
             as="button"

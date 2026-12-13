@@ -15,12 +15,15 @@ use Illuminate\Support\Str;
 
 /**
  * An Arabic demo family in Amman, three Periods of JOD Bills through the real write path.
- * Logins: admin@example.test (the keeper, owed) and viewer@example.test (an adult son who owes), password "password".
+ * Logins: admin@example.test (the keeper, a Creditor) and viewer@example.test (an adult son, a Debtor), password "password".
  */
 class DemoSeeder extends Seeder
 {
     public function run(SaveBill $saveBill): void
     {
+        // A day in a past month, never later than today, so an early-month seed has no future-dated rows.
+        $date = fn (int $monthsAgo, int $day) => now()->subMonthsNoOverflow($monthsAgo)->day($day)->min(now())->toDateString();
+
         $admin = User::factory()->admin()->create(['name' => 'أبو خالد', 'email' => 'admin@example.test']);
         $viewer = User::factory()->create(['name' => 'خالد', 'email' => 'viewer@example.test']);
 
@@ -58,7 +61,7 @@ class DemoSeeder extends Seeder
                 'title' => $title,
                 'category' => $category->value,
                 'amount' => $amount,
-                'bill_date' => now()->subMonthsNoOverflow($monthsAgo)->day($day)->toDateString(),
+                'bill_date' => $date($monthsAgo, $day),
                 'notes' => $notes,
                 'paid_by_member_id' => $payer->id,
                 ...match (true) {
@@ -78,7 +81,7 @@ class DemoSeeder extends Seeder
                 'from_member_id' => $from->id,
                 'to_member_id' => $to->id,
                 'amount' => Hundredths::fromDecimal($amount),
-                'settled_at' => now()->subMonthsNoOverflow($monthsAgo)->day($day)->toDateString(),
+                'settled_at' => $date($monthsAgo, $day),
                 'note' => $note,
                 'created_by_user_id' => $admin->id,
             ]);

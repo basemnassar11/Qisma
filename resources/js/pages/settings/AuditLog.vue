@@ -85,9 +85,7 @@ function filter(subject: string) {
         <ul v-else class="divide-y rounded-xl border">
             <li v-for="log in logs.data" :key="log.id" class="px-4 py-3">
                 <details>
-                    <summary
-                        class="flex cursor-pointer flex-wrap items-center gap-2"
-                    >
+                    <summary class="flex flex-wrap items-center gap-2">
                         <Badge variant="secondary">
                             {{ t(`audit.action.${log.action}`) }}
                         </Badge>
