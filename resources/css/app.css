@@ -151,6 +151,19 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Tailwind v4 dropped the pointer from buttons; every enabled clickable shows it. */
+    :is(
+        button,
+        [role='button'],
+        a[href],
+        select,
+        summary,
+        label[for],
+        input:is([type='checkbox'], [type='radio'])
+    ):not(:disabled, [aria-disabled='true']) {
+        cursor: pointer;
+    }
 }
 
 /* Report print statement: hide the app, show only the teleported statement. */

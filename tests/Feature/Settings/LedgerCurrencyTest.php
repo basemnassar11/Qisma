@@ -23,12 +23,12 @@ function seedAmounts(): void
     Settlement::factory()->create();
 }
 
-test('the ledger currency defaults to EGP and is shared with every page', function () {
-    expect(Currency::ledger())->toBe(Currency::EGP);
+test('the ledger currency defaults to JOD and is shared with every page', function () {
+    expect(Currency::ledger())->toBe(Currency::JOD);
 
     $this->actingAs(User::factory()->create())
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('currency', 'EGP'));
+        ->assertInertia(fn (Assert $page) => $page->where('currency', 'JOD'));
 });
 
 test('the shared prop follows the stored ledger currency', function () {
@@ -47,7 +47,7 @@ test('the settings migration leaves every stored amount untouched', function () 
     Artisan::call('migrate', ['--path' => 'database/migrations/2026_12_13_160000_create_settings_table.php']);
 
     expect(storedAmounts())->toBe($before)
-        ->and(Currency::ledger())->toBe(Currency::EGP);
+        ->and(Currency::ledger())->toBe(Currency::JOD);
 });
 
 test('every currency has a label in Arabic and English', function (string $locale) {
@@ -68,7 +68,7 @@ test('admins see the ledger currency page with the current currency and every op
         ->get(route('ledger-currency.edit'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/LedgerCurrency')
-            ->where('currency', 'EGP')
+            ->where('currency', 'JOD')
             ->where('currencies', array_column(Currency::cases(), 'value')));
 });
 
@@ -78,12 +78,12 @@ test('non-admins get 403 on the page and on save', function () {
     $this->actingAs($user)->get(route('ledger-currency.edit'))->assertForbidden();
     $this->actingAs($user)->put(route('ledger-currency.update'), ['currency' => 'SAR'])->assertForbidden();
 
-    expect(Currency::ledger())->toBe(Currency::EGP);
+    expect(Currency::ledger())->toBe(Currency::JOD);
 });
 
 test('an admin can switch to every listed currency', function (Currency $currency) {
-    if ($currency === Currency::EGP) {
-        Currency::GBP->makeLedger(); // start elsewhere, so EGP is a real change too
+    if ($currency === Currency::JOD) {
+        Currency::GBP->makeLedger(); // start elsewhere, so JOD is a real change too
     }
 
     $this->actingAs(User::factory()->admin()->create())
@@ -99,28 +99,28 @@ test('an admin changes the ledger currency, relabelling without converting, and 
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
-        ->put(route('ledger-currency.update'), ['currency' => 'JOD'])
+        ->put(route('ledger-currency.update'), ['currency' => 'EGP'])
         ->assertRedirect(route('ledger-currency.edit'))
         ->assertSessionHasNoErrors();
 
-    expect(Currency::ledger())->toBe(Currency::JOD)
+    expect(Currency::ledger())->toBe(Currency::EGP)
         ->and(storedAmounts())->toBe($before);
 
     $log = ActivityLog::where('subject_type', 'LedgerCurrency')->sole();
     expect($log->subject_id)->toBeNull()
         ->and($log->user_id)->toBe($admin->id)
         ->and($log->action)->toBe('updated')
-        ->and($log->before)->toBe(['currency' => 'EGP'])
-        ->and($log->after)->toBe(['currency' => 'JOD']);
+        ->and($log->before)->toBe(['currency' => 'JOD'])
+        ->and($log->after)->toBe(['currency' => 'EGP']);
 
-    $this->get(route('ledger-currency.edit'))->assertInertia(fn (Assert $page) => $page->where('currency', 'JOD'));
+    $this->get(route('ledger-currency.edit'))->assertInertia(fn (Assert $page) => $page->where('currency', 'EGP'));
     $this->get(route('audit-log.index', ['subject' => 'LedgerCurrency']))
         ->assertInertia(fn (Assert $page) => $page->has('logs.data', 1));
 });
 
 test('saving the same currency logs nothing', function () {
     $this->actingAs(User::factory()->admin()->create())
-        ->put(route('ledger-currency.update'), ['currency' => 'EGP'])
+        ->put(route('ledger-currency.update'), ['currency' => 'JOD'])
         ->assertSessionHasNoErrors();
 
     expect(ActivityLog::where('subject_type', 'LedgerCurrency')->exists())->toBeFalse();
@@ -131,5 +131,5 @@ test('an unlisted or missing currency code is rejected', function (mixed $code) 
         ->put(route('ledger-currency.update'), ['currency' => $code])
         ->assertSessionHasErrors('currency');
 
-    expect(Currency::ledger())->toBe(Currency::EGP);
+    expect(Currency::ledger())->toBe(Currency::JOD);
 })->with(['KWD' => 'KWD', 'lowercase' => 'sar', 'empty' => '', 'null' => null]);

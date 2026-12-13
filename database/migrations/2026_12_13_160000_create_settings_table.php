@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /** Family-wide settings: exactly one row. Existing ledgers keep meaning EGP. */
+    /** Family-wide settings: exactly one row. New installs start in JOD. */
     public function up(): void
     {
         Schema::create('settings', function (Blueprint $table) {
@@ -16,7 +16,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::table('settings')->insert(['currency' => 'EGP', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('settings')->insert(['currency' => 'JOD', 'created_at' => now(), 'updated_at' => now()]);
     }
 
     public function down(): void
