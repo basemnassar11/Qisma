@@ -17,6 +17,17 @@ is_ignored() {
     return 1
 }
 
+# Lint/format the staged files (CI runs the full composer ci:check).
+staged() { git diff --cached --name-only -z --diff-filter=ACMR | tr '\0' '\n' | grep -E "$1" || true; }
+php_files=$(staged '\.php$')
+if [ -n "$php_files" ]; then
+    echo "$php_files" | xargs vendor/bin/pint --test || { echo "pre-commit: Pint found style issues; run vendor/bin/pint on the files above." >&2; exit 1; }
+fi
+web_files=$(staged '^resources/.*\.(vue|ts|css)$')
+if [ -n "$web_files" ]; then
+    echo "$web_files" | xargs node_modules/.bin/vp check --no-error-on-unmatched-pattern || { echo "pre-commit: vp check failed; run npm run check:fix." >&2; exit 1; }
+fi
+
 offenders=()
 # numstat prints "-" for binary files; -z keeps odd filenames intact.
 while IFS=$'\t' read -r -d '' added _ file; do

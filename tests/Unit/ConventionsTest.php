@@ -1,0 +1,65 @@
+<?php
+
+use Symfony\Component\Finder\Finder;
+
+/**
+ * Mechanical house rules, checked here so review doesn't have to.
+ * Judgement-call rules live in CODING_STANDARDS.md.
+ */
+function repoPath(string $relative): string
+{
+    return dirname(__DIR__, 2).'/'.$relative;
+}
+
+function appFrontendFiles(): Finder
+{
+    return Finder::create()->files()->in(repoPath('resources/js'))
+        ->name(['*.vue', '*.ts'])
+        // Vendored shadcn-vue (side-aware left/right on purpose) and Wayfinder codegen.
+        ->exclude(['components/ui', 'routes', 'actions', 'wayfinder']);
+}
+
+arch('money never goes through floats')
+    ->expect('App')
+    ->not->toUse(['number_format', 'floatval', 'round', 'floor', 'ceil']);
+
+test('app frontend uses logical Tailwind direction utilities', function () {
+    $physical = '/(?<![\w-])-?(?:(?:ml|mr|pl|pr|left|right|rounded-l|rounded-r|border-l|border-r)-[\w\[]|(?:border-l|border-r|rounded-l|rounded-r|text-left|text-right)(?![\w-]))/';
+    $hits = [];
+
+    foreach (appFrontendFiles() as $file) {
+        foreach (file($file->getRealPath()) as $n => $line) {
+            if (preg_match($physical, $line, $m)) {
+                $hits[] = $file->getRelativePathname().':'.($n + 1)." `{$m[0]}`";
+            }
+        }
+    }
+
+    expect($hits)->toBe([], 'Use ms-/me-/ps-/pe-/start-/end-/text-start (RTL + LTR).');
+});
+
+test('every lang directory defines the same keys in Arabic and English', function (string $dir) {
+    $keys = fn (string $locale) => array_keys(json_decode(file_get_contents(repoPath("lang/{$dir}{$locale}.json")), true));
+
+    expect(array_values(array_diff($keys('ar'), $keys('en'))))->toBe([])
+        ->and(array_values(array_diff($keys('en'), $keys('ar'))))->toBe([]);
+})->with(['' => [''], 'account' => ['account/']]);
+
+test('every t() key used by the frontend exists', function () {
+    $defined = array_merge(
+        json_decode(file_get_contents(repoPath('lang/en.json')), true),
+        json_decode(file_get_contents(repoPath('lang/account/en.json')), true),
+    );
+    $missing = [];
+
+    foreach (appFrontendFiles() as $file) {
+        preg_match_all("/\\bt\\('([a-z_][a-z0-9_.]+)'/", $file->getContents(), $m);
+        foreach ($m[1] as $key) {
+            if (! array_key_exists($key, $defined)) {
+                $missing[] = $file->getRelativePathname().": {$key}";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});

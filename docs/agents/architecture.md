@@ -1,0 +1,36 @@
+# Architecture map
+
+Where each concern lives. Before writing a helper, query, form, or page, find its home here and extend that. Vocabulary is in `GLOSSARY.md`; the money decisions are in `docs/adr/`.
+
+## Money and the Ledger
+
+- `app/Ledger/Ledger.php`: pure PHP, no database. `allocate()` (largest-remainder Shares), `balances()`, `transferPlan()`, and `FULL_BPS` (10000, the 100% constant).
+- `app/Ledger/Hundredths.php`: the only decimal-string ↔ integer converter (`fromDecimal`, `toDecimal`), used for both piasters and basis points. `AMOUNT_RULE` validates a typed amount.
+- `resources/js/lib/hundredths.ts` (`parseHundredths`, `formatHundredths`) and `lib/split.ts` (`allocate`, `FULL_BPS`) mirror these on the frontend.
+- Display: `useI18n()` gives `money()` and `percent()`. Use them for every number shown on screen.
+
+## Reads
+
+- `app/Queries/NetBalances.php`: all-time Net Balances, with optional `asOf` and an excluded Settlement.
+- `app/Queries/PeriodReport.php`: `for('Y-m')` returns the whole report payload. The Dashboard, report page, PNG card, text summary and print view all read it.
+- `Bill::toRow()` and `Settlement::toRow()`: the one row shape for lists and reports. `inMonth` scopes filter a Period.
+- `app/Http/Requests/MonthFilterRequest.php`: `MONTH_RULES` and `month()`, used by every `?month=` filter.
+
+## Writes
+
+- `app/Actions/Bills/SaveBill.php`: the single create/edit Bill path. It handles split modes and freezes Shares.
+- `app/Concerns/LogsActivity.php`: add this trait to any model whose changes belong in the audit log.
+- Policies: `MemberPolicy` is the pattern for admin-only actions. Bills and Settlements can be edited by their creator or an admin.
+
+## Frontend
+
+- `useI18n()` (`resources/js/composables/useI18n.ts`): `t()`, `money()`, `percent()`, `locale`, `dir`.
+- Translations are flat dotted keys in `lang/{ar,en}.json`. Account, auth, invitation and audit strings go in `lang/account/{ar,en}.json`, to keep each file under the commit size limit.
+- Report pieces are in `resources/js/components/report/`. `lib/balanceStatus.ts` maps a balance to له / مكسور عليه / خالص and its colour. Reports always render light.
+- `components/ui/` is vendored shadcn-vue: leave it unedited apart from RTL fixes.
+
+## Gotchas
+
+- Wayfinder output is gitignored. After changing routes, run `php artisan wayfinder:generate --with-form`, otherwise `types:check` cannot see `.form`.
+- `assertInertia` needs the page in the Vite manifest, so run `npm run build` before testing a new page.
+- Mechanical house rules (logical RTL classes, no float maths in `app/`, matching ar/en keys) are enforced by `tests/Unit/ConventionsTest.php`. Judgement rules are in `CODING_STANDARDS.md`.
