@@ -23,9 +23,10 @@ php_files=$(staged '\.php$')
 if [ -n "$php_files" ]; then
     echo "$php_files" | xargs vendor/bin/pint --test || { echo "pre-commit: Pint found style issues; run vendor/bin/pint on the files above." >&2; exit 1; }
 fi
-web_files=$(staged '^resources/.*\.(vue|ts|css)$')
-if [ -n "$web_files" ]; then
-    echo "$web_files" | xargs node_modules/.bin/vp check --no-error-on-unmatched-pattern || { echo "pre-commit: vp check failed; run npm run check:fix." >&2; exit 1; }
+# Every staged file: vp's own lint/fmt ignore patterns decide what is in scope, same as CI.
+all_files=$(staged '.')
+if [ -n "$all_files" ]; then
+    echo "$all_files" | xargs node_modules/.bin/vp check --no-error-on-unmatched-pattern || { echo "pre-commit: vp check failed; run npm run check:fix." >&2; exit 1; }
 fi
 
 offenders=()
