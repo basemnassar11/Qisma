@@ -9,3 +9,6 @@
 CHANGELOG.md export-ignore
 README.md export-ignore
 .github/workflows/browser-tests.yml export-ignore
+
+# Starter-kit scaffold, not agent-authored: exempt from the token-size pre-commit hook
+resources/js/pages/Welcome.vue linguist-generated
