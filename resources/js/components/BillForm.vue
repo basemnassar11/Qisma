@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import InputError from '@/components/InputError.vue';
-import NativeSelect from '@/components/NativeSelect.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useI18n } from '@/composables/useI18n';
-import type { RouteFormDefinition } from '@/wayfinder';
+import { Form } from "@inertiajs/vue3";
+import { ref } from "vue";
+import BillSplit from "@/components/BillSplit.vue";
+import type { SplitMember, SplitValues } from "@/components/BillSplit.vue";
+import InputError from "@/components/InputError.vue";
+import NativeSelect from "@/components/NativeSelect.vue";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useI18n } from "@/composables/useI18n";
+import type { RouteFormDefinition } from "@/wayfinder";
 
 export type BillFormValues = {
     title: string;
@@ -17,13 +19,13 @@ export type BillFormValues = {
     bill_date: string;
     paid_by_member_id: number | null;
     notes: string;
-};
+} & SplitValues;
 
 const props = defineProps<{
     /** Wayfinder form definition, e.g. `store.form()`; edit tickets pass their own. */
-    form: RouteFormDefinition<'post' | 'put' | 'patch'>;
+    form: RouteFormDefinition<"post" | "put" | "patch">;
     values: BillFormValues;
-    members: { id: number; name: string; is_active: boolean }[];
+    members: SplitMember[];
     categories: string[];
     submitLabel: string;
 }>();
@@ -32,7 +34,9 @@ const { t } = useI18n();
 
 // Local copy: the <select>s are controlled; text inputs use default-value so the browser owns them.
 const category = ref(props.values.category);
-const payer = ref(props.values.paid_by_member_id ?? '');
+const payer = ref(props.values.paid_by_member_id ?? "");
+// Controlled so the split preview follows what is typed.
+const amount = ref(props.values.amount);
 </script>
 
 <template>
@@ -42,7 +46,7 @@ const payer = ref(props.values.paid_by_member_id ?? '');
         v-slot="{ errors, processing }"
     >
         <div class="grid gap-2">
-            <Label for="title">{{ t('bills.field.title') }}</Label>
+            <Label for="title">{{ t("bills.field.title") }}</Label>
             <Input
                 id="title"
                 name="title"
@@ -55,7 +59,7 @@ const payer = ref(props.values.paid_by_member_id ?? '');
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="grid gap-2">
-                <Label for="amount">{{ t('bills.field.amount') }}</Label>
+                <Label for="amount">{{ t("bills.field.amount") }}</Label>
                 <Input
                     id="amount"
                     name="amount"
@@ -64,14 +68,14 @@ const payer = ref(props.values.paid_by_member_id ?? '');
                     dir="ltr"
                     class="text-start"
                     placeholder="0.00"
-                    :default-value="values.amount"
+                    v-model="amount"
                     required
                 />
                 <InputError :message="errors.amount" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="bill_date">{{ t('bills.field.date') }}</Label>
+                <Label for="bill_date">{{ t("bills.field.date") }}</Label>
                 <Input
                     id="bill_date"
                     name="bill_date"
@@ -85,7 +89,7 @@ const payer = ref(props.values.paid_by_member_id ?? '');
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="grid gap-2">
-                <Label for="category">{{ t('bills.field.category') }}</Label>
+                <Label for="category">{{ t("bills.field.category") }}</Label>
                 <NativeSelect id="category" name="category" v-model="category">
                     <option
                         v-for="value in categories"
@@ -100,7 +104,7 @@ const payer = ref(props.values.paid_by_member_id ?? '');
 
             <div class="grid gap-2">
                 <Label for="paid_by_member_id">{{
-                    t('bills.field.payer')
+                    t("bills.field.payer")
                 }}</Label>
                 <NativeSelect
                     id="paid_by_member_id"
@@ -112,8 +116,8 @@ const payer = ref(props.values.paid_by_member_id ?? '');
                         {{ m.name }}
                         {{
                             m.is_active
-                                ? ''
-                                : `(${t('members.status.inactive')})`
+                                ? ""
+                                : `(${t("members.status.inactive")})`
                         }}
                     </option>
                 </NativeSelect>
@@ -122,7 +126,7 @@ const payer = ref(props.values.paid_by_member_id ?? '');
         </div>
 
         <div class="grid gap-2">
-            <Label for="notes">{{ t('bills.field.notes') }}</Label>
+            <Label for="notes">{{ t("bills.field.notes") }}</Label>
             <Input
                 id="notes"
                 name="notes"
@@ -132,7 +136,14 @@ const payer = ref(props.values.paid_by_member_id ?? '');
             <InputError :message="errors.notes" />
         </div>
 
-        <!-- Extension point: Subset/Custom split pickers (#11) and the receipt upload (#12) slot in here. -->
+        <BillSplit
+            :members="members"
+            :amount="amount"
+            :values="values"
+            :errors="errors"
+        />
+
+        <!-- Extension point: the receipt upload (#12) slots in here. -->
         <slot :errors="errors" />
 
         <div>

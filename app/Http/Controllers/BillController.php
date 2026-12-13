@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Bills\SaveBill;
 use App\Enums\BillCategory;
+use App\Enums\SplitMode;
 use App\Http\Requests\FilterBillsRequest;
 use App\Http\Requests\StoreBillRequest;
 use App\Http\Requests\UpdateBillRequest;
@@ -53,7 +54,7 @@ class BillController extends Controller
         Gate::authorize('create', Bill::class);
 
         return Inertia::render('bills/Create', [
-            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active']),
+            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active', 'default_bps']),
             'categories' => $this->categories(),
             'payer_id' => $request->user()->member?->id,
             'today' => now()->toDateString(),
@@ -79,8 +80,14 @@ class BillController extends Controller
                 'bill_date' => $bill->bill_date->toDateString(),
                 'paid_by_member_id' => $bill->paid_by_member_id,
                 'notes' => $bill->notes,
+                'split_mode' => $bill->split_mode,
+                // Default bills have no chosen participants; the form starts from everyone active.
+                'participants' => $bill->split_mode === SplitMode::Default ? [] : $bill->shares->pluck('member_id'),
+                'percentages' => $bill->split_mode === SplitMode::Custom
+                    ? $bill->shares->mapWithKeys(fn ($share) => [$share->member_id => Piasters::toDecimal($share->bps)])
+                    : [],
             ],
-            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active']),
+            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active', 'default_bps']),
             'categories' => $this->categories(),
         ]);
     }

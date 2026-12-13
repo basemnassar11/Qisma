@@ -15,7 +15,6 @@ use Illuminate\Validation\ValidationException;
 /**
  * Write path for creating or editing a Bill: resolve who participates and at what bps, allocate, freeze the Shares.
  * An edit replaces the Bill's Shares, so they are recomputed from the current split.
- * Subset and Custom splits plug in at participants().
  */
 class SaveBill
 {
@@ -25,13 +24,14 @@ class SaveBill
     public function __invoke(array $data, User $user, ?Bill $bill = null): Bill
     {
         $piasters = Piasters::fromDecimal(Arr::string($data, 'amount'));
-        $bps = $this->participants(SplitMode::Default);
+        $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
+        [$weights, $bps] = $this->participants($mode, $data);
 
-        return DB::transaction(function () use ($data, $user, $bill, $piasters, $bps) {
+        return DB::transaction(function () use ($data, $user, $bill, $piasters, $mode, $weights, $bps) {
             $attributes = [
                 ...collect($data)->only(['title', 'category', 'bill_date', 'notes', 'paid_by_member_id'])->all(),
                 'amount' => $piasters,
-                'split_mode' => SplitMode::Default,
+                'split_mode' => $mode,
             ];
 
             if ($bill === null) {
@@ -41,7 +41,7 @@ class SaveBill
                 $bill->shares()->delete();
             }
 
-            foreach (Ledger::allocate($piasters, $bps) as $memberId => $share) {
+            foreach (Ledger::allocate($piasters, $weights) as $memberId => $share) {
                 $bill->shares()->create(['member_id' => $memberId, 'bps' => $bps[$memberId], 'amount' => $share]);
             }
 
@@ -50,18 +50,50 @@ class SaveBill
     }
 
     /**
-     * memberId => bps for the Bill's participants.
+     * Who participates, as [weights, bps], both memberId => int in id order.
+     * Weights drive the piaster allocation; bps (summing to 10000) are what each Share records.
+     * Default and Custom are their own weights; Subset weighs by default bps and records them rescaled to 10000.
      *
+     * @param  array<string, mixed>  $data
+     * @return array{array<int, int>, array<int, int>}
+     */
+    private function participants(SplitMode $mode, array $data): array
+    {
+        $weights = match ($mode) {
+            SplitMode::Default => Member::where('is_active', true)->where('default_bps', '>', 0)->pluck('default_bps', 'id')->all(),
+            SplitMode::Subset => Member::whereIn('id', Arr::array($data, 'participants'))->pluck('default_bps', 'id')->all(),
+            SplitMode::Custom => $this->customBps($data),
+        };
+        ksort($weights);
+
+        if ($mode === SplitMode::Default && $weights === []) {
+            throw ValidationException::withMessages(['amount' => __('bills.error.no_split')]);
+        }
+        if ($mode === SplitMode::Subset && in_array(0, $weights, true)) {
+            throw ValidationException::withMessages(['participants' => __('bills.error.subset_weight')]);
+        }
+
+        return [$weights, $mode === SplitMode::Subset ? Ledger::allocate(10000, $weights) : $weights];
+    }
+
+    /**
+     * Custom percentages for the chosen participants as bps; every one must be positive and the total exactly 10000.
+     *
+     * @param  array<string, mixed>  $data
      * @return array<int, int>
      */
-    private function participants(SplitMode $mode): array
+    private function customBps(array $data): array
     {
-        // ponytail: only Default exists so far; Subset/Custom branch on $mode here.
-        $bps = Member::where('is_active', true)->where('default_bps', '>', 0)
-            ->orderBy('id')->pluck('default_bps', 'id')->all();
+        $percentages = Arr::array($data, 'percentages');
+        $bps = [];
+        foreach (Arr::array($data, 'participants') as $id) {
+            $bps[$id] = isset($percentages[$id]) ? Piasters::fromDecimal((string) $percentages[$id]) : 0;
+        }
 
-        if ($bps === []) {
-            throw ValidationException::withMessages(['amount' => __('bills.error.no_split')]);
+        if (in_array(0, $bps, true) || array_sum($bps) !== 10000) {
+            throw ValidationException::withMessages([
+                'percentages' => __('bills.error.custom_total', ['total' => Piasters::toDecimal(array_sum($bps))]),
+            ]);
         }
 
         return $bps;

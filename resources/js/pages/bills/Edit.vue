@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import BillForm from '@/components/BillForm.vue';
-import Heading from '@/components/Heading.vue';
-import { useI18n } from '@/composables/useI18n';
-import { index, update } from '@/routes/bills';
+import { Head } from "@inertiajs/vue3";
+import BillForm from "@/components/BillForm.vue";
+import type { SplitMember, SplitValues } from "@/components/BillSplit.vue";
+import Heading from "@/components/Heading.vue";
+import { useI18n } from "@/composables/useI18n";
+import { index, update } from "@/routes/bills";
 
 const props = defineProps<{
     bill: {
@@ -14,16 +15,16 @@ const props = defineProps<{
         bill_date: string;
         paid_by_member_id: number;
         notes: string | null;
-    };
-    members: { id: number; name: string; is_active: boolean }[];
+    } & SplitValues;
+    members: SplitMember[];
     categories: string[];
 }>();
 
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'bills.title', href: index() },
-            { title: 'bills.form.edit', href: '#' },
+            { title: "bills.title", href: index() },
+            { title: "bills.form.edit", href: "#" },
         ],
     },
 });

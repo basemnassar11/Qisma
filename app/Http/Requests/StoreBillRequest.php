@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\BillCategory;
+use App\Enums\SplitMode;
 use App\Models\Bill;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,12 @@ class StoreBillRequest extends FormRequest
             'bill_date' => ['required', 'date_format:Y-m-d'],
             'paid_by_member_id' => ['required', 'integer', Rule::exists('members', 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],
+            // Absent means Default. Subset and Custom name their participants; Custom adds a percentage for each.
+            'split_mode' => ['sometimes', Rule::enum(SplitMode::class)],
+            'participants' => ['required_if:split_mode,subset,custom', 'array'],
+            'participants.*' => ['integer', 'distinct', Rule::exists('members', 'id')],
+            'percentages' => ['required_if:split_mode,custom', 'array'],
+            'percentages.*' => ['string', 'regex:/^\d{1,3}(\.\d{1,2})?$/'],
         ];
     }
 
