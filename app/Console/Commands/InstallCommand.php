@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Ledger\Ledger;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
@@ -45,7 +46,7 @@ class InstallCommand extends Command
             $user = new User($input);
             $user->forceFill(['is_admin' => true, 'email_verified_at' => now()])->save();
 
-            Member::create(['name' => $user->name, 'user_id' => $user->id, 'default_bps' => 10000]);
+            Member::create(['name' => $user->name, 'user_id' => $user->id, 'default_bps' => Ledger::FULL_BPS]);
         });
 
         $this->components->info('Admin created. You can now log in.');

@@ -35,10 +35,7 @@ const props = defineProps<{
     };
 }>();
 
-const { t, money } = useI18n();
-
-/** Basis points -> "50.00%". */
-const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
+const { t, money, percent } = useI18n();
 
 function remove() {
     if (window.confirm(t('bills.confirm_delete'))) {

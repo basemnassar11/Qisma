@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
+import { formatHundredths, parseHundredths } from '@/lib/hundredths';
+import { FULL_BPS } from '@/lib/split';
 import { index } from '@/routes/members';
 import { edit, update } from '@/routes/split-rules';
 
@@ -28,25 +30,13 @@ defineOptions({
 
 const props = defineProps<{ members: Member[] }>();
 
-const { t } = useI18n();
+const { t, percent } = useI18n();
 
-const TOTAL_BPS = 10000;
-
-/** Basis points -> "50.00". */
-const toText = (bps: number) => (bps / 100).toFixed(2);
-
-/** "50.25" -> 5025, or null when it is not a percentage with at most two decimals (no floats involved). */
+/** "50.25" -> 5025, or null when it is not a percentage (at most 100, two decimals; no floats involved). */
 function toBps(text: string): number | null {
-    const match = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(text.trim());
+    const bps = parseHundredths(text);
 
-    if (!match) {
-        return null;
-    }
-
-    const bps =
-        Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-
-    return bps <= TOTAL_BPS ? bps : null;
+    return bps !== null && bps <= FULL_BPS ? bps : null;
 }
 
 // Rows are edited as text; the form payload is derived from them on submit.
@@ -54,7 +44,7 @@ const rows = reactive(
     props.members.map((m) => ({
         id: m.id,
         name: m.name,
-        text: toText(m.default_bps),
+        text: formatHundredths(m.default_bps),
         is_active: m.is_active,
     })),
 );
@@ -65,7 +55,7 @@ const parsed = computed(() =>
     rows.map((row) => ({ row, bps: toBps(row.text) })),
 );
 
-/** Same rule as the server: active total is exactly 10000, inactive members carry 0. */
+/** Same rule as the server: active total is exactly FULL_BPS, inactive members carry 0. */
 const total = computed(() =>
     parsed.value.reduce(
         (sum, { row, bps }) => (row.is_active ? sum + (bps ?? 0) : sum),
@@ -77,7 +67,7 @@ const allValid = computed(() =>
         ({ row, bps }) => bps !== null && (row.is_active || bps === 0),
     ),
 );
-const canSave = computed(() => allValid.value && total.value === TOTAL_BPS);
+const canSave = computed(() => allValid.value && total.value === FULL_BPS);
 const hasInactiveWithShare = computed(() =>
     parsed.value.some(({ row, bps }) => !row.is_active && bps !== 0),
 );
@@ -160,7 +150,7 @@ function save() {
                 :data-valid="canSave"
             >
                 <span>{{ t('splitRules.total') }}</span>
-                <span dir="ltr">{{ toText(total) }}%</span>
+                <span dir="ltr">{{ percent(total) }}</span>
             </div>
 
             <p v-if="!canSave" class="text-sm text-destructive">

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Ledger\Piasters;
+use App\Ledger\Hundredths;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Validates a Settlement for both create and update (authorization is done by the controller). */
@@ -16,8 +16,8 @@ class SettlementRequest extends FormRequest
         return [
             'from_member_id' => ['required', 'integer', 'exists:members,id'],
             'to_member_id' => ['required', 'integer', 'exists:members,id', 'different:from_member_id'],
-            // Decimal string, at most two decimals, strictly positive; never touches floats.
-            'amount' => ['required', 'regex:/^\d{1,10}(\.\d{1,2})?$/', 'not_regex:/^0+(\.0+)?$/'],
+            // Positive decimal string, up to two decimals; never touches floats.
+            'amount' => ['required', 'regex:'.Hundredths::AMOUNT_RULE],
             'settled_at' => ['required', 'date_format:Y-m-d'],
             'note' => ['nullable', 'string', 'max:1000'],
         ];
@@ -31,7 +31,7 @@ class SettlementRequest extends FormRequest
     public function settlementData(): array
     {
         $data = $this->safe()->except('amount');
-        $data['amount'] = Piasters::fromDecimal((string) $this->input('amount'));
+        $data['amount'] = Hundredths::fromDecimal((string) $this->input('amount'));
 
         return $data;
     }

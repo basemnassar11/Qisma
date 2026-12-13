@@ -2,15 +2,14 @@
 
 namespace App\Http\Requests;
 
-use App\Ledger\Piasters;
+use App\Ledger\Hundredths;
+use App\Ledger\Ledger;
 use App\Models\Member;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSplitRulesRequest extends FormRequest
 {
-    public const TOTAL_BPS = 10000;
-
     public function authorize(): bool
     {
         return $this->user()->can('updateSplitRules', Member::class);
@@ -24,7 +23,7 @@ class UpdateSplitRulesRequest extends FormRequest
         return [
             'members' => ['required', 'array', 'min:1'],
             'members.*.id' => ['required', 'integer', 'distinct', 'exists:members,id'],
-            'members.*.default_bps' => ['required', 'integer', 'between:0,'.self::TOTAL_BPS],
+            'members.*.default_bps' => ['required', 'integer', 'between:0,'.Ledger::FULL_BPS],
             'members.*.is_active' => ['required', 'boolean'],
         ];
     }
@@ -58,8 +57,8 @@ class UpdateSplitRulesRequest extends FormRequest
                 ->filter(fn (array $row) => filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN))
                 ->sum(fn (array $row) => (int) $row['default_bps']);
 
-            if ($total !== self::TOTAL_BPS) {
-                $validator->errors()->add('members', __('splitRules.error.total', ['total' => Piasters::toDecimal($total)]));
+            if ($total !== Ledger::FULL_BPS) {
+                $validator->errors()->add('members', __('splitRules.error.total', ['total' => Hundredths::toDecimal($total)]));
             }
         }];
     }

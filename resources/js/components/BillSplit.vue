@@ -3,8 +3,8 @@ import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
-import { formatPiasters } from '@/lib/money';
-import { allocate, parseHundredths } from '@/lib/split';
+import { parseHundredths } from '@/lib/hundredths';
+import { allocate, FULL_BPS } from '@/lib/split';
 
 export type SplitMember = {
     id: number;
@@ -27,7 +27,7 @@ const props = defineProps<{
     errors: Record<string, string>;
 }>();
 
-const { t, money } = useI18n();
+const { t, money, percent } = useI18n();
 
 const modes = ['default', 'subset', 'custom'] as const;
 const mode = ref(props.values.split_mode);
@@ -58,7 +58,7 @@ const customBps = computed(() =>
 );
 const customTotal = computed(() => customBps.value.reduce((a, b) => a + b, 0));
 const customValid = computed(
-    () => customTotal.value === 10000 && customBps.value.every((b) => b > 0),
+    () => customTotal.value === FULL_BPS && customBps.value.every((b) => b > 0),
 );
 
 /** memberId -> weight for the current mode; null when the choice isn't saveable yet. */
@@ -78,8 +78,8 @@ const weights = computed<Map<number, number> | null>(() => {
         const sum = [...chosen.values()].reduce((a, b) => a + b, 0);
 
         if (sum > 0 && [...chosen.values()].every((w) => w > 0)) {
-            // Rescale to 10000 first, exactly like SaveBill, so preview == saved Shares.
-            allocate(10000, chosen).forEach((bps, id) => map.set(id, bps));
+            // Rescale to FULL_BPS first, exactly like SaveBill, so preview == saved Shares.
+            allocate(FULL_BPS, chosen).forEach((bps, id) => map.set(id, bps));
         }
     } else if (customValid.value) {
         selected.value.forEach((id, i) => map.set(id, customBps.value[i]));
@@ -157,7 +157,7 @@ const preview = computed(() => {
                         dir="ltr"
                         class="text-muted-foreground"
                     >
-                        {{ formatPiasters(m.default_bps) }}%
+                        {{ percent(m.default_bps) }}
                     </span>
                 </label>
                 <div
@@ -185,7 +185,7 @@ const preview = computed(() => {
             :class="customValid ? 'text-green-600' : 'text-destructive'"
         >
             {{ t('bills.split.total') }}:
-            <span dir="ltr">{{ formatPiasters(customTotal) }}%</span>
+            <span dir="ltr">{{ percent(customTotal) }}</span>
             <template v-if="!customValid">
                 · {{ t('bills.split.must_total') }}
             </template>

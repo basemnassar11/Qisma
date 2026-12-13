@@ -8,7 +8,7 @@ import ReportKpis from '@/components/report/ReportKpis.vue';
 import ReportMembers from '@/components/report/ReportMembers.vue';
 import ReportPlan from '@/components/report/ReportPlan.vue';
 import ReportPrint from '@/components/report/ReportPrint.vue';
-import ReportStatement from '@/components/report/ReportStatement.vue';
+import ReportItems from '@/components/report/ReportItems.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -69,7 +69,7 @@ async function exportPng(share: boolean) {
     }
 }
 
-const printStatement = () => window.print();
+const printReport = () => window.print();
 
 async function copyText() {
     try {
@@ -122,7 +122,7 @@ function pick(month: string) {
             <Button variant="outline" @click="copyText">
                 <FileText /> {{ t('reports.copy_text') }}
             </Button>
-            <Button variant="outline" @click="printStatement">
+            <Button variant="outline" @click="printReport">
                 <Printer /> {{ t('reports.print') }}
             </Button>
         </div>
@@ -142,13 +142,10 @@ function pick(month: string) {
             />
         </section>
 
-        <ReportStatement
-            :bills="report.bills"
-            :settlements="report.settlements"
-        />
+        <ReportItems :bills="report.bills" :settlements="report.settlements" />
     </div>
 
-    <!-- Off-screen, light-only: captured to PNG; the print statement is teleported to <body>. -->
+    <!-- Off-screen, light-only: captured to PNG; the printable report is teleported to <body>. -->
     <div
         class="pointer-events-none fixed top-0 -z-50 -translate-x-[9999px]"
         aria-hidden="true"

@@ -3,10 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\BillCategory;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class FilterBillsRequest extends FormRequest
+class FilterBillsRequest extends MonthFilterRequest
 {
     /**
      * @return array<string, array<int, mixed>>
@@ -14,7 +13,7 @@ class FilterBillsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'month' => ['nullable', 'date_format:Y-m'],
+            ...parent::rules(),
             'category' => ['nullable', Rule::enum(BillCategory::class)],
         ];
     }

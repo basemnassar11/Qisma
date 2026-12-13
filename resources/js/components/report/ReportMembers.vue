@@ -6,10 +6,7 @@ import type { Report } from '@/types/report';
 
 defineProps<{ members: Report['members'] }>();
 
-const { t, money } = useI18n();
-
-/** 5000 bps -> "50%", 3333 -> "33.33%". */
-const percent = (bps: number) => `${bps / 100}%`;
+const { t, money, percent } = useI18n();
 </script>
 
 <template>

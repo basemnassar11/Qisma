@@ -3,8 +3,8 @@
 namespace App\Actions\Bills;
 
 use App\Enums\SplitMode;
+use App\Ledger\Hundredths;
 use App\Ledger\Ledger;
-use App\Ledger\Piasters;
 use App\Models\Bill;
 use App\Models\Member;
 use App\Models\User;
@@ -27,7 +27,7 @@ class SaveBill
      */
     public function __invoke(array $data, User $user, ?Bill $bill = null): Bill
     {
-        $piasters = Piasters::fromDecimal(Arr::string($data, 'amount'));
+        $piasters = Hundredths::fromDecimal(Arr::string($data, 'amount'));
         $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
         $bps = $this->participants($mode, $data);
 
@@ -81,7 +81,7 @@ class SaveBill
     }
 
     /**
-     * Each participant's bps (memberId => bps, id order). Subset rescales default bps to 10000 with
+     * Each participant's bps (memberId => bps, id order). Subset rescales default bps to FULL_BPS with
      * largest-remainder, so the recorded bps reproduce the Shares via allocate().
      *
      * @param  array<string, mixed>  $data
@@ -103,11 +103,11 @@ class SaveBill
             throw ValidationException::withMessages(['participants' => __('bills.error.subset_weight')]);
         }
 
-        return $mode === SplitMode::Subset ? Ledger::allocate(10000, $weights) : $weights;
+        return $mode === SplitMode::Subset ? Ledger::allocate(Ledger::FULL_BPS, $weights) : $weights;
     }
 
     /**
-     * Custom percentages for the chosen participants as bps; every one must be positive and the total exactly 10000.
+     * Custom percentages for the chosen participants as bps; every one must be positive and the total exactly FULL_BPS.
      *
      * @param  array<string, mixed>  $data
      * @return array<int, int>
@@ -117,12 +117,12 @@ class SaveBill
         $percentages = Arr::array($data, 'percentages');
         $bps = [];
         foreach (Arr::array($data, 'participants') as $id) {
-            $bps[$id] = isset($percentages[$id]) ? Piasters::fromDecimal((string) $percentages[$id]) : 0;
+            $bps[$id] = isset($percentages[$id]) ? Hundredths::fromDecimal((string) $percentages[$id]) : 0;
         }
 
-        if (in_array(0, $bps, true) || array_sum($bps) !== 10000) {
+        if (in_array(0, $bps, true) || array_sum($bps) !== Ledger::FULL_BPS) {
             throw ValidationException::withMessages([
-                'percentages' => __('bills.error.custom_total', ['total' => Piasters::toDecimal(array_sum($bps))]),
+                'percentages' => __('bills.error.custom_total', ['total' => Hundredths::toDecimal(array_sum($bps))]),
             ]);
         }
 

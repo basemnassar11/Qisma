@@ -2,7 +2,7 @@
 import { useI18n } from '@/composables/useI18n';
 import type { Report } from '@/types/report';
 import ReportKpis from './ReportKpis.vue';
-import ReportStatement from './ReportStatement.vue';
+import ReportItems from './ReportItems.vue';
 
 defineProps<{ report: Report }>();
 
@@ -28,7 +28,7 @@ const { t } = useI18n();
             </header>
 
             <ReportKpis :totals="report.totals" />
-            <ReportStatement
+            <ReportItems
                 :bills="report.bills"
                 :settlements="report.settlements"
             />

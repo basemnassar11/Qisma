@@ -10,10 +10,10 @@ use App\Models\Settlement;
 use Illuminate\Support\Carbon;
 
 /**
- * The single props array behind every Period report output (page, PNG card, text summary, print statement).
+ * The single props array behind every Period report output (page, PNG card, text summary, printable report).
  * Activity is the Period's own; balances are all-time as of the Period's last day.
  */
-final class MonthlyReport
+final class PeriodReport
 {
     /**
      * @param  string  $month  "Y-m"
@@ -28,12 +28,11 @@ final class MonthlyReport
      */
     public static function for(string $month): array
     {
-        $start = Carbon::createFromFormat('!Y-m', $month);
-        $end = $start->copy()->endOfMonth()->toDateString();
+        $end = Carbon::createFromFormat('!Y-m', $month)->endOfMonth()->toDateString();
 
         $bills = Bill::with(['payer:id,name', 'shares'])->inMonth($month)->orderBy('bill_date')->orderBy('id')->get();
         $settlements = Settlement::with(['from:id,name', 'to:id,name'])
-            ->whereBetween('settled_at', [$start->toDateString(), $end])
+            ->inMonth($month)
             ->orderBy('settled_at')->orderBy('id')->get();
 
         $paid = $bills->groupBy('paid_by_member_id')->map->sum('amount');
@@ -61,22 +60,8 @@ final class MonthlyReport
                 ->filter(fn (array $row) => $row['is_active'] || $row['paid'] || $row['share'] || $row['balance'])
                 ->values()->all(),
             'transfers' => Ledger::transferPlan($closing),
-            'bills' => $bills->map(fn (Bill $bill) => [
-                'id' => $bill->id,
-                'title' => $bill->title,
-                'category' => $bill->category->value,
-                'amount' => $bill->amount,
-                'bill_date' => $bill->bill_date->toDateString(),
-                'payer' => $bill->payer->name,
-            ])->values()->all(),
-            'settlements' => $settlements->map(fn (Settlement $settlement) => [
-                'id' => $settlement->id,
-                'from' => $settlement->from->name,
-                'to' => $settlement->to->name,
-                'amount' => $settlement->amount,
-                'settled_at' => $settlement->settled_at->toDateString(),
-                'note' => $settlement->note,
-            ])->values()->all(),
+            'bills' => $bills->map->toRow()->values()->all(),
+            'settlements' => $settlements->map->toRow()->values()->all(),
         ];
     }
 }

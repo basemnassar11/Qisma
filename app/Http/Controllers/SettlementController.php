@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MonthFilterRequest;
 use App\Http\Requests\SettlementRequest;
 use App\Models\Member;
 use App\Models\Settlement;
 use App\Queries\NetBalances;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,26 +19,22 @@ class SettlementController extends Controller
     {
         Gate::authorize('viewAny', Settlement::class);
 
-        $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('month')) === 1
-            ? $request->query('month')
-            : now()->format('Y-m');
-        $start = Carbon::createFromFormat('Y-m-d', "$month-01")->startOfDay();
+        // Same rule as the other month filters, but a malformed month falls back to the current one instead of erroring.
+        $month = $request->string('month')->toString();
+        if ($month === '' || validator(['month' => $month], ['month' => MonthFilterRequest::MONTH_RULES])->fails()) {
+            $month = now()->format('Y-m');
+        }
 
         $user = $request->user();
 
         return Inertia::render('settlements/Index', [
             'month' => $month,
             'settlements' => Settlement::with(['from:id,name', 'to:id,name'])
-                ->whereBetween('settled_at', [$start->toDateString(), $start->endOfMonth()->toDateString()])
+                ->inMonth($month)
                 ->orderByDesc('settled_at')->orderByDesc('id')
                 ->get()
                 ->map(fn (Settlement $settlement) => [
-                    'id' => $settlement->id,
-                    'from' => $settlement->from->name,
-                    'to' => $settlement->to->name,
-                    'amount' => $settlement->amount,
-                    'settled_at' => $settlement->settled_at->toDateString(),
-                    'note' => $settlement->note,
+                    ...$settlement->toRow(),
                     'can' => [
                         'update' => $user->can('update', $settlement),
                         'delete' => $user->can('delete', $settlement),

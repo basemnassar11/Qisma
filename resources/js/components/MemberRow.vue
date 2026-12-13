@@ -25,11 +25,8 @@ const props = defineProps<{
     can: { manageAccess: boolean; delete: boolean };
 }>();
 
-const { t, locale } = useI18n();
+const { t, locale, percent } = useI18n();
 const page = usePage();
-
-/** Basis points -> "50.00%". */
-const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
 
 /** The just-created link, flashed once by the server for this Member only. */
 const link = computed(() => {

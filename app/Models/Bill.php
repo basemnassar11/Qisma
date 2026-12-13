@@ -101,6 +101,23 @@ class Bill extends Model
         $query->whereBetween('bill_date', [$start->toDateString(), $start->endOfMonth()->toDateString()]);
     }
 
+    /**
+     * The list/report row for this Bill; the payer relation must be loaded.
+     *
+     * @return array{id: int, title: string, category: string, amount: int, bill_date: string, payer: string}
+     */
+    public function toRow(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'category' => $this->category->value,
+            'amount' => $this->amount,
+            'bill_date' => $this->bill_date->toDateString(),
+            'payer' => $this->payer->name,
+        ];
+    }
+
     protected function casts(): array
     {
         return [

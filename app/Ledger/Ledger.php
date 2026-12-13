@@ -10,9 +10,12 @@ use InvalidArgumentException;
  */
 final class Ledger
 {
+    /** 100% in basis points. */
+    public const FULL_BPS = 10000;
+
     /**
      * Largest-remainder split of $totalPiasters across weights (basis points).
-     * Weights need not sum to 10000; shares are proportional to weight / sum(weights).
+     * Weights need not sum to FULL_BPS; shares are proportional to weight / sum(weights).
      * Leftover piasters go by descending fractional remainder, then higher bps, then lower member id.
      *
      * @param  array<int, int>  $bps  memberId => weight

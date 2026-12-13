@@ -1,8 +1,9 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { formatHundredths } from '@/lib/hundredths';
 import { formatPiasters } from '@/lib/money';
 
-/** Translations, locale and money formatting for the active locale (shared by Inertia). */
+/** Translations, locale, money and percentage formatting for the active locale (shared by Inertia). */
 export function useI18n() {
     const page = usePage();
     const locale = computed(() => page.props.locale);
@@ -29,5 +30,10 @@ export function useI18n() {
             : `${currency} ${amount}`;
     }
 
-    return { t, money, locale, dir };
+    /** Basis points -> "76.92%" (always two decimals, Latin digits). */
+    function percent(bps: number): string {
+        return `${formatHundredths(bps)}%`;
+    }
+
+    return { t, money, percent, locale, dir };
 }

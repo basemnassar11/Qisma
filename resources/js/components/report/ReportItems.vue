@@ -11,7 +11,7 @@ const { t, money } = useI18n();
 </script>
 
 <template>
-    <div class="space-y-6" data-test="report-statement">
+    <div class="space-y-6" data-test="report-items">
         <section class="space-y-2">
             <h3 class="font-semibold">{{ t('reports.bills') }}</h3>
             <p v-if="bills.length === 0" class="text-sm text-muted-foreground">

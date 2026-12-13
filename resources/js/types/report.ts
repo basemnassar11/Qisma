@@ -1,4 +1,4 @@
-/** Props of one Period report; shared by the page, PNG card, text summary and print statement. */
+/** Props of one Period report; shared by the page, PNG card, text summary and printable report. */
 export type Report = {
     month: string;
     totals: { bills: number; settled: number; unsettled: number };

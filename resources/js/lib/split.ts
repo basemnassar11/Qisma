@@ -1,11 +1,5 @@
-/** "100.5" -> 10050; null when not a non-negative decimal with up to 2 decimals. Mirrors App\Ledger\Piasters::fromDecimal. */
-export function parseHundredths(value: string): number | null {
-    const match = /^(\d{1,15})(?:\.(\d{1,2}))?$/.exec(value.trim());
-
-    return match
-        ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
-        : null;
-}
+/** 100% in basis points; mirrors App\Ledger\Ledger::FULL_BPS. */
+export const FULL_BPS = 10000;
 
 /** Largest-remainder split by weight; mirrors App\Ledger\Ledger::allocate so the preview equals what is saved. */
 export function allocate(

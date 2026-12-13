@@ -8,7 +8,7 @@ use App\Enums\SplitMode;
 use App\Http\Requests\FilterBillsRequest;
 use App\Http\Requests\StoreBillRequest;
 use App\Http\Requests\UpdateBillRequest;
-use App\Ledger\Piasters;
+use App\Ledger\Hundredths;
 use App\Models\Bill;
 use App\Models\Member;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +23,7 @@ class BillController extends Controller
     {
         Gate::authorize('viewAny', Bill::class);
 
-        $month = $request->validated('month') ?? now()->format('Y-m');
+        $month = $request->month();
         $category = $request->validated('category');
 
         $bills = Bill::query()
@@ -33,14 +33,7 @@ class BillController extends Controller
             ->orderByDesc('bill_date')->orderByDesc('id')
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (Bill $bill) => [
-                'id' => $bill->id,
-                'title' => $bill->title,
-                'category' => $bill->category,
-                'amount' => $bill->amount,
-                'bill_date' => $bill->bill_date->toDateString(),
-                'payer' => $bill->payer->name,
-            ]);
+            ->through(fn (Bill $bill) => $bill->toRow());
 
         return Inertia::render('bills/Index', [
             'bills' => $bills,
@@ -76,7 +69,7 @@ class BillController extends Controller
                 'title' => $bill->title,
                 'category' => $bill->category,
                 // Decimal string, the format the form posts back.
-                'amount' => Piasters::toDecimal($bill->amount),
+                'amount' => Hundredths::toDecimal($bill->amount),
                 'bill_date' => $bill->bill_date->toDateString(),
                 'paid_by_member_id' => $bill->paid_by_member_id,
                 'notes' => $bill->notes,
@@ -85,7 +78,7 @@ class BillController extends Controller
                 // Default bills have no chosen participants; the form starts from everyone active.
                 'participants' => $bill->split_mode === SplitMode::Default ? [] : $bill->shares->pluck('member_id'),
                 'percentages' => $bill->split_mode === SplitMode::Custom
-                    ? $bill->shares->mapWithKeys(fn ($share) => [$share->member_id => Piasters::toDecimal($share->bps)])
+                    ? $bill->shares->mapWithKeys(fn ($share) => [$share->member_id => Hundredths::toDecimal($share->bps)])
                     : [],
             ],
             'members' => Member::orderBy('id')->get(['id', 'name', 'is_active', 'default_bps']),

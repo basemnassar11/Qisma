@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\BillCategory;
 use App\Enums\SplitMode;
+use App\Ledger\Hundredths;
 use App\Models\Bill;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,7 @@ class StoreBillRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::enum(BillCategory::class)],
             // Positive decimal string, up to 8 integer digits and 2 decimals; parsed to piasters without floats.
-            'amount' => ['required', 'string', 'regex:/^(?!0+(\.0+)?$)\d{1,8}(\.\d{1,2})?$/'],
+            'amount' => ['required', 'string', 'regex:'.Hundredths::AMOUNT_RULE],
             'bill_date' => ['required', 'date_format:Y-m-d'],
             'paid_by_member_id' => ['required', 'integer', Rule::exists('members', 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],

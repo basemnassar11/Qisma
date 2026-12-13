@@ -4,10 +4,12 @@ import { computed, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useI18n } from '@/composables/useI18n';
+import { formatHundredths, parseHundredths } from '@/lib/hundredths';
 import { index } from '@/routes/settlements';
 import SettlementController from '@/actions/App/Http/Controllers/SettlementController';
 
@@ -38,13 +40,9 @@ const initial: Values = props.settlement ??
         amount: null,
     };
 
-/** Integer piasters -> "350.25" (the string the server parses). */
-const toDecimal = (piasters: number) =>
-    `${Math.floor(piasters / 100)}.${String(piasters % 100).padStart(2, '0')}`;
-
 const from = ref(initial.from ? String(initial.from) : '');
 const to = ref(initial.to ? String(initial.to) : '');
-const amount = ref(initial.amount ? toDecimal(initial.amount) : '');
+const amount = ref(initial.amount ? formatHundredths(initial.amount) : '');
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -54,24 +52,19 @@ const formProps = props.settlement
 
 /** Warn (never block) when the amount is more than the payer currently owes. */
 const overpayment = computed(() => {
-    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(amount.value);
+    const piasters = parseHundredths(amount.value);
     const payer = props.members.find(
         (member) => String(member.id) === from.value,
     );
 
-    if (!match || !payer) {
+    if (piasters === null || !payer) {
         return null;
     }
 
-    const piasters =
-        Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
     const owed = Math.max(0, -(props.balances[payer.id] ?? 0));
 
     return piasters > owed ? { name: payer.name, owed } : null;
 });
-
-const selectClass =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 </script>
 
 <template>
@@ -89,12 +82,11 @@ const selectClass =
         >
             <div class="grid gap-2">
                 <Label for="from_member_id">{{ t('settlements.from') }}</Label>
-                <select
+                <NativeSelect
                     id="from_member_id"
                     v-model="from"
                     name="from_member_id"
                     required
-                    :class="selectClass"
                 >
                     <option value="" disabled>
                         {{ t('settlements.select') }}
@@ -109,18 +101,17 @@ const selectClass =
                             ({{ t('settlements.inactive') }})
                         </template>
                     </option>
-                </select>
+                </NativeSelect>
                 <InputError :message="errors.from_member_id" />
             </div>
 
             <div class="grid gap-2">
                 <Label for="to_member_id">{{ t('settlements.to') }}</Label>
-                <select
+                <NativeSelect
                     id="to_member_id"
                     v-model="to"
                     name="to_member_id"
                     required
-                    :class="selectClass"
                 >
                     <option value="" disabled>
                         {{ t('settlements.select') }}
@@ -135,7 +126,7 @@ const selectClass =
                             ({{ t('settlements.inactive') }})
                         </template>
                     </option>
-                </select>
+                </NativeSelect>
                 <InputError :message="errors.to_member_id" />
             </div>
 
