@@ -25,6 +25,12 @@ class MemberPolicy
         return $user->is_admin;
     }
 
+    /** Only admins manage Invitations and admin rights. */
+    public function manageAccess(User $user): bool
+    {
+        return $user->is_admin;
+    }
+
     public function delete(User $user, Member $member): bool
     {
         return $user->is_admin;

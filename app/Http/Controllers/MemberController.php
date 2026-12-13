@@ -15,8 +15,20 @@ class MemberController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('members/Index', [
-            'members' => Member::orderBy('id')->get(['id', 'name', 'default_bps', 'is_active']),
+            'members' => Member::with(['user:id,is_admin', 'pendingInvitation:id,member_id,expires_at'])
+                ->orderBy('id')->get()
+                ->map(fn (Member $member) => [
+                    'id' => $member->id,
+                    'name' => $member->name,
+                    'default_bps' => $member->default_bps,
+                    'is_active' => $member->is_active,
+                    'has_user' => $member->user_id !== null,
+                    'is_admin' => (bool) $member->user?->is_admin,
+                    'invitation_expires_at' => $member->pendingInvitation?->expires_at->toIso8601String(),
+                ]),
             'can' => [
+                'manageAccess' => $request->user()->can('manageAccess', Member::class),
+                'delete' => $request->user()->can('delete', new Member),
                 'create' => $request->user()->can('create', Member::class),
                 'updateSplitRules' => $request->user()->can('updateSplitRules', Member::class),
             ],
