@@ -24,25 +24,23 @@ test('the manifest is valid and every icon it names exists', function () {
     expect(collect($manifest['icons'])->pluck('sizes')->all())->toContain('192x192', '512x512');
     expect(collect($manifest['icons'])->pluck('purpose')->all())->toContain('maskable');
 
-    foreach ($manifest['icons'] as $icon) {
-        $path = public_path($icon['src']);
+    $assertPngDimensions = function (string $relativePath, int $expectedWidth, int $expectedHeight): void {
+        $path = public_path($relativePath);
         expect($path)->toBeFile();
 
-        [$expectedWidth, $expectedHeight] = array_map('intval', explode('x', $icon['sizes']));
         $imageInfo = getimagesize($path);
-        expect($imageInfo)->not->toBeFalse();
-        expect($imageInfo[0])->toBe($expectedWidth);
-        expect($imageInfo[1])->toBe($expectedHeight);
-        expect($imageInfo[2])->toBe(IMAGETYPE_PNG);
+        expect($imageInfo)->not->toBeFalse()
+            ->and($imageInfo[0])->toBe($expectedWidth)
+            ->and($imageInfo[1])->toBe($expectedHeight)
+            ->and($imageInfo[2])->toBe(IMAGETYPE_PNG);
+    };
+
+    foreach ($manifest['icons'] as $icon) {
+        [$expectedWidth, $expectedHeight] = array_map('intval', explode('x', $icon['sizes']));
+        $assertPngDimensions($icon['src'], $expectedWidth, $expectedHeight);
     }
 
-    $appleTouchPath = public_path('apple-touch-icon.png');
-    expect($appleTouchPath)->toBeFile();
-    $appleTouchInfo = getimagesize($appleTouchPath);
-    expect($appleTouchInfo)->not->toBeFalse();
-    expect($appleTouchInfo[0])->toBe(180);
-    expect($appleTouchInfo[1])->toBe(180);
-    expect($appleTouchInfo[2])->toBe(IMAGETYPE_PNG);
+    $assertPngDimensions('apple-touch-icon.png', 180, 180);
 });
 
 test('the favicons and svg brand icons use the Qisma teal mark', function () {
