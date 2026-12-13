@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { Form, Head } from "@inertiajs/vue3";
-import Heading from "@/components/Heading.vue";
-import InputError from "@/components/InputError.vue";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useI18n } from "@/composables/useI18n";
-import MemberController from "@/actions/App/Http/Controllers/MemberController";
-import { index } from "@/routes/members";
+import { Form, Head, Link } from '@inertiajs/vue3';
+import Heading from '@/components/Heading.vue';
+import InputError from '@/components/InputError.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
+import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { index } from '@/routes/members';
+import { edit as editSplitRules } from '@/routes/split-rules';
 
 type Member = {
     id: number;
@@ -19,13 +20,13 @@ type Member = {
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "members.title", href: index() }],
+        breadcrumbs: [{ title: 'members.title', href: index() }],
     },
 });
 
 defineProps<{
     members: Member[];
-    can: { create: boolean };
+    can: { create: boolean; updateSplitRules: boolean };
 }>();
 
 const { t } = useI18n();
@@ -48,7 +49,7 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
                 v-if="members.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                {{ t("members.empty") }}
+                {{ t('members.empty') }}
             </p>
 
             <ul v-else class="divide-y rounded-xl border">
@@ -60,7 +61,7 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
                     <div class="min-w-0">
                         <p class="truncate font-medium">{{ member.name }}</p>
                         <p class="text-sm text-muted-foreground">
-                            {{ t("members.percentage") }}:
+                            {{ t('members.percentage') }}:
                             <span dir="ltr">{{
                                 percent(member.default_bps)
                             }}</span>
@@ -71,12 +72,22 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
                     >
                         {{
                             member.is_active
-                                ? t("members.status.active")
-                                : t("members.status.inactive")
+                                ? t('members.status.active')
+                                : t('members.status.inactive')
                         }}
                     </Badge>
                 </li>
             </ul>
+        </div>
+
+        <div v-if="can.updateSplitRules">
+            <Button
+                as-child
+                variant="outline"
+                data-test="edit-split-rules-link"
+            >
+                <Link :href="editSplitRules()">{{ t('splitRules.edit') }}</Link>
+            </Button>
         </div>
 
         <div v-if="can.create">
@@ -93,7 +104,7 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="name">{{ t("members.add.name") }}</Label>
+                    <Label for="name">{{ t('members.add.name') }}</Label>
                     <Input id="name" name="name" required />
                     <InputError :message="errors.name" />
                 </div>
@@ -103,7 +114,7 @@ const percent = (bps: number) => `${(bps / 100).toFixed(2)}%`;
                         :disabled="processing"
                         data-test="add-member-button"
                     >
-                        {{ t("members.add.submit") }}
+                        {{ t('members.add.submit') }}
                     </Button>
                 </div>
             </Form>
