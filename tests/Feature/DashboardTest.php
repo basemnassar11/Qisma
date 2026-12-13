@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\Settlement;
 use App\Models\User;
 use App\Queries\NetBalances;
+use Database\Seeders\DemoSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests are redirected to the login page', function () {
@@ -115,4 +116,11 @@ test('the five most recent bills are listed newest first', function () {
 test('a user without a Member has no personal balance', function () {
     $this->actingAs(User::factory()->create())->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('my_balance', null));
+});
+
+test('the demo family renders a Dashboard whose Net Balances sum to zero', function () {
+    $this->seed(DemoSeeder::class);
+
+    $this->actingAs(User::firstWhere('email', 'admin@example.test'))->get(route('dashboard'))->assertOk();
+    expect(array_sum(NetBalances::all()))->toBe(0);
 });
