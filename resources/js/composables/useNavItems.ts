@@ -9,6 +9,8 @@ import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useI18n } from '@/composables/useI18n';
 import { dashboard } from '@/routes';
+import { index as indexBills } from '@/routes/bills';
+import { index as indexSettlements } from '@/routes/settlements';
 import { edit as editProfile } from '@/routes/profile';
 import type { NavItem } from '@/types';
 
@@ -20,8 +22,8 @@ export function useNavItems() {
     // ponytail: plain paths until the Bills/Settlements/Reports tickets add routes; swap in Wayfinder imports then.
     const main = computed<NavItem[]>(() => [
         { title: t('nav.home'), href: dashboard(), icon: House },
-        { title: t('nav.bills'), href: '/bills', icon: Receipt },
-        { title: t('nav.settlements'), href: '/settlements', icon: Wallet },
+        { title: t('nav.bills'), href: indexBills(), icon: Receipt },
+        { title: t('nav.settlements'), href: indexSettlements(), icon: Wallet },
         { title: t('nav.reports'), href: '/reports', icon: BookOpen },
     ]);
 

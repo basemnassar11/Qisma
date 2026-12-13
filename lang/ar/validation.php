@@ -97,5 +97,12 @@ return [
         'date' => 'التاريخ',
         'notes' => 'الملاحظات',
         'category' => 'الفئة',
+        'bill_date' => 'تاريخ الفاتورة',
+        'paid_by_member_id' => 'الدافع',
+        'month' => 'الشهر',
+        'from_member_id' => 'من',
+        'to_member_id' => 'إلى',
+        'settled_at' => 'التاريخ',
+        'note' => 'الملاحظة',
     ],
 ];
