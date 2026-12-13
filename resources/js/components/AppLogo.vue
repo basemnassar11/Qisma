@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { useI18n } from '@/composables/useI18n';
 
-const name = usePage().props.name;
+const { t } = useI18n();
 </script>
 
 <template>
@@ -11,9 +11,9 @@ const name = usePage().props.name;
     >
         <AppLogoIcon class="size-5 fill-current text-white dark:text-black" />
     </div>
-    <div class="ml-1 grid flex-1 text-left text-sm">
+    <div class="ms-1 grid flex-1 text-start text-sm">
         <span class="mb-0.5 truncate leading-tight font-semibold">{{
-            name
+            t('app.name')
         }}</span>
     </div>
 </template>

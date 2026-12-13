@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { initializeLocale } from '@/lib/locale';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -38,3 +39,6 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// ...and keep <html lang dir> in step with the locale.
+initializeLocale();

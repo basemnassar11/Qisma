@@ -41,6 +41,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'locale' => app()->getLocale(),
+            'dir' => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
+            // ponytail: resent on every visit (a few KB); wrap in Inertia::once keyed by locale if it ever matters.
+            'translations' => fn () => app('translator')->getLoader()->load(app()->getLocale(), '*', '*'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

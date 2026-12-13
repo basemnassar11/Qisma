@@ -19,6 +19,9 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            locale: 'ar' | 'en';
+            dir: 'rtl' | 'ltr';
+            translations: Record<string, string>;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

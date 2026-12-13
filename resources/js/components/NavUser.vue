@@ -15,10 +15,14 @@ import {
 } from '@/components/ui/sidebar';
 import UserInfo from '@/components/UserInfo.vue';
 import UserMenuContent from '@/components/UserMenuContent.vue';
+import { useI18n } from '@/composables/useI18n';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const { isMobile, state } = useSidebar();
+const { dir } = useI18n();
+// The collapsed sidebar sits at the inline start, so the menu opens toward the content.
+const collapsedSide = computed(() => (dir.value === 'rtl' ? 'left' : 'right'));
 </script>
 
 <template>
@@ -32,7 +36,7 @@ const { isMobile, state } = useSidebar();
                         data-test="sidebar-menu-button"
                     >
                         <UserInfo :user="user" />
-                        <ChevronsUpDown class="ml-auto size-4" />
+                        <ChevronsUpDown class="ms-auto size-4" />
                     </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -41,7 +45,7 @@ const { isMobile, state } = useSidebar();
                         isMobile
                             ? 'bottom'
                             : state === 'collapsed'
-                              ? 'left'
+                              ? collapsedSide
                               : 'bottom'
                     "
                     align="end"
