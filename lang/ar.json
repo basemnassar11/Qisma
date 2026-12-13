@@ -189,5 +189,21 @@
     "invitations.accept.title": "انضم إلى العائلة",
     "invitations.accept.description": "مرحبًا :name، اختر بريدًا إلكترونيًا وكلمة مرور لتسجيل الدخول.",
     "invitations.accept.submit": "إنشاء الحساب",
-    "invitations.accept.name": "اسمك"
+    "invitations.accept.name": "اسمك",
+    "profile.last_admin": "أنت المشرف الوحيد. عيّن مشرفاً آخر قبل حذف حسابك.",
+    "audit.title": "سجل التغييرات",
+    "audit.description": "من غيّر ماذا ومتى. الأحدث أولاً.",
+    "audit.filter": "عرض",
+    "audit.all": "الكل",
+    "audit.empty": "لم يُسجَّل أي شيء بعد.",
+    "audit.system": "النظام",
+    "audit.before": "قبل",
+    "audit.after": "بعد",
+    "audit.action.created": "إضافة",
+    "audit.action.updated": "تعديل",
+    "audit.action.deleted": "حذف",
+    "audit.subject.Bill": "فاتورة",
+    "audit.subject.Settlement": "تسوية",
+    "audit.subject.Member": "فرد",
+    "audit.subject.SplitRules": "نسب التقسيم"
 }

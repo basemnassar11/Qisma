@@ -189,5 +189,21 @@
     "invitations.accept.title": "Join the family",
     "invitations.accept.description": "Hello :name, choose an email and password to sign in.",
     "invitations.accept.submit": "Create account",
-    "invitations.accept.name": "Your name"
+    "invitations.accept.name": "Your name",
+    "profile.last_admin": "You are the only admin. Make someone else an admin before deleting your account.",
+    "audit.title": "Audit log",
+    "audit.description": "Who changed what, and when. Newest first.",
+    "audit.filter": "Show",
+    "audit.all": "Everything",
+    "audit.empty": "Nothing has been logged yet.",
+    "audit.system": "System",
+    "audit.before": "Before",
+    "audit.after": "After",
+    "audit.action.created": "Created",
+    "audit.action.updated": "Updated",
+    "audit.action.deleted": "Deleted",
+    "audit.subject.Bill": "Bill",
+    "audit.subject.Settlement": "Settlement",
+    "audit.subject.Member": "Member",
+    "audit.subject.SplitRules": "Split rules"
 }
