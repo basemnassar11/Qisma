@@ -36,5 +36,15 @@
     "auth.forgot.submit": "Email password reset link",
     "auth.forgot.back": "Or, return to",
     "auth.reset.title": "Reset password",
-    "auth.reset.description": "Please enter your new password below"
+    "auth.reset.description": "Please enter your new password below",
+    "members.title": "Members",
+    "members.description": "Everyone who pays or owes in the family, with their default percentage",
+    "members.percentage": "Default percentage",
+    "members.status.active": "Active",
+    "members.status.inactive": "Inactive",
+    "members.empty": "No members yet",
+    "members.add.title": "Add a member",
+    "members.add.description": "A new member starts at 0%; percentages are set in Split Rules.",
+    "members.add.name": "Name",
+    "members.add.submit": "Add"
 }

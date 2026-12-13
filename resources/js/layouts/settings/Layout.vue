@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import { useI18n } from '@/composables/useI18n';
-import { toUrl } from '@/lib/utils';
-import { edit as editAppearance } from '@/routes/appearance';
-import { edit as editProfile } from '@/routes/profile';
-import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
+import { Link } from "@inertiajs/vue3";
+import Heading from "@/components/Heading.vue";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { useCurrentUrl } from "@/composables/useCurrentUrl";
+import { useI18n } from "@/composables/useI18n";
+import { toUrl } from "@/lib/utils";
+import { index as membersIndex } from "@/routes/members";
+import { edit as editAppearance } from "@/routes/appearance";
+import { edit as editProfile } from "@/routes/profile";
+import { edit as editSecurity } from "@/routes/security";
+import type { NavItem } from "@/types";
 
 const { t } = useI18n();
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'settings.profile',
+        title: "settings.profile",
         href: editProfile(),
     },
     {
-        title: 'settings.security',
+        title: "settings.security",
         href: editSecurity(),
     },
     {
-        title: 'settings.appearance',
+        title: "settings.appearance",
         href: editAppearance(),
+    },
+    {
+        title: "members.title",
+        href: membersIndex(),
     },
 ];
 

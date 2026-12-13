@@ -36,5 +36,15 @@
     "auth.forgot.submit": "إرسال رابط إعادة التعيين",
     "auth.forgot.back": "أو العودة إلى",
     "auth.reset.title": "إعادة تعيين كلمة المرور",
-    "auth.reset.description": "أدخل كلمة المرور الجديدة أدناه"
+    "auth.reset.description": "أدخل كلمة المرور الجديدة أدناه",
+    "members.title": "أفراد العائلة",
+    "members.description": "كل من يدفع أو يستحق في العائلة، ونسبته الافتراضية",
+    "members.percentage": "النسبة الافتراضية",
+    "members.status.active": "نشط",
+    "members.status.inactive": "غير نشط",
+    "members.empty": "لا يوجد أفراد بعد",
+    "members.add.title": "إضافة فرد",
+    "members.add.description": "يبدأ الفرد الجديد بنسبة 0٪؛ تُضبط النسب من قواعد التقسيم.",
+    "members.add.name": "الاسم",
+    "members.add.submit": "إضافة"
 }
