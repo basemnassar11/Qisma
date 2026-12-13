@@ -13,7 +13,8 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@custom-variant dark (&:is(.dark *));
+/* `.light` pins a subtree (report card, print statement) to the light theme. */
+@custom-variant dark (&:is(.dark *):not(.light *));
 
 @theme inline {
     --font-sans:
@@ -69,7 +70,8 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
+:root,
+.light {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -147,5 +149,12 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/* Report print statement: hide the app, show only the teleported statement. */
+@media print {
+    body:has(#report-print) > #app {
+        display: none;
     }
 }
