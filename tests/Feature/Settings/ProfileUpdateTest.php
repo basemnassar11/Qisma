@@ -106,3 +106,27 @@ test('correct password must be provided to delete account', function () {
 
     expect($user->fresh())->not->toBeNull();
 });
+
+test('the last remaining admin cannot delete their own account', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->create();
+
+    $this->actingAs($admin)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors('password')
+        ->assertRedirect(route('profile.edit'));
+
+    expect($admin->fresh())->not->toBeNull();
+});
+
+test('an admin can delete their account when another admin exists', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect($admin->fresh())->toBeNull();
+});
