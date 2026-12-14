@@ -45,6 +45,21 @@ test('every lang directory defines the same keys in Arabic and English', functio
         ->and(array_values(array_diff($keys('en'), $keys('ar'))))->toBe([]);
 })->with(['' => [''], 'account' => ['account/']]);
 
+test('Arabic strings isolate every percentage left-to-right', function (string $file) {
+    // DESIGN.md's LTR Figures Rule, inside translations: "100.00%" or ":total%" sits between
+    // U+2066 and U+2069, or Arabic text around it reorders it to "%100.00".
+    $unisolated = [];
+
+    foreach (json_decode(file_get_contents(repoPath($file)), true) as $key => $line) {
+        $outside = preg_replace('/\x{2066}[^\x{2069}]*\x{2069}/u', '', $line);
+        if (preg_match('/(?::[a-z_]+|\d)%/u', $outside)) {
+            $unisolated[] = $key;
+        }
+    }
+
+    expect($unisolated)->toBe([]);
+})->with(['lang/ar.json', 'lang/account/ar.json']);
+
 test('every t() key used by the frontend exists', function () {
     $defined = array_merge(
         json_decode(file_get_contents(repoPath('lang/en.json')), true),
