@@ -435,6 +435,144 @@
                 "field": "percentages",
                 "key": "bills.error.custom_total"
             }
+        },
+        {
+            "name": "subset: rescaling hands the leftover bp to the largest remainder, not naive rounding",
+            "mode": "subset",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 3,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 4,
+                    "default_bps": 7000,
+                    "is_active": true
+                }
+            ],
+            "participants": [1, 2, 3],
+            "custom": [],
+            "amount": 1000,
+            "bps": [
+                [1, 3334],
+                [2, 3333],
+                [3, 3333]
+            ],
+            "shares": [
+                [1, 334],
+                [2, 333],
+                [3, 333]
+            ]
+        },
+        {
+            "name": "subset: nobody chosen is a participants error",
+            "mode": "subset",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 3,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 4,
+                    "default_bps": 7000,
+                    "is_active": true
+                }
+            ],
+            "participants": [],
+            "custom": [],
+            "amount": 1000,
+            "error": {
+                "field": "participants",
+                "key": "bills.error.subset_weight"
+            }
+        },
+        {
+            "name": "subset: an unknown member counts as 0% and is a participants error",
+            "mode": "subset",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 3,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 4,
+                    "default_bps": 7000,
+                    "is_active": true
+                }
+            ],
+            "participants": [1, 99],
+            "custom": [],
+            "amount": 1000,
+            "error": {
+                "field": "participants",
+                "key": "bills.error.subset_weight"
+            }
+        },
+        {
+            "name": "custom: nobody chosen is a percentages error",
+            "mode": "custom",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 3,
+                    "default_bps": 1000,
+                    "is_active": true
+                },
+                {
+                    "id": 4,
+                    "default_bps": 7000,
+                    "is_active": true
+                }
+            ],
+            "participants": [],
+            "custom": [],
+            "amount": 1000,
+            "error": {
+                "field": "percentages",
+                "key": "bills.error.custom_total"
+            }
         }
     ]
 }
