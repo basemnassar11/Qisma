@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, setLayoutProps } from '@inertiajs/vue3';
 import { ArrowLeftRight, ArrowRight } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
@@ -34,6 +34,16 @@ const props = defineProps<{
 }>();
 
 const { t, money, currency } = useI18n();
+
+const title = props.settlement ? 'settlements.edit' : 'settlements.new';
+
+// One page for create and edit, so the last crumb is set here rather than in defineOptions.
+setLayoutProps({
+    breadcrumbs: [
+        { title: 'nav.settlements', href: index() },
+        { title, href: '#' },
+    ],
+});
 
 const initial: Values = props.settlement ??
     props.prefill ?? {
@@ -115,12 +125,10 @@ const overpayNote = computed(() => {
 </script>
 
 <template>
-    <Head :title="settlement ? t('settlements.edit') : t('settlements.new')" />
+    <Head :title="t(title)" />
 
-    <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-        <Heading
-            :title="settlement ? t('settlements.edit') : t('settlements.new')"
-        />
+    <div class="mx-auto w-full max-w-2xl px-4 py-6">
+        <Heading :title="t(title)" />
 
         <Form
             v-bind="formProps"
