@@ -18,7 +18,11 @@ watch_ci() {
         sleep 2
     done
     [[ -n $run ]] || { echo "no CI run for $1" >&2; exit 1; }
-    gh run watch --exit-status "$run" >/dev/null
+    gh run watch --exit-status "$run" >/dev/null || {
+        echo "CI failed: $(gh run view "$run" --json url -q .url)" >&2
+        gh run view "$run" --log-failed | tail -30 >&2
+        exit 1
+    }
 }
 
 watch_ci "$(git rev-parse HEAD)"

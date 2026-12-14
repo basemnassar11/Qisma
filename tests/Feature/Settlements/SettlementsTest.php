@@ -168,7 +168,7 @@ test('soft-deleted settlements are left out of balances', function () {
     expect(NetBalances::all())->toBe([$this->basem->id => 5000, $this->mahmoud->id => -5000]);
 });
 
-test('the month filter lists only that month, newest first', function () {
+test('the Period filter lists only that Period, newest first', function () {
     Settlement::factory()->create(['settled_at' => '2026-11-30', 'note' => 'nov']);
     Settlement::factory()->create(['settled_at' => '2026-12-01', 'note' => 'dec-early']);
     Settlement::factory()->create(['settled_at' => '2026-12-31', 'note' => 'dec-late']);
@@ -184,7 +184,7 @@ test('the month filter lists only that month, newest first', function () {
             ->where('settlements.1.note', 'dec-early'));
 });
 
-test('the list defaults to the current month and ignores a malformed month', function () {
+test('the list defaults to the current Period and ignores a malformed month', function () {
     $this->travelTo('2026-12-13');
     Settlement::factory()->create(['settled_at' => '2026-12-02']);
     Settlement::factory()->create(['settled_at' => '2026-10-02']);
@@ -241,7 +241,7 @@ test('net balances combine bills, shares and settlements, ignoring soft-deleted 
     expect(NetBalances::all())->toBe([$this->basem->id => -1500, $this->mahmoud->id => 1500]);
 });
 
-test('the list totals the month and marks the viewer\'s side of each row', function () {
+test('the list totals the Period and marks the viewer\'s side of each row', function () {
     $this->basem->update(['user_id' => $this->user->id]);
     $sara = Member::factory()->create();
     Settlement::factory()->create(['from_member_id' => $this->basem->id, 'to_member_id' => $this->mahmoud->id, 'amount' => 30000, 'settled_at' => '2026-12-03']);
