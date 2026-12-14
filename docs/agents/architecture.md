@@ -5,8 +5,8 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 ## Money and the Ledger
 
 - `app/Ledger/Ledger.php`: pure PHP, no database. `allocate()` (largest-remainder Shares), `balances()`, `transferPlan()`, and `FULL_BPS` (10000, the 100% constant).
-- `app/Ledger/Hundredths.php`: the only decimal-string ↔ integer converter (`fromDecimal`, `toDecimal`), used for both piasters and basis points. `AMOUNT_RULE` validates a typed amount.
-- `resources/js/lib/hundredths.ts` (`parseHundredths`, `formatHundredths`) and `lib/split.ts` (`allocate`, `FULL_BPS`) mirror these on the frontend.
+- `app/Ledger/Hundredths.php`: the only decimal-string ↔ integer converter (`fromDecimal`, `toDecimal`), used for both piasters and basis points. `AMOUNT_RULE` validates a typed amount. `normalize` turns Arabic-Indic/Persian digits and `٫` into ASCII first; call it in a request's `prepareForValidation` for any typed amount or percentage.
+- `resources/js/lib/hundredths.ts` (`normalizeDigits`, `parseHundredths`, `formatHundredths`) and `lib/split.ts` (`allocate`, `FULL_BPS`) mirror these on the frontend.
 - Display: `useI18n()` gives `money()` and `percent()`. Use them for every number shown on screen.
 - Ledger Currency (ADR 0004): `app/Enums/Currency.php` lists the supported codes, and `Currency::ledger()` reads the one-row `settings` table. It reaches every page as the `currency` shared prop; `money()` and `useI18n().currency` turn it into the `currency.<CODE>` label. Amounts never carry their own currency. Admins change it on Settings → Ledger currency (the `updateLedgerCurrency` gate in `AppServiceProvider`, since a settings row has no model to hang a policy on).
 

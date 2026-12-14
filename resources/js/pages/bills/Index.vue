@@ -139,7 +139,7 @@ function shiftMonth(by: number): string {
             :aria-label="t('bills.title')"
         >
             <dl
-                class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 bg-muted/40 px-4 py-4"
+                class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-t-xl bg-muted/40 px-4 py-4"
                 data-test="month-totals"
             >
                 <div>
@@ -173,9 +173,26 @@ function shiftMonth(by: number): string {
                 class="flex flex-col items-start gap-3 px-4 py-6"
             >
                 <p class="text-sm text-muted-foreground">
-                    {{ t('bills.empty') }}
+                    {{
+                        t(
+                            filters.category
+                                ? 'bills.empty_category'
+                                : 'bills.empty',
+                        )
+                    }}
                 </p>
+                <!-- A filtered month may still have bills in other categories: offer those first. -->
                 <Button
+                    v-if="filters.category"
+                    variant="outline"
+                    size="sm"
+                    data-test="clear-category"
+                    @click="filter({ category: '' })"
+                >
+                    {{ t('bills.filter.all') }}
+                </Button>
+                <Button
+                    v-else
                     variant="outline"
                     size="sm"
                     @click="filter({ month: shiftMonth(-1) })"
@@ -185,10 +202,14 @@ function shiftMonth(by: number): string {
             </div>
 
             <ul v-else class="divide-y">
-                <li v-for="bill in bills.data" :key="bill.id">
+                <li
+                    v-for="bill in bills.data"
+                    :key="bill.id"
+                    class="last:*:rounded-b-xl"
+                >
                     <Link
                         :href="show(bill.id)"
-                        class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-accent/50"
+                        class="flex items-center justify-between gap-4 px-4 py-3 outline-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
                     >
                         <div class="min-w-0">
                             <p class="truncate font-medium">{{ bill.title }}</p>

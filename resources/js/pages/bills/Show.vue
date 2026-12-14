@@ -61,7 +61,9 @@ function remove() {
     <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
         <div>
             <div class="flex items-start justify-between gap-4">
-                <h2 class="text-xl font-semibold tracking-tight break-words">
+                <h2
+                    class="min-w-0 text-xl font-semibold tracking-tight wrap-anywhere"
+                >
                     {{ bill.title }}
                 </h2>
                 <div class="flex shrink-0 items-center gap-1">
@@ -83,6 +85,7 @@ function remove() {
                         v-if="can.delete"
                         variant="ghost"
                         size="icon-sm"
+                        class="text-destructive-foreground hover:bg-destructive/10 hover:text-destructive-foreground"
                         :aria-label="t('bills.delete')"
                         data-test="delete-bill"
                         @click="remove"
@@ -107,7 +110,10 @@ function remove() {
                 <span aria-hidden="true">·</span>
                 <span>{{ t(`bills.category.${bill.category}`) }}</span>
             </p>
-            <p v-if="bill.notes" class="mt-3 text-sm whitespace-pre-line">
+            <p
+                v-if="bill.notes"
+                class="mt-3 text-sm wrap-anywhere whitespace-pre-line"
+            >
                 {{ bill.notes }}
             </p>
         </div>
@@ -165,7 +171,7 @@ function remove() {
                     </span>
                 </li>
                 <li
-                    class="flex items-center justify-between gap-4 bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+                    class="flex items-center justify-between gap-4 rounded-b-xl bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
                 >
                     <span>{{ t('bills.detail.total') }}</span>
                     <span class="tabular-nums">
@@ -198,15 +204,15 @@ function remove() {
             </a>
         </section>
 
-        <p v-if="bill.created_by" class="text-sm text-muted-foreground">
-            {{ t('bills.detail.created_by', { name: bill.created_by }) }}
-        </p>
-
-        <Link
-            :href="index()"
-            class="w-fit text-sm text-muted-foreground underline underline-offset-4"
+        <footer
+            class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4 text-sm text-muted-foreground"
         >
-            {{ t('bills.detail.back') }}
-        </Link>
+            <Link :href="index()" class="underline underline-offset-4">
+                {{ t('bills.detail.back') }}
+            </Link>
+            <p v-if="bill.created_by">
+                {{ t('bills.detail.created_by', { name: bill.created_by }) }}
+            </p>
+        </footer>
     </div>
 </template>

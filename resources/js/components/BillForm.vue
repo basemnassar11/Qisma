@@ -77,7 +77,7 @@ const amount = ref(props.values.amount);
                 <InputError :message="errors.title" />
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4 sm:grid-cols-3">
                 <div class="grid gap-2">
                     <Label for="paid_by_member_id">{{
                         t('bills.field.payer')

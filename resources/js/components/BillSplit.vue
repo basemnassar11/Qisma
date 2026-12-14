@@ -103,6 +103,14 @@ const preview = computed<Map<number, number>>(() => {
     );
 });
 
+// Per-item errors arrive keyed "percentages.12" / "participants.0"; show the first one under the list.
+const itemError = computed(
+    () =>
+        Object.entries(props.errors).find(([key]) =>
+            /^(percentages|participants)\./.test(key),
+        )?.[1],
+);
+
 /** The rows the list shows: the Default mode's fixed set, or everyone pickable. */
 const rows = computed(() =>
     mode.value === 'default' ? defaults.value : pickable.value,
@@ -110,7 +118,7 @@ const rows = computed(() =>
 </script>
 
 <template>
-    <fieldset class="grid gap-3">
+    <fieldset class="grid min-w-0 grid-cols-1 gap-3">
         <legend class="mb-2 text-sm font-medium">
             {{ t('bills.split.mode') }}
         </legend>
@@ -147,11 +155,12 @@ const rows = computed(() =>
                 }"
                 :data-test="preview.has(m.id) ? 'split-preview-row' : undefined"
             >
-                <label
-                    v-if="mode !== 'default'"
-                    class="flex min-w-0 flex-1 items-center gap-3 text-sm"
+                <component
+                    :is="mode === 'default' ? 'div' : 'label'"
+                    class="flex min-w-0 flex-1 items-center gap-3"
                 >
                     <input
+                        v-if="mode !== 'default'"
                         v-model="selected"
                         type="checkbox"
                         name="participants[]"
@@ -159,14 +168,29 @@ const rows = computed(() =>
                         :disabled="mode === 'subset' && m.default_bps <= 0"
                         class="size-4 shrink-0 accent-primary"
                     />
-                    <span class="truncate font-medium">{{ m.name }}</span>
-                </label>
-                <span
-                    v-else
-                    class="min-w-0 flex-1 truncate text-sm font-medium"
-                >
-                    {{ m.name }}
-                </span>
+                    <span class="min-w-0">
+                        <span class="block truncate font-medium">{{
+                            m.name
+                        }}</span>
+                        <span
+                            v-if="mode !== 'custom'"
+                            class="block text-sm text-muted-foreground tabular-nums"
+                        >
+                            <span dir="ltr">{{
+                                percent(weights?.get(m.id) ?? m.default_bps)
+                            }}</span>
+                        </span>
+                        <!-- Custom mode: the % input takes the end column, so the amount sits under the name. -->
+                        <span
+                            v-else-if="preview.has(m.id)"
+                            class="block text-sm text-muted-foreground tabular-nums"
+                        >
+                            <span dir="ltr">{{
+                                money(preview.get(m.id)!)
+                            }}</span>
+                        </span>
+                    </span>
+                </component>
 
                 <div
                     v-if="mode === 'custom' && selected.includes(m.id)"
@@ -181,20 +205,15 @@ const rows = computed(() =>
                         class="h-8 text-start tabular-nums"
                         placeholder="0.00"
                         :aria-label="m.name"
+                        :aria-invalid="
+                            errors[`percentages.${m.id}`] ? true : undefined
+                        "
                     />
                     <span class="text-sm text-muted-foreground">%</span>
                 </div>
                 <span
                     v-else-if="mode !== 'custom'"
-                    class="shrink-0 text-sm text-muted-foreground tabular-nums"
-                >
-                    <span dir="ltr">{{
-                        percent(weights?.get(m.id) ?? m.default_bps)
-                    }}</span>
-                </span>
-
-                <span
-                    class="w-28 shrink-0 text-end text-sm font-medium tabular-nums"
+                    class="w-28 shrink-0 text-end font-medium tabular-nums"
                 >
                     <span v-if="preview.has(m.id)" dir="ltr">{{
                         money(preview.get(m.id)!)
@@ -203,7 +222,7 @@ const rows = computed(() =>
             </li>
             <li
                 v-if="mode === 'custom'"
-                class="flex flex-wrap items-center justify-between gap-x-3 bg-muted/40 px-4 py-3 text-sm"
+                class="flex flex-wrap items-center justify-between gap-x-3 rounded-b-xl bg-muted/40 px-4 py-3 text-sm"
                 :class="
                     customValid ? 'text-muted-foreground' : 'text-destructive'
                 "
@@ -231,5 +250,6 @@ const rows = computed(() =>
         <InputError :message="errors.split_mode" />
         <InputError :message="errors.participants" />
         <InputError :message="errors.percentages" />
+        <InputError :message="itemError" />
     </fieldset>
 </template>

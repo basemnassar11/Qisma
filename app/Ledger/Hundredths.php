@@ -13,6 +13,21 @@ final class Hundredths
     /** Validation regex for a positive money amount: up to 8 integer digits, up to 2 decimals, not zero. */
     public const AMOUNT_RULE = '/^(?!0+(\.0+)?$)\d{1,8}(\.\d{1,2})?$/';
 
+    /**
+     * "١٢٠٫٥" -> "120.5": Arabic-Indic and Persian digits and the Arabic decimal separator to ASCII,
+     * so an amount typed on an Arabic phone keyboard validates and parses like any other.
+     */
+    public static function normalize(string $typed): string
+    {
+        return strtr(trim($typed), [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٫' => '.',
+        ]);
+    }
+
     /** "100.1" -> 10010. Accepts digits with an optional 1-2 digit fraction; no sign, exponent or separators. */
     public static function fromDecimal(string $amount): int
     {

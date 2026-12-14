@@ -16,6 +16,21 @@ class StoreBillRequest extends FormRequest
         return $this->user()->can('create', Bill::class);
     }
 
+    /** Arabic-keyboard digits in the amount and custom percentages become ASCII before validation. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('amount'))) {
+            $this->merge(['amount' => Hundredths::normalize($this->input('amount'))]);
+        }
+
+        if (is_array($this->input('percentages'))) {
+            $this->merge(['percentages' => array_map(
+                fn ($value) => is_string($value) ? Hundredths::normalize($value) : $value,
+                $this->input('percentages'),
+            )]);
+        }
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */
@@ -44,6 +59,10 @@ class StoreBillRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['amount.regex' => __('bills.error.amount')];
+        return [
+            'amount.regex' => __('bills.error.amount'),
+            'percentages.*' => __('bills.error.percentage'),
+            'participants.*' => __('bills.error.participant'),
+        ];
     }
 }

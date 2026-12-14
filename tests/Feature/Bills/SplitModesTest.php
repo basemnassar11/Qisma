@@ -71,6 +71,29 @@ test('custom mode accepts percentages totalling exactly 100.00 and stores them',
         ->and($bill->shares->sum('amount'))->toBe(10001);
 });
 
+test('custom percentages typed with Arabic keyboard digits are accepted', function () {
+    [$user, $basem, $mahmoud] = splitFamily();
+
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => '٦٢٫٥', $mahmoud->id => '٣٧٫٥'],
+    ]))->assertSessionHasNoErrors();
+
+    expect(Bill::sole()->shares->pluck('bps', 'member_id')->all())
+        ->toBe([$basem->id => 6250, $mahmoud->id => 3750]);
+});
+
+test('a malformed custom percentage says how to write one, not the raw field name', function () {
+    [$user, $basem, $mahmoud] = splitFamily();
+
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => 'half', $mahmoud->id => '50'],
+    ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')]);
+});
+
 test('custom mode rejects any other total or a bad percentage', function (array $percentages) {
     [$user, $basem, $mahmoud] = splitFamily();
 

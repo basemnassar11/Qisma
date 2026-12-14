@@ -127,6 +127,19 @@ test('amounts parse to exact piasters', function (string $amount, int $piasters)
     ['99999999.99', 9999999999],
 ]);
 
+test('amounts typed with Arabic keyboard digits parse like ASCII ones', function (string $amount, int $piasters) {
+    [$user, $basem] = familyWithUser();
+
+    $this->actingAs($user)->post(route('bills.store'), billPayload($basem->id, ['amount' => $amount]))
+        ->assertSessionHasNoErrors();
+
+    expect(Bill::sole()->amount)->toBe($piasters);
+})->with([
+    'Arabic-Indic digits and decimal separator' => ['١٢٠٫٥٠', 12050],
+    'Arabic-Indic digits with a dot' => ['٣٥٠.٧٥', 35075],
+    'Persian digits' => ['۱۲۰', 12000],
+]);
+
 test('zero, negative, 3-decimal and malformed amounts are rejected', function (string $amount) {
     [$user, $basem] = familyWithUser();
 
