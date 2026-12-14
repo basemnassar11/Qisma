@@ -6,7 +6,7 @@ Who paid the rent, who owes whom, and is everyone square yet? Qisma answers in t
 
 - **له**: is owed money (Creditor)
 - **مكسور عليه**: owes money (Debtor)
-- **خالص**: all settled
+- **خالص**: all square (Settled)
 
 Built with Laravel, Vue and one SQLite file. It runs on a small VPS, and your money data stays on it.
 
@@ -21,12 +21,13 @@ Built with Laravel, Vue and one SQLite file. It runs on a small VPS, and your mo
 ## What it does
 
 - **Bills**: record who paid for a household cost. Each Bill is split into **Shares**, one per Member who should carry part of it.
-- **Split Rules and Split Modes**: every Member has a default percentage. A Bill can use the default (Default), split among some Members with their percentages rescaled to 100% (Subset), or use its own percentages (Custom).
+- **Split Rules and Split Modes**: every Member has a Split Rule, their default percentage of each Bill. A Bill can use the default (Default), split among some Members with their percentages rescaled to 100% (Subset), or use its own percentages (Custom).
 - **Settlements**: record a repayment from one Member to another. The dashboard shows the Transfer Plan: the fewest Settlements that would bring everyone to خالص.
 - **Net Balances**: what each Member is owed or owes, across every Bill and Settlement.
 - **Periods**: a monthly report with totals, closing balances and the Transfer Plan. You can share it as an image (straight to the family WhatsApp group), copy it as text, or print it.
-- **Members without a login**: children and grandparents still appear in every split. Admins invite the Members who do log in.
-- **Accounts**: passkeys, two-factor authentication and an installable PWA.
+- **Members without a login**: children and grandparents still appear in every split. Admins send Invitations to the Members who do log in.
+- **Sign-in**: passkeys, two-factor authentication and an installable PWA.
+- **Backups**: a nightly copy of the SQLite database to any S3-compatible bucket.
 - **Ledger Currency**: one currency for the whole ledger (EGP, SAR, AED, QAR, JOD, USD, EUR, GBP). Changing it relabels amounts and never converts them.
 - **Languages**: Arabic and right-to-left first. English is also available.
 
@@ -45,7 +46,7 @@ The domain vocabulary is defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## Self-host it
 
-You need PHP 8.3+ (with the `sqlite3` extension), Composer and Node.js.
+You need PHP 8.3+ (with the `pdo_sqlite` extension), Composer and Node.js.
 
 ```bash
 git clone https://github.com/basemnassar11/Qisma.git
@@ -59,7 +60,7 @@ The admin can then add the other Members, set the Split Rule and invite whoever 
 
 For a real server you'll also need environment settings, SQLite WAL mode, the scheduler cron, SMTP for invitations and password resets, and off-site backups. All of that is covered in **[docs/operations.md](docs/operations.md)**.
 
-There is no support for this project. It's shared as-is, for families who want to run it themselves and developers who want to read it.
+There is no support for this project and no CONTRIBUTING guide for now. It's shared as-is, for families who want to run it themselves and developers who want to read it.
 
 ## Built with Claude Code
 
@@ -68,7 +69,7 @@ Qisma was built in about two days with [Claude Code](https://claude.com/claude-c
 - [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md): the instructions agents follow in this repo.
 - [docs/agents/](docs/agents/): the architecture map, issue tracker and domain conventions.
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): the judgement rules for code review.
-- [.claude/skills/](.claude/skills/): the skills behind the workflow (grilling, spec, tickets, TDD, code review).
+- [skills-lock.json](skills-lock.json): the skills behind the workflow (grilling, spec, tickets, TDD, code review), installed from their upstream repos.
 
 ## License
 
