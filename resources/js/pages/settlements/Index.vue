@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import MonthStepper from '@/components/MonthStepper.vue';
 import TransferParties from '@/components/TransferParties.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
+import { shiftMonth } from '@/lib/month';
 import { create, destroy, edit, index } from '@/routes/settlements';
 
 type Settlement = {
@@ -39,15 +40,6 @@ function goToMonth(month: string) {
     }
 }
 
-/** "2026-12" shifted by `by` months, e.g. -1 -> "2026-11". */
-function shiftMonth(by: number): string {
-    const [year, month] = props.month.split('-').map(Number);
-
-    return new Date(Date.UTC(year, month - 1 + by, 1))
-        .toISOString()
-        .slice(0, 7);
-}
-
 function remove(settlement: Settlement) {
     if (window.confirm(t('settlements.confirm_delete'))) {
         router.delete(destroy(settlement.id), { preserveScroll: true });
@@ -75,39 +67,12 @@ function remove(settlement: Settlement) {
             </Button>
         </div>
 
-        <div
-            class="flex items-center gap-1 sm:self-start"
-            role="group"
-            :aria-label="t('settlements.month')"
-        >
-            <Button
-                variant="ghost"
-                size="icon"
-                :aria-label="t('bills.month.prev')"
-                data-test="month-prev"
-                @click="goToMonth(shiftMonth(-1))"
-            >
-                <ChevronLeft class="rtl:-scale-x-100" />
-            </Button>
-            <Input
-                id="month"
-                type="month"
-                class="flex-1 sm:w-40 sm:flex-none"
-                dir="ltr"
-                :aria-label="t('settlements.month')"
-                :model-value="month"
-                @update:model-value="goToMonth(String($event))"
-            />
-            <Button
-                variant="ghost"
-                size="icon"
-                :aria-label="t('bills.month.next')"
-                data-test="month-next"
-                @click="goToMonth(shiftMonth(1))"
-            >
-                <ChevronRight class="rtl:-scale-x-100" />
-            </Button>
-        </div>
+        <MonthStepper
+            class="sm:self-start"
+            :month="month"
+            :label="t('settlements.month')"
+            @change="goToMonth"
+        />
 
         <section
             class="divide-y rounded-xl border"
@@ -159,7 +124,7 @@ function remove(settlement: Settlement) {
                 <Button
                     variant="outline"
                     size="sm"
-                    @click="goToMonth(shiftMonth(-1))"
+                    @click="goToMonth(shiftMonth(month, -1))"
                 >
                     {{ t('bills.month.prev') }}
                 </Button>

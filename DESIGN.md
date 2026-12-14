@@ -128,7 +128,7 @@ Qisma looks like the account book one relative keeps for the whole household. Pa
 
 The system is built on shadcn-vue with Tailwind v4, using the neutral base theme largely unchanged. That restraint is part of the ledger: no ornaments, no gradients, no decorative illustration. Pages are a single centred column, the same on phone and laptop, with a bottom tab bar on phones and a sidebar from `md` up. Arabic and right-to-left are the default; layout uses logical properties (`start`/`end`) so English mirrors cleanly.
 
-The brand teal (`#0f766e`) lives only on the logo mark, favicon, app icons, PWA theme colour, and the cover band of the sign-in screens (`AuthSimpleLayout`). The UI itself stays in ink and paper.
+The brand teal (`#0f766e`) lives only on the logo mark, favicon, app icons, PWA theme colour, the cover band of the sign-in screens (`AuthSimpleLayout`), and the cover band of the exported Report Card. The UI itself stays in ink and paper.
 
 **Key Characteristics:**
 - Grayscale ink-on-paper surfaces; colour is reserved for balance status and destructive actions.
@@ -159,8 +159,8 @@ Ink and paper, plus two status colours that mean money.
 - **Rule Line** (`oklch(0.922 0 0)`): every border, divider and input outline.
 
 ### Brand
-- **Brand Teal** (`#0f766e`): logo mark, favicon, app icons, `theme_color`, and the auth cover band only.
-- **Cover ramp** (on the auth band only): Teal Deep `#115e59` for the language switcher track, Teal Tint `#ccfbf1` for secondary text and focus rings on teal (4.9:1), white for the mark, wordmark and the selected chip (5.5:1).
+- **Brand Teal** (`#0f766e`): logo mark, favicon, app icons, `theme_color`, the auth cover band and the Report Card cover band only.
+- **Cover ramp** (on cover bands only): Teal Deep `#115e59` for the language switcher track, Teal Tint `#ccfbf1` for secondary text and focus rings on teal (4.9:1), white for the mark, wordmark and the selected chip (5.5:1).
 
 ### Named Rules
 
@@ -168,7 +168,7 @@ Ink and paper, plus two status colours that mean money.
 
 **The Single Source Rule.** Balance colours come from `balanceStatus()` in `resources/js/lib/balanceStatus.ts`. Never hand-write `text-green-*` or `text-red-*` for a balance.
 
-**The Teal Stays on the Cover Rule.** Brand teal marks the book's cover (icon, splash, theme colour, and the full-bleed band atop every sign-in screen, which continues the theme-colour status bar), not its pages.
+**The Teal Stays on the Cover Rule.** Brand teal marks the book's cover (icon, splash, theme colour, the full-bleed band atop every sign-in screen, which continues the theme-colour status bar, and the band atop the exported Report Card, which marks it as Qisma's once it leaves the app), not its pages.
 
 ## Typography
 
@@ -176,8 +176,8 @@ Ink and paper, plus two status colours that mean money.
 
 ### Hierarchy
 - **Display** (600, 2.25rem, tight tracking): the user's own Net Balance on the dashboard. Only one per screen.
-- **Headline** (700, 1.5rem): report card title, page-level headings.
-- **Title** (600, 1rem): section headings such as Members, Transfer Plan, Recent Bills.
+- **Headline** (700, 1.5rem): page-level headings.
+- **Title** (600, 1rem): section headings such as Closing Balances, Transfer Plan, Recent Bills.
 - **Body** (400, 0.875rem): almost everything: list rows, descriptions, buttons (500).
 - **Label** (500, 0.75rem): badges, tab bar labels, inactive markers.
 
@@ -244,8 +244,14 @@ Pill (full radius, 2px × 8px, Label). Three variants (creditor, debtor, settled
 ### Bottom Tab Bar
 Fixed to the bottom, Paper background, top Rule Line, five equal columns. Each item is a 20px icon above a Label. Active items are Ink at 500 with `aria-current="page"`; inactive items are Pencil.
 
+### Closing Balances
+*The month's tally.* A Ruled List whose first row is a totals strip: a `bg-muted/40` header of three figures (bills, settled, unsettled; Label-size Pencil caption over a 600 amount) that sit in one row and wrap whole, never breaking a figure, when an amount is too wide heading one bordered `divide-y` container. Below it, one row per Member: name (500) over a Pencil Label line of paid · share · default %, and at the end the balance in 1.125rem 600, coloured by `balanceStatus()`, above a Status Badge. Inactive Members' names are Pencil. The same component is used on the Reports page and inside the Report Card.
+
+### Month Stepper
+*One month control.* A ghost icon button (chevron, mirrored in RTL), a native `type="month"` Input (`dir="ltr"`, 10rem wide from `sm`, fills the row on phones), and the next chevron. It is the only month picker, shared by Bills, Settlements and Reports.
+
 ### Report Card
-An 800px-wide exported image, pinned to light with `.light`. Headline title and Pencil subtitle over a ruled header, then Title sections (Members, Transfer Plan, KPIs, items) reusing the list and badge patterns. It is shared to WhatsApp as a PNG.
+A 440px-wide image (phone width), rendered at 3x so WhatsApp shows it near true size, pinned to light with `.light`. It opens on a full-bleed Brand Teal cover band: the white logo mark and wordmark (قِسمة, 1.25rem 600) at the start, and at the end a Teal Tint Label caption (the report title) over the month name in white (1.25rem, 600). Two Title sections follow, Closing Balances and Transfer Plan, reusing the page's own components with no size variant. It is shared to WhatsApp as a PNG.
 
 ## Do's and Don'ts
 
@@ -260,7 +266,7 @@ An 800px-wide exported image, pinned to light with `.light`. Headline title and 
 
 ### Don't:
 - **Don't** use green or red for anything other than balance status (and red for destructive actions).
-- **Don't** put brand teal (`#0f766e`) in UI chrome; it belongs to the icon, theme colour and the auth cover band.
+- **Don't** put brand teal (`#0f766e`) in UI chrome; it belongs to the icon, theme colour, the auth cover band and the Report Card cover band.
 - **Don't** add shadows to cards, lists or other content; shadows are for the FAB and overlays.
 - **Don't** use `font-bold` on new text: weight 700 isn't loaded, so the browser fakes it. Use 600 (`font-semibold`).
 - **Don't** split a list into separate cards per row.

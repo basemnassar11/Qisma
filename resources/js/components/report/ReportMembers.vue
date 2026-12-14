@@ -3,66 +3,70 @@ import { Badge } from '@/components/ui/badge';
 import { useI18n } from '@/composables/useI18n';
 import { balanceStatus } from '@/lib/balanceStatus';
 import type { Report } from '@/types/report';
+import ReportKpis from './ReportKpis.vue';
 
-defineProps<{ members: Report['members'] }>();
+defineProps<{ members: Report['members']; totals: Report['totals'] }>();
 
 const { t, money, percent } = useI18n();
 </script>
 
 <template>
-    <div class="overflow-x-auto rounded-xl border">
-        <table class="w-full text-sm" data-test="report-members">
-            <thead class="bg-muted/50 text-muted-foreground">
-                <tr>
-                    <th class="px-3 py-2 text-start font-medium">
-                        {{ t('reports.member') }}
-                    </th>
-                    <th class="px-3 py-2 text-end font-medium">
-                        {{ t('reports.default_share') }}
-                    </th>
-                    <th class="px-3 py-2 text-end font-medium">
-                        {{ t('reports.paid') }}
-                    </th>
-                    <th class="px-3 py-2 text-end font-medium">
-                        {{ t('reports.share') }}
-                    </th>
-                    <th class="px-3 py-2 text-end font-medium">
-                        {{ t('reports.balance') }}
-                    </th>
-                    <th class="px-3 py-2 text-start font-medium">
-                        {{ t('reports.status') }}
-                    </th>
-                </tr>
-            </thead>
-            <tbody class="divide-y">
-                <tr v-for="member in members" :key="member.id">
-                    <td class="px-3 py-2 font-medium">{{ member.name }}</td>
-                    <td class="px-3 py-2 text-end" dir="ltr">
-                        {{ percent(member.default_bps) }}
-                    </td>
-                    <td class="px-3 py-2 text-end" dir="ltr">
-                        {{ money(member.paid) }}
-                    </td>
-                    <td class="px-3 py-2 text-end" dir="ltr">
-                        {{ money(member.share) }}
-                    </td>
-                    <td
-                        class="px-3 py-2 text-end font-semibold"
+    <!-- Closing balances: the month totals head one Ruled List, one row per Member. -->
+    <section
+        class="divide-y overflow-hidden rounded-xl border"
+        :aria-label="t('reports.closing_balances')"
+    >
+        <ReportKpis :totals="totals" />
+        <ul class="divide-y" data-test="report-members">
+            <li
+                v-for="member in members"
+                :key="member.id"
+                class="flex items-center justify-between gap-3 px-4 py-3"
+            >
+                <div class="min-w-0">
+                    <p
+                        class="font-medium break-words"
+                        :class="{ 'text-muted-foreground': !member.is_active }"
+                    >
+                        {{ member.name }}
+                    </p>
+                    <!-- Each label stays on one line with its figure. -->
+                    <p
+                        class="flex flex-wrap gap-x-2 text-xs text-muted-foreground tabular-nums"
+                    >
+                        <span
+                            v-for="item in [
+                                { key: 'paid', value: money(member.paid) },
+                                { key: 'share', value: money(member.share) },
+                                {
+                                    key: 'default_share',
+                                    value: percent(member.default_bps),
+                                },
+                            ]"
+                            :key="item.key"
+                            class="whitespace-nowrap"
+                        >
+                            {{ t(`reports.${item.key}`) }}
+                            <span dir="ltr">{{ item.value }}</span>
+                        </span>
+                    </p>
+                </div>
+                <div class="flex shrink-0 flex-col items-end gap-1">
+                    <span
+                        class="text-lg font-semibold whitespace-nowrap tabular-nums"
                         :class="balanceStatus(member.balance).text"
                         dir="ltr"
                     >
                         {{ money(member.balance) }}
-                    </td>
-                    <td class="px-3 py-2">
-                        <Badge
-                            class="border-transparent"
-                            :class="balanceStatus(member.balance).class"
-                        >
-                            {{ t(balanceStatus(member.balance).label) }}
-                        </Badge>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+                    </span>
+                    <Badge
+                        class="border-transparent"
+                        :class="balanceStatus(member.balance).class"
+                    >
+                        {{ t(balanceStatus(member.balance).label) }}
+                    </Badge>
+                </div>
+            </li>
+        </ul>
+    </section>
 </template>

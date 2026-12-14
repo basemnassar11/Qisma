@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T13:09:02.662468+00:00",
+  "generatedAt": "2026-12-14T17:20:46.466832+00:00",
   "title": "Design System: Qisma",
   "extensions": {
     "colorMeta": {
@@ -237,7 +237,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Report card title and page headings."
+        "purpose": "Page-level headings."
       },
       "title": {
         "displayName": "Title",
@@ -343,6 +343,22 @@
       "description": "Phone navigation below 768px.",
       "html": "<nav class=\"ds-tabs\" dir=\"rtl\"><a href=\"#\" class=\"ds-tab\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>الرئيسية</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/></svg><span>الفواتير</span></a><a href=\"#\" class=\"ds-tab\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg><span>الأعضاء</span></a></nav>",
       "css": ".ds-tabs{font-family:'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;display:grid;grid-template-columns:repeat(3,1fr);width:360px;border-top:1px solid oklch(0.922 0 0);background:oklch(1 0 0)} .ds-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:12px;color:oklch(0.556 0 0);text-decoration:none} .ds-tab:hover{color:oklch(0.145 0 0)} .ds-tab:focus-visible{outline:none;border-color:oklch(0.87 0 0);box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)} .ds-tab[aria-current=page]{color:oklch(0.145 0 0);font-weight:500}"
+    },
+    {
+      "name": "Closing Balances",
+      "kind": "custom",
+      "refersTo": "ledger-list",
+      "description": "Totals strip heading one bordered divide-y list, one row per Member with balance and badge.",
+      "html": "<div class=\"ds-cb\" dir=\"rtl\"><dl class=\"ds-kpis\"><div><dt>الفواتير</dt><dd dir=\"ltr\">1,250.00</dd></div><div><dt>المسدّد</dt><dd dir=\"ltr\">800.00</dd></div><div><dt>المتبقي</dt><dd dir=\"ltr\">450.00</dd></div></dl><ul><li><div><p class=\"ds-name\">أحمد</p><p class=\"ds-meta\">دفع <span dir=\"ltr\">500.00</span> · حصة <span dir=\"ltr\">300.00</span></p></div><div class=\"ds-end\"><span class=\"ds-bal\" dir=\"ltr\">+200.00</span><span class=\"ds-badge\">له</span></div></li><li><div><p class=\"ds-name\">سارة</p><p class=\"ds-meta\">دفع <span dir=\"ltr\">0.00</span> · حصة <span dir=\"ltr\">200.00</span></p></div><div class=\"ds-end\"><span class=\"ds-bal ds-db\" dir=\"ltr\">-200.00</span><span class=\"ds-badge ds-dbb\">عليه</span></div></li></ul></div>",
+      "css": ".ds-cb{font-family:'IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif;width:360px;border:1px solid oklch(0.922 0 0);border-radius:12px;overflow:hidden;background:oklch(1 0 0);font-size:14px}.ds-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:12px 16px;background:oklch(0.97 0 0 / 0.4)}.ds-kpis dt{font-size:12px;color:oklch(0.556 0 0)}.ds-kpis dd{margin:2px 0 0;font-weight:600}.ds-cb ul{list-style:none;margin:0;padding:0;border-top:1px solid oklch(0.922 0 0)}.ds-cb li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px}.ds-cb li+li{border-top:1px solid oklch(0.922 0 0)}.ds-name{margin:0;font-weight:500}.ds-meta{margin:0;font-size:12px;color:oklch(0.556 0 0)}.ds-end{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ds-bal{font-size:18px;font-weight:600;color:oklch(0.527 0.154 150.069)}.ds-db{color:oklch(0.505 0.213 27.518)}.ds-badge{border-radius:9999px;padding:2px 8px;font-size:12px;font-weight:500;background:oklch(0.962 0.044 156.743);color:oklch(0.527 0.154 150.069)}.ds-dbb{background:oklch(0.936 0.032 17.717);color:oklch(0.505 0.213 27.518)}"
+    },
+    {
+      "name": "Month Stepper",
+      "kind": "custom",
+      "refersTo": "input",
+      "description": "The one month control: prev chevron, native month input, next chevron. Used on Bills, Settlements and Reports.",
+      "html": "<div class=\"ds-ms\"><button class=\"ds-chev\" aria-label=\"prev\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 18-6-6 6-6\"/></svg></button><input class=\"ds-month\" type=\"month\" value=\"2026-12\" dir=\"ltr\"><button class=\"ds-chev\" aria-label=\"next\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></button></div>",
+      "css": ".ds-ms{display:flex;align-items:center;gap:4px;font-family:'IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif}.ds-chev{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:oklch(0.145 0 0);cursor:pointer}.ds-chev:hover{background:oklch(0.97 0 0)}.ds-chev:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.205 0 0 / 0.5)}.ds-chev:active{background:oklch(0.922 0 0)}.ds-month{height:36px;width:160px;border:1px solid oklch(0.922 0 0);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);background:transparent}.ds-month:focus-visible{outline:none;border-color:oklch(0.205 0 0);box-shadow:0 0 0 3px oklch(0.205 0 0 / 0.5)}"
     }
   ],
   "narrative": {
@@ -368,7 +384,7 @@
       },
       {
         "name": "The Teal Stays on the Cover Rule",
-        "body": "Brand teal marks the book's cover (icon, splash, theme colour), not its pages.",
+        "body": "Brand teal marks the book's cover (icon, splash, theme colour, the sign-in cover band, and the exported Report Card's cover band), not its pages.",
         "section": "colors"
       },
       {
@@ -393,7 +409,7 @@
     ],
     "donts": [
       "Don't use green or red for anything other than balance status (and red for destructive actions).",
-      "Don't put brand teal (`#0f766e`) in UI chrome; it belongs to the icon and theme colour.",
+      "Don't put brand teal (`#0f766e`) in UI chrome; it belongs to the icon, theme colour and the cover bands (sign-in screens, exported Report Card).",
       "Don't add shadows to cards, lists or other content; shadows are for the FAB and overlays.",
       "Don't use `font-bold` on new text: weight 700 isn't loaded, so the browser fakes it. Use 600 (`font-semibold`).",
       "Don't split a list into separate cards per row.",

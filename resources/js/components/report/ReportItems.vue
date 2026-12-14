@@ -14,7 +14,7 @@ const { t, money } = useI18n();
 <template>
     <div class="space-y-6" data-test="report-items">
         <section class="space-y-2">
-            <h3 class="font-semibold">{{ t('reports.bills') }}</h3>
+            <h3 class="font-semibold">{{ t('reports.bills_list') }}</h3>
             <p v-if="bills.length === 0" class="text-sm text-muted-foreground">
                 {{ t('bills.empty') }}
             </p>
@@ -25,14 +25,23 @@ const { t, money } = useI18n();
                     class="flex items-center justify-between gap-3 px-4 py-3"
                 >
                     <div class="min-w-0">
-                        <p class="truncate font-medium">{{ bill.title }}</p>
+                        <p class="font-medium break-words">{{ bill.title }}</p>
+                        <!-- Breaks only between parts, never inside a payer's name. -->
                         <p class="text-sm text-muted-foreground">
-                            <span dir="ltr">{{ bill.bill_date }}</span>
-                            · {{ t(`bills.category.${bill.category}`) }} ·
-                            {{ t('dashboard.paid_by', { name: bill.payer }) }}
+                            <span dir="ltr" class="whitespace-nowrap">{{
+                                bill.bill_date
+                            }}</span>
+                            ·
+                            <span class="whitespace-nowrap">{{
+                                t(`bills.category.${bill.category}`)
+                            }}</span>
+                            ·
+                            <span class="whitespace-nowrap">{{
+                                t('dashboard.paid_by', { name: bill.payer })
+                            }}</span>
                         </p>
                     </div>
-                    <span class="shrink-0 font-semibold" dir="ltr">
+                    <span class="shrink-0 font-semibold tabular-nums" dir="ltr">
                         {{ money(bill.amount) }}
                     </span>
                 </li>
@@ -54,7 +63,7 @@ const { t, money } = useI18n();
                     class="flex items-center justify-between gap-3 px-4 py-3"
                 >
                     <div class="min-w-0">
-                        <p class="truncate font-medium">
+                        <p class="font-medium break-words">
                             <TransferParties
                                 :from="settlement.from"
                                 :to="settlement.to"
@@ -64,7 +73,7 @@ const { t, money } = useI18n();
                             {{ settlement.settled_at }}
                         </p>
                     </div>
-                    <span class="shrink-0 font-semibold" dir="ltr">
+                    <span class="shrink-0 font-semibold tabular-nums" dir="ltr">
                         {{ money(settlement.amount) }}
                     </span>
                 </li>

@@ -26,13 +26,13 @@ const names = computed(
             :key="`${transfer.from}-${transfer.to}`"
             class="flex items-center justify-between gap-3 px-4 py-3"
         >
-            <span class="min-w-0 truncate font-medium">
+            <span class="min-w-0 font-medium break-words">
                 <TransferParties
                     :from="names.get(transfer.from)"
                     :to="names.get(transfer.to)"
                 />
             </span>
-            <span class="shrink-0" dir="ltr">
+            <span class="shrink-0 font-semibold tabular-nums" dir="ltr">
                 {{ money(transfer.piasters) }}
             </span>
         </li>

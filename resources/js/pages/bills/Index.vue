@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
+import MonthStepper from '@/components/MonthStepper.vue';
 import NativeSelect from '@/components/NativeSelect.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
+import { shiftMonth } from '@/lib/month';
 import { create, index, show } from '@/routes/bills';
 
 type BillRow = {
@@ -55,15 +56,6 @@ function filter(changes: Partial<{ month: string; category: string }>) {
         { preserveScroll: true, preserveState: true },
     );
 }
-
-/** "2026-12" shifted by `by` months, e.g. -1 -> "2026-11". */
-function shiftMonth(by: number): string {
-    const [year, month] = props.filters.month.split('-').map(Number);
-
-    return new Date(Date.UTC(year, month - 1 + by, 1))
-        .toISOString()
-        .slice(0, 7);
-}
 </script>
 
 <template>
@@ -87,39 +79,12 @@ function shiftMonth(by: number): string {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <div
-                class="flex w-full items-center gap-1 sm:w-auto"
-                role="group"
-                :aria-label="t('bills.filter.month')"
-            >
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    :aria-label="t('bills.month.prev')"
-                    data-test="month-prev"
-                    @click="filter({ month: shiftMonth(-1) })"
-                >
-                    <ChevronLeft class="rtl:-scale-x-100" />
-                </Button>
-                <Input
-                    id="month"
-                    type="month"
-                    class="flex-1 sm:w-40 sm:flex-none"
-                    dir="ltr"
-                    :aria-label="t('bills.filter.month')"
-                    :model-value="filters.month"
-                    @update:model-value="filter({ month: String($event) })"
-                />
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    :aria-label="t('bills.month.next')"
-                    data-test="month-next"
-                    @click="filter({ month: shiftMonth(1) })"
-                >
-                    <ChevronRight class="rtl:-scale-x-100" />
-                </Button>
-            </div>
+            <MonthStepper
+                class="w-full sm:w-auto"
+                :month="filters.month"
+                :label="t('bills.filter.month')"
+                @change="filter({ month: $event })"
+            />
             <NativeSelect
                 id="category"
                 class="w-full sm:ms-auto sm:w-auto"
@@ -195,7 +160,7 @@ function shiftMonth(by: number): string {
                     v-else
                     variant="outline"
                     size="sm"
-                    @click="filter({ month: shiftMonth(-1) })"
+                    @click="filter({ month: shiftMonth(filters.month, -1) })"
                 >
                     {{ t('bills.month.prev') }}
                 </Button>

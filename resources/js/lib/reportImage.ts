@@ -1,10 +1,10 @@
 import { toPng } from 'html-to-image';
 
-/** Render the report card to a 2x PNG; the self-hosted IBM Plex Sans Arabic @font-face is embedded by html-to-image. */
+/** Render the report card to a 3x PNG; the self-hosted IBM Plex Sans Arabic @font-face is embedded by html-to-image. */
 export async function renderReportPng(node: HTMLElement): Promise<Blob> {
     await document.fonts.ready;
 
-    const dataUrl = await toPng(node, { pixelRatio: 2 });
+    const dataUrl = await toPng(node, { pixelRatio: 3 });
 
     return (await fetch(dataUrl)).blob();
 }

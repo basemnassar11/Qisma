@@ -8,32 +8,29 @@ const { t, money } = useI18n();
 </script>
 
 <template>
-    <!-- Container query so the fixed 800px PNG card is 3-up on any viewport. -->
-    <div class="@container">
-        <dl
-            class="grid grid-cols-1 gap-3 @sm:grid-cols-3"
-            data-test="report-kpis"
+    <!-- Header strip of a bordered section: the parent owns border and radius. Figures never break; a figure too wide for the row moves to the next line. -->
+    <dl
+        class="flex flex-wrap justify-between gap-x-6 gap-y-3 bg-muted/40 px-4 py-3"
+        data-test="report-kpis"
+    >
+        <div
+            v-for="kpi in [
+                { key: 'bills', value: totals.bills },
+                { key: 'settled', value: totals.settled },
+                { key: 'unsettled', value: totals.unsettled },
+            ]"
+            :key="kpi.key"
+            class="whitespace-nowrap"
         >
-            <div
-                v-for="kpi in [
-                    { key: 'bills', value: totals.bills },
-                    { key: 'settled', value: totals.settled },
-                    { key: 'unsettled', value: totals.unsettled },
-                ]"
-                :key="kpi.key"
-                class="rounded-xl border p-4"
+            <dt class="text-xs text-muted-foreground">
+                {{ t(`reports.${kpi.key}`) }}
+            </dt>
+            <dd
+                class="mt-0.5 font-semibold tabular-nums"
+                :data-test="`kpi-${kpi.key}`"
             >
-                <dt class="text-sm text-muted-foreground">
-                    {{ t(`reports.${kpi.key}`) }}
-                </dt>
-                <dd
-                    class="mt-1 text-xl font-semibold"
-                    :data-test="`kpi-${kpi.key}`"
-                    dir="ltr"
-                >
-                    {{ money(kpi.value) }}
-                </dd>
-            </div>
-        </dl>
-    </div>
+                <span dir="ltr">{{ money(kpi.value) }}</span>
+            </dd>
+        </div>
+    </dl>
 </template>

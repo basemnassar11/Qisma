@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Download, FileText, Printer, Share2 } from '@lucide/vue';
+import { Download, Ellipsis, FileText, Printer, Share2 } from '@lucide/vue';
 import { onMounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import MonthStepper from '@/components/MonthStepper.vue';
 import ReportCard from '@/components/report/ReportCard.vue';
-import ReportKpis from '@/components/report/ReportKpis.vue';
 import ReportMembers from '@/components/report/ReportMembers.vue';
 import ReportPlan from '@/components/report/ReportPlan.vue';
 import ReportPrint from '@/components/report/ReportPrint.vue';
 import ReportItems from '@/components/report/ReportItems.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useI18n } from '@/composables/useI18n';
 import { buildReportText } from '@/lib/reportText';
 import {
@@ -46,12 +50,31 @@ function prepare() {
 }
 
 onMounted(prepare);
+// Replace the promise at once, so a tap before the new card renders waits for this month's image, never the last one.
 watch(
     () => props.report,
-    () => requestAnimationFrame(prepare),
+    () => {
+        png = new Promise((resolve) => requestAnimationFrame(resolve)).then(
+            () => {
+                prepare();
+
+                return png!;
+            },
+        );
+        png.catch(() => undefined);
+    },
 );
 
+// One export at a time: a second navigator.share while the sheet is open rejects, which would fall through to a download.
+const exporting = ref(false);
+
 async function exportPng(share: boolean) {
+    if (exporting.value) {
+        return;
+    }
+
+    exporting.value = true;
+
     try {
         const blob = await png;
 
@@ -66,6 +89,10 @@ async function exportPng(share: boolean) {
         }
     } catch {
         toast.error(t('reports.png_failed'));
+        // A failed render is not final: render again so the next tap can succeed.
+        prepare();
+    } finally {
+        exporting.value = false;
     }
 }
 
@@ -83,55 +110,70 @@ async function copyText() {
 }
 
 function pick(month: string) {
-    if (month) {
-        router.get(show({ query: { month } }), {}, { preserveScroll: true });
-    }
+    router.get(show({ query: { month } }), {}, { preserveScroll: true });
 }
 </script>
 
 <template>
     <Head :title="t('nav.reports')" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 pb-28">
-        <div class="space-y-0.5">
-            <h2 class="text-xl font-semibold tracking-tight">
-                {{ t('reports.title') }}
-            </h2>
-            <p class="text-sm text-muted-foreground">
-                {{ t('reports.description') }}
-            </p>
+    <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 pb-28">
+        <div class="flex items-start justify-between gap-4">
+            <div class="space-y-0.5">
+                <h2 class="text-xl font-semibold tracking-tight">
+                    {{ t('reports.title') }}
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    {{ t('reports.description') }}
+                </p>
+            </div>
+            <div class="flex shrink-0 items-center gap-1 print:hidden">
+                <Button
+                    data-test="share-report"
+                    :disabled="exporting"
+                    @click="exportPng(true)"
+                >
+                    <Share2 />{{ t('reports.share_action') }}
+                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            :aria-label="t('reports.more_actions')"
+                            data-test="report-actions"
+                        >
+                            <Ellipsis />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                            :disabled="exporting"
+                            @select="exportPng(false)"
+                        >
+                            <Download />{{ t('reports.download_png') }}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @select="copyText">
+                            <FileText />{{ t('reports.copy_text') }}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @select="printReport">
+                            <Printer />{{ t('reports.print') }}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
         </div>
 
-        <div class="grid max-w-xs gap-2">
-            <Label for="month">{{ t('reports.period') }}</Label>
-            <Input
-                id="month"
-                type="month"
-                :model-value="report.month"
-                @update:model-value="pick(String($event))"
-            />
-        </div>
-
-        <div class="flex flex-wrap gap-2 print:hidden">
-            <Button variant="outline" @click="exportPng(false)">
-                <Download /> {{ t('reports.download_png') }}
-            </Button>
-            <Button variant="outline" @click="exportPng(true)">
-                <Share2 /> {{ t('reports.share_whatsapp') }}
-            </Button>
-            <Button variant="outline" @click="copyText">
-                <FileText /> {{ t('reports.copy_text') }}
-            </Button>
-            <Button variant="outline" @click="printReport">
-                <Printer /> {{ t('reports.print') }}
-            </Button>
-        </div>
-
-        <ReportKpis :totals="report.totals" />
+        <MonthStepper
+            class="sm:self-start"
+            :month="report.month"
+            :label="t('reports.period')"
+            @change="pick"
+        />
 
         <section class="space-y-2">
-            <h3 class="font-semibold">{{ t('reports.members') }}</h3>
-            <ReportMembers :members="report.members" />
+            <h3 class="font-semibold">{{ t('reports.closing_balances') }}</h3>
+            <ReportMembers :members="report.members" :totals="report.totals" />
         </section>
 
         <section class="space-y-2">
