@@ -21,6 +21,7 @@
     "invitations.link_hint": "أرسل هذا الرابط إلى :name. يعمل مرة واحدة وينتهي بعد 7 أيام. يظهر الآن فقط.",
     "invitations.copy": "نسخ",
     "invitations.copied": "تم نسخ الرابط",
+    "invitations.copy_failed": "تعذّر النسخ. الرابط محدَّد، انسخه من لوحة المفاتيح أو القائمة.",
     "invitations.accept.title": "انضم إلى العائلة",
     "invitations.accept.description": "مرحبًا :name، اختر بريدًا إلكترونيًا وكلمة مرور لتسجيل الدخول.",
     "invitations.accept.submit": "إنشاء الحساب",

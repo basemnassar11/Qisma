@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMemberRequest;
 use App\Models\Member;
+use App\Queries\NetBalances;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -14,6 +15,8 @@ class MemberController extends Controller
 {
     public function index(Request $request): Response
     {
+        $balances = NetBalances::all();
+
         return Inertia::render('members/Index', [
             'members' => Member::with(['user:id,is_admin', 'pendingInvitation:id,member_id,expires_at'])
                 ->orderBy('id')->get()
@@ -22,6 +25,7 @@ class MemberController extends Controller
                     'name' => $member->name,
                     'default_bps' => $member->default_bps,
                     'is_active' => $member->is_active,
+                    'balance' => $balances[$member->id] ?? 0,
                     'has_user' => $member->user_id !== null,
                     'is_admin' => (bool) $member->user?->is_admin,
                     'invitation_expires_at' => $member->pendingInvitation?->expires_at->toIso8601String(),

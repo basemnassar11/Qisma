@@ -21,6 +21,7 @@
     "invitations.link_hint": "Send this link to :name. It works once and expires in 7 days. It is shown only now.",
     "invitations.copy": "Copy",
     "invitations.copied": "Link copied",
+    "invitations.copy_failed": "Couldn't copy. The link is selected: copy it from your keyboard or menu.",
     "invitations.accept.title": "Join the family",
     "invitations.accept.description": "Hello :name, choose an email and password to sign in.",
     "invitations.accept.submit": "Create account",

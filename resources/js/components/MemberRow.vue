@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { Copy, Link2, ShieldCheck, ShieldOff, Trash2, X } from '@lucide/vue';
-import { toast } from 'vue-sonner';
-import InvitationController from '@/actions/App/Http/Controllers/InvitationController';
-import MemberAdminController from '@/actions/App/Http/Controllers/MemberAdminController';
-import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import { ChevronRight } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
+import { balanceStatus } from '@/lib/balanceStatus';
 
 export type Member = {
     id: number;
     name: string;
     default_bps: number;
     is_active: boolean;
+    /** Net Balance in piasters: positive is Creditor, negative Debtor. */
+    balance: number;
     has_user: boolean;
     is_admin: boolean;
     invitation_expires_at: string | null;
@@ -22,160 +19,111 @@ export type Member = {
 
 const props = defineProps<{
     member: Member;
-    can: { manageAccess: boolean; delete: boolean };
+    /** Rows open the Member's sheet only for someone who can act there. */
+    interactive: boolean;
 }>();
 
-const { t, locale, percent } = useI18n();
-const page = usePage();
+defineEmits<{ open: [] }>();
 
-/** The just-created link, flashed once by the server for this Member only. */
-const link = computed(() => {
-    const flashed = page.flash.invitation as
-        | { member_id: number; url: string }
-        | undefined;
+const { t, percent } = useI18n();
+const { access } = useMemberAccess();
 
-    return flashed?.member_id === props.member.id ? flashed.url : null;
-});
+const initial = computed(() => memberInitial(props.member.name));
+const status = computed(() => balanceStatus(props.member.balance));
+</script>
 
-const expires = computed(() =>
-    props.member.invitation_expires_at
-        ? new Date(props.member.invitation_expires_at).toLocaleDateString(
-              `${locale.value}-u-nu-latn`,
-          )
-        : null,
-);
+<script lang="ts">
+/**
+ * The avatar letter: the first whole character (an emoji stays whole), skipping the
+ * Arabic article "ال" so "الجدة فاطمة" shows ج, not ا.
+ */
+export function memberInitial(name: string): string {
+    const trimmed = name.trim();
+    const word = /^ال\S/.test(trimmed) ? trimmed.slice(2) : trimmed;
+    const [first] = new Intl.Segmenter().segment(word);
 
-async function copy(url: string) {
-    await navigator.clipboard.writeText(url);
-    toast.success(t('invitations.copied'));
+    return first?.segment ?? '?';
 }
 
-function remove() {
-    if (window.confirm(t('members.confirm_delete'))) {
-        router.delete(MemberController.destroy(props.member.id));
+/** One line saying who can sign in: admin, has an account, invited until a date, or no account. */
+export function useMemberAccess() {
+    const { t, locale } = useI18n();
+
+    function expires(member: Member): string | null {
+        return member.invitation_expires_at
+            ? new Date(member.invitation_expires_at).toLocaleDateString(
+                  `${locale.value}-u-nu-latn`,
+              )
+            : null;
     }
+
+    function access(member: Member): string {
+        if (member.is_admin) {
+            return `${t('members.admin')} · ${t('members.has_user')}`;
+        }
+
+        if (member.has_user) {
+            return t('members.has_user');
+        }
+
+        const date = expires(member);
+
+        return date
+            ? t('invitations.pending', { date })
+            : t('members.no_login');
+    }
+
+    return { access, expires };
 }
 </script>
 
 <template>
-    <li class="flex flex-col gap-3 px-4 py-3">
-        <div class="flex items-center justify-between gap-4">
-            <div class="min-w-0">
-                <p class="truncate font-medium">{{ member.name }}</p>
-                <p class="text-sm text-muted-foreground">
-                    {{ t('members.percentage') }}:
-                    <span dir="ltr">{{ percent(member.default_bps) }}</span>
-                </p>
-            </div>
-            <div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                <Badge v-if="member.is_admin">
-                    {{ t('members.admin') }}
-                </Badge>
-                <Badge :variant="member.is_active ? 'default' : 'secondary'">
-                    {{
-                        member.is_active
-                            ? t('members.status.active')
-                            : t('members.status.inactive')
-                    }}
-                </Badge>
-                <Button
-                    v-if="can.manageAccess && member.has_user"
-                    variant="ghost"
-                    size="icon-sm"
-                    :aria-label="
-                        member.is_admin
-                            ? t('members.remove_admin')
-                            : t('members.make_admin')
-                    "
-                    data-test="toggle-admin"
-                    @click="
-                        router.put(MemberAdminController.update(member.id), {
-                            is_admin: !member.is_admin,
-                        })
-                    "
-                >
-                    <ShieldOff v-if="member.is_admin" />
-                    <ShieldCheck v-else />
-                </Button>
-                <Button
-                    v-if="can.delete"
-                    variant="ghost"
-                    size="icon-sm"
-                    :aria-label="t('members.delete')"
-                    data-test="delete-member"
-                    @click="remove"
-                >
-                    <Trash2 />
-                </Button>
-            </div>
-        </div>
-
-        <div
-            v-if="can.manageAccess && !member.has_user"
-            class="flex flex-wrap items-center gap-2 text-sm"
+    <li>
+        <component
+            :is="interactive ? 'button' : 'div'"
+            :type="interactive ? 'button' : undefined"
+            class="flex w-full items-center gap-3 px-4 py-3 text-start outline-none"
+            :class="[
+                interactive &&
+                    'transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset',
+                !member.is_active && 'text-muted-foreground',
+            ]"
+            data-test="member-row"
+            @click="interactive && $emit('open')"
         >
-            <template v-if="expires">
-                <span class="text-muted-foreground">
-                    {{ t('invitations.pending', { date: expires }) }}
-                </span>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    data-test="regenerate-invitation"
-                    @click="router.post(InvitationController.store(member.id))"
-                >
-                    <Link2 />
-                    {{ t('invitations.regenerate') }}
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    data-test="revoke-invitation"
-                    @click="
-                        router.delete(InvitationController.destroy(member.id))
-                    "
-                >
-                    <X />
-                    {{ t('invitations.revoke') }}
-                </Button>
-            </template>
-            <Button
-                v-else
-                variant="outline"
-                size="sm"
-                data-test="invite-member"
-                @click="router.post(InvitationController.store(member.id))"
+            <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted font-medium text-muted-foreground"
+                aria-hidden="true"
+                >{{ initial }}</span
             >
-                <Link2 />
-                {{ t('invitations.invite') }}
-            </Button>
-        </div>
-
-        <div v-if="link" class="grid gap-2 rounded-lg border bg-muted/40 p-3">
-            <p class="text-sm font-medium">
-                {{ t('invitations.link_title') }}
-            </p>
-            <p class="text-sm text-muted-foreground">
-                {{ t('invitations.link_hint', { name: member.name }) }}
-            </p>
-            <div class="flex items-center gap-2">
-                <input
-                    :value="link"
-                    readonly
-                    dir="ltr"
-                    class="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 text-xs"
-                    data-test="invitation-link"
-                    @focus="($event.target as HTMLInputElement).select()"
-                />
-                <Button
-                    size="sm"
-                    data-test="copy-invitation"
-                    @click="copy(link)"
+            <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">{{
+                    member.name
+                }}</span>
+                <span class="block text-sm text-muted-foreground">
+                    <template v-if="!member.is_active"
+                        >{{ t('members.status.inactive') }} ·
+                    </template>
+                    {{ access(member) }}
+                </span>
+            </span>
+            <!-- Figure over badge, as in Closing Balances: the name keeps the row's width. -->
+            <span class="flex shrink-0 flex-col items-end gap-1">
+                <span class="font-medium tabular-nums" dir="ltr">{{
+                    percent(member.default_bps)
+                }}</span>
+                <Badge
+                    class="border-transparent"
+                    :class="status.class"
+                    data-test="member-status"
+                    >{{ t(status.label) }}</Badge
                 >
-                    <Copy />
-                    {{ t('invitations.copy') }}
-                </Button>
-            </div>
-        </div>
+            </span>
+            <ChevronRight
+                v-if="interactive"
+                class="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+                aria-hidden="true"
+            />
+        </component>
     </li>
 </template>

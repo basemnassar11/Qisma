@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Bill;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -25,6 +26,17 @@ test('the members page lists every member with percentage and status', function 
             ->where('members.1.name', 'Mahmoud')
             ->where('members.1.is_active', false)
             ->where('can.create', false));
+});
+
+test('each member carries their net balance for the status colour', function () {
+    [$payer, $other] = Member::factory()->count(2)->create();
+    Bill::factory()->sharedBy($payer, $other)->create(['paid_by_member_id' => $payer->id, 'amount' => 10000]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('members.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('members.0.balance', 5000)
+            ->where('members.1.balance', -5000));
 });
 
 test('admins are told they can add members', function () {

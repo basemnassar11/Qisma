@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -68,6 +67,8 @@ const allValid = computed(() =>
     ),
 );
 const canSave = computed(() => allValid.value && total.value === FULL_BPS);
+/** How far the active total is from 100.00%, in bps: positive is over, negative is short. */
+const gap = computed(() => total.value - FULL_BPS);
 const hasInactiveWithShare = computed(() =>
     parsed.value.some(({ row, bps }) => !row.is_active && bps !== 0),
 );
@@ -94,10 +95,14 @@ function save() {
     <Head :title="t('splitRules.title')" />
 
     <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-        <Heading
-            :title="t('splitRules.title')"
-            :description="t('splitRules.description')"
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-xl font-semibold tracking-tight">
+                {{ t('splitRules.title') }}
+            </h2>
+            <p class="text-sm text-muted-foreground">
+                {{ t('splitRules.description') }}
+            </p>
+        </div>
 
         <form class="flex flex-col gap-4" @submit.prevent="save">
             <ul class="divide-y rounded-xl border">
@@ -139,23 +144,6 @@ function save() {
                 </li>
             </ul>
 
-            <div
-                class="flex items-center justify-between rounded-xl border px-4 py-3 font-medium"
-                :class="
-                    canSave
-                        ? 'text-green-600 dark:text-green-400'
-                        : 'border-destructive text-destructive'
-                "
-                data-test="split-total"
-                :data-valid="canSave"
-            >
-                <span>{{ t('splitRules.total') }}</span>
-                <span dir="ltr">{{ percent(total) }}</span>
-            </div>
-
-            <p v-if="!canSave" class="text-sm text-destructive">
-                {{ t('splitRules.hint.invalid') }}
-            </p>
             <p
                 v-if="hasInactiveWithShare"
                 class="text-sm text-muted-foreground"
@@ -164,8 +152,34 @@ function save() {
             </p>
             <InputError :message="form.errors.members" />
 
-            <div>
+            <div
+                class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 flex items-center justify-between gap-4 border-t bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0"
+                data-test="split-total"
+                :data-valid="canSave"
+            >
+                <div class="min-w-0">
+                    <p class="text-sm text-muted-foreground">
+                        {{ t('splitRules.total') }}
+                    </p>
+                    <p class="text-lg font-semibold tabular-nums">
+                        <span dir="ltr">{{ percent(total) }}</span>
+                        <span
+                            v-if="gap !== 0"
+                            class="ms-2 text-sm font-normal text-muted-foreground"
+                        >
+                            {{
+                                t(
+                                    gap > 0
+                                        ? 'splitRules.over'
+                                        : 'splitRules.under',
+                                )
+                            }}
+                            <span dir="ltr">{{ percent(Math.abs(gap)) }}</span>
+                        </span>
+                    </p>
+                </div>
                 <Button
+                    class="shrink-0"
                     :disabled="form.processing || !canSave"
                     data-test="save-split-rules-button"
                 >
