@@ -61,33 +61,42 @@ final class Ledger
      */
     public static function splitBps(SplitMode $mode, array $members, array $participants, array $customBps): array
     {
-        $weights = match ($mode) {
-            SplitMode::Default => array_map(
+        if ($mode === SplitMode::Default) {
+            $weights = array_map(
                 fn (array $m) => $m['default_bps'],
                 array_filter($members, fn (array $m) => $m['is_active'] && $m['default_bps'] > 0),
-            ),
-            SplitMode::Subset => array_map(
-                fn (int $id) => $members[$id]['default_bps'],
-                array_combine($participants, $participants),
-            ),
-            SplitMode::Custom => array_map(
-                fn (int $id) => $customBps[$id] ?? 0,
-                array_combine($participants, $participants),
-            ),
-        };
-        ksort($weights);
+            );
+            ksort($weights);
+            if ($weights === []) {
+                throw new SplitException('amount', 'bills.error.no_split');
+            }
 
-        if ($mode === SplitMode::Default && $weights === []) {
-            throw new SplitException('amount', 'bills.error.no_split');
+            return $weights;
         }
-        if ($mode === SplitMode::Subset && ($weights === [] || in_array(0, $weights, true))) {
-            throw new SplitException('participants', 'bills.error.subset_weight');
+
+        sort($participants);
+
+        if ($mode === SplitMode::Subset) {
+            $weights = [];
+            foreach ($participants as $id) {
+                $weights[$id] = $members[$id]['default_bps'] ?? 0; // an unknown Member has no weight
+            }
+            if ($weights === [] || in_array(0, $weights, true)) {
+                throw new SplitException('participants', 'bills.error.subset_weight');
+            }
+
+            return self::allocate(self::FULL_BPS, $weights);
         }
-        if ($mode === SplitMode::Custom && (in_array(0, $weights, true) || array_sum($weights) !== self::FULL_BPS)) {
+
+        $weights = [];
+        foreach ($participants as $id) {
+            $weights[$id] = $customBps[$id] ?? 0; // a Member without a typed percentage has none
+        }
+        if ($weights === [] || in_array(0, $weights, true) || array_sum($weights) !== self::FULL_BPS) {
             throw new SplitException('percentages', 'bills.error.custom_total', ['total' => Hundredths::toDecimal(array_sum($weights))]);
         }
 
-        return $mode === SplitMode::Subset ? self::allocate(self::FULL_BPS, $weights) : $weights;
+        return $weights;
     }
 
     /**

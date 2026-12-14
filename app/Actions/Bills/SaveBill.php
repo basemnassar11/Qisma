@@ -91,11 +91,7 @@ class SaveBill
     {
         $members = Member::all()->mapWithKeys(fn (Member $m) => [$m->id => ['default_bps' => $m->default_bps, 'is_active' => $m->is_active]])->all();
         $participants = array_values(array_map('intval', Arr::array($data, 'participants', [])));
-        $percentages = Arr::array($data, 'percentages', []);
-        $custom = [];
-        foreach ($participants as $id) {
-            $custom[$id] = isset($percentages[$id]) ? Hundredths::fromDecimal((string) $percentages[$id]) : 0;
-        }
+        $custom = array_map(fn ($typed) => Hundredths::fromDecimal((string) $typed), Arr::array($data, 'percentages', []));
 
         try {
             return Ledger::splitBps($mode, $members, $participants, $custom);

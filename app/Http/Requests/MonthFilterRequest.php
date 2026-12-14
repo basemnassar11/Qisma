@@ -17,11 +17,13 @@ class MonthFilterRequest extends FormRequest
         return ['month' => self::MONTH_RULES];
     }
 
-    /** A malformed month is dropped, so the page opens on the current Period instead of an error. */
+    /** Every rule here is a lenient filter: a value that fails it is dropped, so the page falls back to its default instead of erroring. */
     protected function prepareForValidation(): void
     {
-        if (validator($this->only('month'), ['month' => self::MONTH_RULES])->fails()) {
-            $this->merge(['month' => null]);
+        foreach ($this->rules() as $field => $rules) {
+            if (validator($this->only($field), [$field => $rules])->fails()) {
+                $this->merge([$field => null]);
+            }
         }
     }
 

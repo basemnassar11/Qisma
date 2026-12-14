@@ -4,17 +4,13 @@ import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
 import { parseHundredths } from '@/lib/hundredths';
-import { allocate, splitBps } from '@/lib/split';
+import { allocate, canJoinSubset, SPLIT_MODES, splitBps } from '@/lib/split';
+import type { MemberSplitRule, SplitMode } from '@/lib/split';
 
-export type SplitMember = {
-    id: number;
-    name: string;
-    is_active: boolean;
-    default_bps: number;
-};
+export type SplitMember = MemberSplitRule & { name: string };
 
 export type SplitValues = {
-    split_mode: string;
+    split_mode: SplitMode;
     participants: number[];
     percentages: Record<string, string>;
 };
@@ -29,7 +25,6 @@ const props = defineProps<{
 
 const { t, money, percent } = useI18n();
 
-const modes = ['default', 'subset', 'custom'] as const;
 const mode = ref(props.values.split_mode);
 const percentages = ref<Record<string, string>>({
     ...props.values.percentages,
@@ -41,19 +36,20 @@ const pickable = computed(() =>
         (m) => m.is_active || props.values.participants.includes(m.id),
     ),
 );
-const rules = computed(() =>
-    props.members.map(({ id, default_bps, is_active }) => ({
-        id,
-        default_bps,
-        is_active,
-    })),
-);
-const split = (mode: string, chosen: number[], bps: Map<number, number>) =>
-    splitBps(mode, rules.value, chosen, bps);
+/** memberId -> bps for a mode, or null while the choice isn't saveable. */
+const bpsOrNull = (
+    splitMode: SplitMode,
+    participants: number[],
+    customBps: Map<number, number>,
+) => {
+    const bps = splitBps(splitMode, props.members, participants, customBps);
+
+    return bps instanceof Map ? bps : null;
+};
 
 // The Default mode's fixed set: everyone the Ledger would split between.
-const defaults = computed(() => {
-    const eligible = split('default', [], new Map());
+const defaultMembers = computed(() => {
+    const eligible = bpsOrNull('default', [], new Map());
 
     return props.members.filter((m) => eligible?.has(m.id));
 });
@@ -61,7 +57,7 @@ const defaults = computed(() => {
 const selected = ref<number[]>(
     props.values.participants.length
         ? [...props.values.participants]
-        : defaults.value.map((m) => m.id),
+        : defaultMembers.value.map((m) => m.id),
 );
 
 const customBps = computed(
@@ -77,12 +73,12 @@ const customTotal = computed(() =>
     [...customBps.value.values()].reduce((a, b) => a + b, 0),
 );
 const customValid = computed(
-    () => split('custom', selected.value, customBps.value) !== null,
+    () => bpsOrNull('custom', selected.value, customBps.value) !== null,
 );
 
 /** memberId -> bps for the current mode; null when the choice isn't saveable yet. */
 const weights = computed(() =>
-    split(mode.value, selected.value, customBps.value),
+    bpsOrNull(mode.value, selected.value, customBps.value),
 );
 
 const preview = computed<Map<number, number>>(() => {
@@ -108,7 +104,7 @@ const itemError = computed(
 
 /** The rows the list shows: the Default mode's fixed set, or everyone pickable. */
 const rows = computed(() =>
-    mode.value === 'default' ? defaults.value : pickable.value,
+    mode.value === 'default' ? defaultMembers.value : pickable.value,
 );
 </script>
 
@@ -122,7 +118,7 @@ const rows = computed(() =>
             class="grid w-full grid-cols-3 rounded-lg border p-1 sm:inline-grid sm:w-fit"
         >
             <label
-                v-for="m in modes"
+                v-for="m in SPLIT_MODES"
                 :key="m"
                 class="relative rounded-md px-2 py-1.5 text-center text-sm whitespace-nowrap text-muted-foreground transition-colors has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 sm:px-4"
             >
@@ -146,7 +142,7 @@ const rows = computed(() =>
                 :key="m.id"
                 class="flex min-h-14 items-center gap-3 px-4 py-2"
                 :class="{
-                    'opacity-60': mode === 'subset' && m.default_bps <= 0,
+                    'opacity-60': mode === 'subset' && !canJoinSubset(m),
                 }"
                 :data-test="preview.has(m.id) ? 'split-preview-row' : undefined"
             >
@@ -160,7 +156,7 @@ const rows = computed(() =>
                         type="checkbox"
                         name="participants[]"
                         :value="m.id"
-                        :disabled="mode === 'subset' && m.default_bps <= 0"
+                        :disabled="mode === 'subset' && !canJoinSubset(m)"
                         class="size-4 shrink-0 accent-primary"
                     />
                     <span class="min-w-0">

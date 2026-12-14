@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test';
 import cases from '../../../tests/fixtures/ledger-cases.json';
-import { allocate, splitBps } from './split';
+import { allocate, splitBps, type SplitMode } from './split';
 
 // Same fixture as tests/Unit/Ledger/LedgerCasesTest.php: both copies of allocate must agree.
 // Pairs, not objects: a Map keeps member order where JSON object keys would not.
@@ -12,16 +12,24 @@ test.each(cases.allocate)('allocate: $name', ({ total, weights, shares }) => {
     expect([...got]).toEqual([...pairs(shares)]);
 });
 
-// A case with an expected error must come back null, as the server would throw.
+// A case with an expected error must come back as that error, as the server would throw it.
 test.each(cases.split)('splitBps: $name', (c) => {
-    const bps = splitBps(c.mode, c.members, c.participants, pairs(c.custom));
+    const bps = splitBps(
+        c.mode as SplitMode,
+        c.members,
+        c.participants,
+        pairs(c.custom),
+    );
 
     if ('error' in c) {
-        expect(bps).toBeNull();
+        expect(bps).toEqual(c.error);
 
         return;
     }
 
-    expect([...bps!]).toEqual([...pairs(c.bps)]);
-    expect([...allocate(c.amount, bps!)]).toEqual([...pairs(c.shares)]);
+    expect(bps).toBeInstanceOf(Map);
+    expect([...(bps as Map<number, number>)]).toEqual([...pairs(c.bps)]);
+    expect([...allocate(c.amount, bps as Map<number, number>)]).toEqual([
+        ...pairs(c.shares),
+    ]);
 });

@@ -28,47 +28,71 @@ export function allocate(
     return shares;
 }
 
-export type SplitMemberRule = {
+export const SPLIT_MODES = ['default', 'subset', 'custom'] as const;
+export type SplitMode = (typeof SPLIT_MODES)[number];
+
+/** One Member's Split Rule: the default percentage and whether they are active. */
+export type MemberSplitRule = {
     id: number;
     default_bps: number;
     is_active: boolean;
 };
 
+/** Why a split cannot be saved: the form field to blame and the translation key; mirrors App\Ledger\SplitException. */
+export type SplitError = { field: string; key: string };
+
+/** A Member on 0% has no weight, so Subset cannot include them; the same rule splitBps enforces. */
+export const canJoinSubset = (member: MemberSplitRule) =>
+    member.default_bps > 0;
+
 /**
- * Each participant's bps in id order; mirrors App\Ledger\Ledger::splitBps, but returns null where the server throws.
- * `chosen` are the Subset/Custom Member ids; `customBps` is memberId -> bps typed for Custom.
+ * Each participant's bps in id order; mirrors App\Ledger\Ledger::splitBps, but returns a SplitError where the server throws.
+ * `participants` are the Subset/Custom Member ids; `customBps` is memberId -> bps typed for Custom.
  */
 export function splitBps(
-    mode: string,
-    members: SplitMemberRule[],
-    chosen: number[],
+    mode: SplitMode,
+    members: MemberSplitRule[],
+    participants: number[],
     customBps: Map<number, number>,
-): Map<number, number> | null {
-    const ids = [...chosen].sort((a, b) => a - b);
-    const weights = new Map<number, number>();
-
+): Map<number, number> | SplitError {
     if (mode === 'default') {
-        members
-            .filter((m) => m.is_active && m.default_bps > 0)
-            .sort((a, b) => a.id - b.id)
-            .forEach((m) => weights.set(m.id, m.default_bps));
-    } else if (mode === 'subset') {
-        ids.forEach((id) =>
-            weights.set(id, members.find((m) => m.id === id)?.default_bps ?? 0),
+        const weights = new Map(
+            members
+                .filter((m) => m.is_active && m.default_bps > 0)
+                .sort((a, b) => a.id - b.id)
+                .map((m) => [m.id, m.default_bps]),
         );
-    } else {
-        ids.forEach((id) => weights.set(id, customBps.get(id) ?? 0));
+        if (weights.size === 0) {
+            return { field: 'amount', key: 'bills.error.no_split' };
+        }
+
+        return weights;
     }
 
-    const values = [...weights.values()];
-    const sum = values.reduce((a, b) => a + b, 0);
+    const ids = [...participants].sort((a, b) => a - b);
 
-    if (values.length === 0 || (mode !== 'default' && values.includes(0))) {
-        return null;
-    }
-    if (mode === 'custom' && sum !== FULL_BPS) {
-        return null;
+    if (mode === 'subset') {
+        const weights = new Map(
+            ids.map((id) => [
+                id,
+                members.find((m) => m.id === id)?.default_bps ?? 0, // an unknown Member has no weight
+            ]),
+        );
+        if (weights.size === 0 || [...weights.values()].includes(0)) {
+            return { field: 'participants', key: 'bills.error.subset_weight' };
+        }
+
+        return allocate(FULL_BPS, weights);
     }
 
-    return mode === 'subset' ? allocate(FULL_BPS, weights) : weights;
+    const weights = new Map(ids.map((id) => [id, customBps.get(id) ?? 0])); // a Member without a typed percentage has none
+    if (
+        weights.size === 0 ||
+        [...weights.values()].includes(0) ||
+        [...weights.values()].reduce((a, b) => a + b, 0) !== FULL_BPS
+    ) {
+        return { field: 'percentages', key: 'bills.error.custom_total' };
+    }
+
+    return weights;
 }
