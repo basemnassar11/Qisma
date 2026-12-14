@@ -46,7 +46,7 @@ final class PeriodReport
                 'settled' => (int) $settlements->sum('amount'),
                 'unsettled' => array_sum(array_filter($closing, fn (int $balance) => $balance > 0)),
             ],
-            // Active Members always show; inactive ones only with activity or a balance in the Period.
+            // Answers "what happened to each Member in this Period?": active Members always show; inactive ones only with activity or a balance in the Period.
             'members' => Member::orderBy('id')->get()
                 ->map(fn (Member $member) => [
                     'id' => $member->id,
