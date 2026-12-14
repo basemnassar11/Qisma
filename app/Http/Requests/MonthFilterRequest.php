@@ -17,6 +17,16 @@ class MonthFilterRequest extends FormRequest
         return ['month' => self::MONTH_RULES];
     }
 
+    /** Every rule here is a lenient filter: a value that fails it is dropped, so the page falls back to its default instead of erroring. */
+    protected function prepareForValidation(): void
+    {
+        foreach ($this->rules() as $field => $rules) {
+            if (validator($this->only($field), [$field => $rules])->fails()) {
+                $this->merge([$field => null]);
+            }
+        }
+    }
+
     /** The validated month, or the current one. */
     public function month(): string
     {

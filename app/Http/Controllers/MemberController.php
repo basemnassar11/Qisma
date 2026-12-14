@@ -18,6 +18,7 @@ class MemberController extends Controller
         $balances = NetBalances::all();
 
         return Inertia::render('members/Index', [
+            // Answers "who is in the family and how are they set up?": every Member shows, active or not, with no visibility filter.
             'members' => Member::with(['user:id,is_admin', 'pendingInvitation:id,member_id,expires_at'])
                 ->orderBy('id')->get()
                 ->map(fn (Member $member) => [

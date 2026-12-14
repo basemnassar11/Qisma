@@ -67,6 +67,7 @@
             "npm run check",
             "scripts/check-design-rules.sh",
             "npm run types:check",
+            "npm test",
             "@test"
         ],
         "types:check": [

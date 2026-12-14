@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->user = User::factory()->create();
 });
 
-test('the index defaults to the current month, newest first', function () {
+test('the index defaults to the current Period, newest first', function () {
     Bill::factory()->create(['title' => 'Old', 'bill_date' => '2026-12-01']);
     Bill::factory()->create(['title' => 'New', 'bill_date' => '2026-12-10']);
     Bill::factory()->create(['title' => 'Last month', 'bill_date' => '2026-11-30']);
@@ -26,7 +26,7 @@ test('the index defaults to the current month, newest first', function () {
             ->where('bills.data.1.title', 'Old'));
 });
 
-test('the month filter returns only that month, inclusive of its first and last day', function () {
+test('the Period filter returns only that Period, inclusive of its first and last day', function () {
     Bill::factory()->create(['title' => 'First', 'bill_date' => '2026-11-01']);
     Bill::factory()->create(['title' => 'Last', 'bill_date' => '2026-11-30']);
     Bill::factory()->create(['title' => 'Before', 'bill_date' => '2026-10-31']);
@@ -51,9 +51,16 @@ test('the category filter narrows the month', function () {
             ->where('filters.category', 'water'));
 });
 
-test('invalid filters are rejected', function () {
+test('a malformed Period or unknown category falls back to the unfiltered view', function () {
+    Bill::factory()->create(['category' => 'water', 'bill_date' => '2026-12-02']);
+    Bill::factory()->create(['category' => 'internet', 'bill_date' => '2026-12-03']);
+
     $this->actingAs($this->user)->get(route('bills.index', ['month' => '2026-13', 'category' => 'rent']))
-        ->assertSessionHasErrors(['month', 'category']);
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.month', '2026-12')
+            ->where('filters.category', null)
+            ->has('bills.data', 2));
 });
 
 test('the index paginates', function () {

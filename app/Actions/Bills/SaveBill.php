@@ -5,6 +5,7 @@ namespace App\Actions\Bills;
 use App\Enums\SplitMode;
 use App\Ledger\Hundredths;
 use App\Ledger\Ledger;
+use App\Ledger\SplitException;
 use App\Models\Bill;
 use App\Models\Member;
 use App\Models\User;
@@ -81,51 +82,21 @@ class SaveBill
     }
 
     /**
-     * Each participant's bps (memberId => bps, id order). Subset rescales default bps to FULL_BPS with
-     * largest-remainder, so the recorded bps reproduce the Shares via allocate().
+     * Each participant's bps (memberId => bps, id order) from the Ledger's Split Mode rules; a rejected split becomes a validation error.
      *
      * @param  array<string, mixed>  $data
      * @return array<int, int>
      */
     private function participants(SplitMode $mode, array $data): array
     {
-        $weights = match ($mode) {
-            SplitMode::Default => Member::where('is_active', true)->where('default_bps', '>', 0)->pluck('default_bps', 'id')->all(),
-            SplitMode::Subset => Member::whereIn('id', Arr::array($data, 'participants'))->pluck('default_bps', 'id')->all(),
-            SplitMode::Custom => $this->customBps($data),
-        };
-        ksort($weights);
+        $members = Member::all()->mapWithKeys(fn (Member $m) => [$m->id => ['default_bps' => $m->default_bps, 'is_active' => $m->is_active]])->all();
+        $participants = array_values(array_map('intval', Arr::array($data, 'participants', [])));
+        $custom = array_map(fn ($typed) => Hundredths::fromDecimal((string) $typed), Arr::array($data, 'percentages', []));
 
-        if ($mode === SplitMode::Default && $weights === []) {
-            throw ValidationException::withMessages(['amount' => __('bills.error.no_split')]);
+        try {
+            return Ledger::splitBps($mode, $members, $participants, $custom);
+        } catch (SplitException $e) {
+            throw ValidationException::withMessages([$e->field => __($e->key, $e->replace)]);
         }
-        if ($mode === SplitMode::Subset && in_array(0, $weights, true)) {
-            throw ValidationException::withMessages(['participants' => __('bills.error.subset_weight')]);
-        }
-
-        return $mode === SplitMode::Subset ? Ledger::allocate(Ledger::FULL_BPS, $weights) : $weights;
-    }
-
-    /**
-     * Custom percentages for the chosen participants as bps; every one must be positive and the total exactly FULL_BPS.
-     *
-     * @param  array<string, mixed>  $data
-     * @return array<int, int>
-     */
-    private function customBps(array $data): array
-    {
-        $percentages = Arr::array($data, 'percentages');
-        $bps = [];
-        foreach (Arr::array($data, 'participants') as $id) {
-            $bps[$id] = isset($percentages[$id]) ? Hundredths::fromDecimal((string) $percentages[$id]) : 0;
-        }
-
-        if (in_array(0, $bps, true) || array_sum($bps) !== Ledger::FULL_BPS) {
-            throw ValidationException::withMessages([
-                'percentages' => __('bills.error.custom_total', ['total' => Hundredths::toDecimal(array_sum($bps))]),
-            ]);
-        }
-
-        return $bps;
     }
 }

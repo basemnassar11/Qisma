@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MonthFilterRequest;
-use App\Http\Requests\SettlementRequest;
+use App\Http\Requests\StoreSettlementRequest;
+use App\Http\Requests\UpdateSettlementRequest;
 use App\Models\Member;
 use App\Models\Settlement;
 use App\Queries\NetBalances;
@@ -15,16 +16,11 @@ use Inertia\Response;
 
 class SettlementController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(MonthFilterRequest $request): Response
     {
         Gate::authorize('viewAny', Settlement::class);
 
-        // Same rule as the other month filters, but a malformed month falls back to the current one instead of erroring.
-        $month = $request->string('month')->toString();
-        if ($month === '' || validator(['month' => $month], ['month' => MonthFilterRequest::MONTH_RULES])->fails()) {
-            $month = now()->format('Y-m');
-        }
-
+        $month = $request->month();
         $user = $request->user();
         $myId = $user->member?->id;
 
@@ -75,10 +71,8 @@ class SettlementController extends Controller
         ]);
     }
 
-    public function store(SettlementRequest $request): RedirectResponse
+    public function store(StoreSettlementRequest $request): RedirectResponse
     {
-        Gate::authorize('create', Settlement::class);
-
         $settlement = Settlement::create([
             ...$request->settlementData(),
             'created_by_user_id' => $request->user()->id,
@@ -103,10 +97,8 @@ class SettlementController extends Controller
         ], $settlement->id);
     }
 
-    public function update(SettlementRequest $request, Settlement $settlement): RedirectResponse
+    public function update(UpdateSettlementRequest $request, Settlement $settlement): RedirectResponse
     {
-        Gate::authorize('update', $settlement);
-
         $settlement->update($request->settlementData());
 
         return $this->saved($settlement);

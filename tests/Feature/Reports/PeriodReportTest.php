@@ -41,16 +41,17 @@ test('guests are redirected to login', function () {
     $this->get(route('reports.show'))->assertRedirect(route('login'));
 });
 
-test('the report defaults to the current month', function () {
+test('the report defaults to the current Period', function () {
     $this->actingAs(User::factory()->create())->get(route('reports.show'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('reports/Show')
             ->where('report.month', now()->format('Y-m')));
 });
 
-test('an invalid month is rejected', function () {
+test('a malformed Period falls back to the current Period', function () {
     $this->actingAs(User::factory()->create())->get(route('reports.show', ['month' => 'nope']))
-        ->assertSessionHasErrors('month');
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('report.month', now()->format('Y-m')));
 });
 
 test('the KPI totals match the hand-computed values', function () {

@@ -3,11 +3,25 @@
 namespace App\Http\Requests;
 
 use App\Ledger\Hundredths;
+use App\Models\Settlement;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Validates a Settlement for both create and update (authorization is done by the controller). */
-class SettlementRequest extends FormRequest
+/** Validates and authorizes creating a Settlement; editing extends it. */
+class StoreSettlementRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()->can('create', Settlement::class);
+    }
+
+    /** Arabic-keyboard digits in the amount become ASCII before validation. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('amount'))) {
+            $this->merge(['amount' => Hundredths::normalize($this->input('amount'))]);
+        }
+    }
+
     /**
      * @return array<string, array<int, string>>
      */

@@ -36,6 +36,10 @@ export default defineConfig({
             ],
         },
     },
+    // Only the repo's own sources: not agent worktrees under .claude/.
+    test: {
+        include: ['resources/js/**/*.test.ts'],
+    },
     lint: {
         ignorePatterns: [
             'vendor/**',
