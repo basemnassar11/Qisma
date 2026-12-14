@@ -39,7 +39,7 @@ class BillController extends Controller
             ->orderByDesc('bill_date')->orderByDesc('id')
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (Bill $bill) => [...$bill->toRow(), 'my_share' => $bill->my_share === null ? null : (int) $bill->my_share]);
+            ->through(fn (Bill $bill) => [...$bill->toRow(), 'my_share' => $bill->getAttribute('my_share') === null ? null : (int) $bill->getAttribute('my_share')]);
 
         return Inertia::render('bills/Index', [
             'my_member_id' => $myId,
