@@ -48,9 +48,10 @@ test('the report defaults to the current month', function () {
             ->where('report.month', now()->format('Y-m')));
 });
 
-test('an invalid month is rejected', function () {
+test('a malformed month falls back to the current month', function () {
     $this->actingAs(User::factory()->create())->get(route('reports.show', ['month' => 'nope']))
-        ->assertSessionHasErrors('month');
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('report.month', now()->format('Y-m')));
 });
 
 test('the KPI totals match the hand-computed values', function () {

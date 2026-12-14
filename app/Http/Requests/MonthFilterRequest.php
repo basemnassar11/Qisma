@@ -17,6 +17,14 @@ class MonthFilterRequest extends FormRequest
         return ['month' => self::MONTH_RULES];
     }
 
+    /** A malformed month is dropped, so the page opens on the current Period instead of an error. */
+    protected function prepareForValidation(): void
+    {
+        if (validator($this->only('month'), ['month' => self::MONTH_RULES])->fails()) {
+            $this->merge(['month' => null]);
+        }
+    }
+
     /** The validated month, or the current one. */
     public function month(): string
     {

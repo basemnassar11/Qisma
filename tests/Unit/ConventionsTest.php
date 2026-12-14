@@ -78,3 +78,18 @@ test('every t() key used by the frontend exists', function () {
 
     expect($missing)->toBe([]);
 });
+
+test('every form request that validates a typed amount or percentage normalizes digits first', function () {
+    // Arabic-keyboard digits must become ASCII before validation (the Settlement bug, #33).
+    $unnormalized = [];
+
+    foreach (Finder::create()->files()->in(repoPath('app/Http/Requests'))->name('*.php') as $file) {
+        $source = $file->getContents();
+
+        if (preg_match("/'(?:amount|percentages?)(?:\\.\\*)?'\\s*=>/", $source) && ! str_contains($source, 'Hundredths::normalize(')) {
+            $unnormalized[] = $file->getRelativePathname();
+        }
+    }
+
+    expect($unnormalized)->toBe([]);
+});

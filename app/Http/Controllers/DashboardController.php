@@ -19,7 +19,7 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', [
             'my_member_id' => $myId = $request->user()->member?->id,
             'my_balance' => $myId ? $balances[$myId] : null,
-            // Active Members always show; inactive ones only while they still carry a balance.
+            // Answers "who owes or is owed right now?": active Members always show; inactive ones only while they still carry a balance.
             'members' => Member::orderBy('id')->get(['id', 'name', 'is_active'])
                 ->filter(fn (Member $member) => $member->is_active || $balances[$member->id] !== 0)
                 ->map(fn (Member $member) => [...$member->only('id', 'name', 'is_active'), 'balance' => $balances[$member->id]])
