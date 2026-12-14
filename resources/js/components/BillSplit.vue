@@ -4,7 +4,7 @@ import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
 import { parseHundredths } from '@/lib/hundredths';
-import { allocate, FULL_BPS } from '@/lib/split';
+import { allocate, splitBps } from '@/lib/split';
 
 export type SplitMember = {
     id: number;
@@ -41,9 +41,22 @@ const pickable = computed(() =>
         (m) => m.is_active || props.values.participants.includes(m.id),
     ),
 );
-const defaults = computed(() =>
-    props.members.filter((m) => m.is_active && m.default_bps > 0),
+const rules = computed(() =>
+    props.members.map(({ id, default_bps, is_active }) => ({
+        id,
+        default_bps,
+        is_active,
+    })),
 );
+const split = (mode: string, chosen: number[], bps: Map<number, number>) =>
+    splitBps(mode, rules.value, chosen, bps);
+
+// The Default mode's fixed set: everyone the Ledger would split between.
+const defaults = computed(() => {
+    const eligible = split('default', [], new Map());
+
+    return props.members.filter((m) => eligible?.has(m.id));
+});
 // A new Bill starts with everyone who has a default percentage ticked.
 const selected = ref<number[]>(
     props.values.participants.length
@@ -51,44 +64,26 @@ const selected = ref<number[]>(
         : defaults.value.map((m) => m.id),
 );
 
-const customBps = computed(() =>
-    selected.value.map(
-        (id) => parseHundredths(percentages.value[id] ?? '') ?? 0,
-    ),
+const customBps = computed(
+    () =>
+        new Map(
+            selected.value.map((id) => [
+                id,
+                parseHundredths(percentages.value[id] ?? '') ?? 0,
+            ]),
+        ),
 );
-const customTotal = computed(() => customBps.value.reduce((a, b) => a + b, 0));
+const customTotal = computed(() =>
+    [...customBps.value.values()].reduce((a, b) => a + b, 0),
+);
 const customValid = computed(
-    () => customTotal.value === FULL_BPS && customBps.value.every((b) => b > 0),
+    () => split('custom', selected.value, customBps.value) !== null,
 );
 
-/** memberId -> weight for the current mode; null when the choice isn't saveable yet. */
-const weights = computed<Map<number, number> | null>(() => {
-    const map = new Map<number, number>();
-    if (mode.value === 'default') {
-        defaults.value.forEach((m) => map.set(m.id, m.default_bps));
-    } else if (mode.value === 'subset') {
-        const chosen = new Map(
-            [...selected.value]
-                .sort((a, b) => a - b)
-                .map((id) => [
-                    id,
-                    props.members.find((m) => m.id === id)?.default_bps ?? 0,
-                ]),
-        );
-        const sum = [...chosen.values()].reduce((a, b) => a + b, 0);
-
-        if (sum > 0 && [...chosen.values()].every((w) => w > 0)) {
-            // Rescale to FULL_BPS first, exactly like SaveBill, so preview == saved Shares.
-            allocate(FULL_BPS, chosen).forEach((bps, id) => map.set(id, bps));
-        }
-    } else if (customValid.value) {
-        selected.value.forEach((id, i) => map.set(id, customBps.value[i]));
-    }
-
-    const sum = [...map.values()].reduce((a, b) => a + b, 0);
-
-    return sum > 0 && [...map.values()].every((w) => w > 0) ? map : null;
-});
+/** memberId -> bps for the current mode; null when the choice isn't saveable yet. */
+const weights = computed(() =>
+    split(mode.value, selected.value, customBps.value),
+);
 
 const preview = computed<Map<number, number>>(() => {
     const total = parseHundredths(props.amount);
