@@ -9,7 +9,8 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "types:check": "vue-tsc --noEmit"
+        "types:check": "vue-tsc --noEmit",
+        "test": "vp test run"
     },
     "dependencies": {
         "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
