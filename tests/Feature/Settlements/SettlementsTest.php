@@ -240,3 +240,32 @@ test('net balances combine bills, shares and settlements, ignoring soft-deleted 
 
     expect(NetBalances::all())->toBe([$this->basem->id => -1500, $this->mahmoud->id => 1500]);
 });
+
+test('the list totals the month and marks the viewer\'s side of each row', function () {
+    $this->basem->update(['user_id' => $this->user->id]);
+    $sara = Member::factory()->create();
+    Settlement::factory()->create(['from_member_id' => $this->basem->id, 'to_member_id' => $this->mahmoud->id, 'amount' => 30000, 'settled_at' => '2026-12-03']);
+    Settlement::factory()->create(['from_member_id' => $this->mahmoud->id, 'to_member_id' => $this->basem->id, 'amount' => 5000, 'settled_at' => '2026-12-02']);
+    Settlement::factory()->create(['from_member_id' => $sara->id, 'to_member_id' => $this->mahmoud->id, 'amount' => 10000, 'settled_at' => '2026-12-01']);
+    Settlement::factory()->create(['from_member_id' => $this->basem->id, 'to_member_id' => $sara->id, 'amount' => 999, 'settled_at' => '2026-11-30']);
+
+    $this->actingAs($this->user)
+        ->get(route('settlements.index', ['month' => '2026-12']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('my_member_id', $this->basem->id)
+            ->where('totals', ['all' => 45000, 'paid' => 30000, 'received' => 5000])
+            ->where('settlements.0.mine', 'paid')
+            ->where('settlements.1.mine', 'received')
+            ->where('settlements.2.mine', null));
+});
+
+test('a viewer without a member gets no personal totals', function () {
+    Settlement::factory()->create(['amount' => 1000, 'settled_at' => '2026-12-03']);
+
+    $this->actingAs($this->user)
+        ->get(route('settlements.index', ['month' => '2026-12']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('my_member_id', null)
+            ->where('totals', ['all' => 1000, 'paid' => null, 'received' => null])
+            ->where('settlements.0.mine', null));
+});

@@ -20,6 +20,7 @@ Push the change, then run `scripts/release.sh patch|minor|major` (`patch` for fi
 
 ## Local dev
 
+- Test in the browser at http://qisma.test/ (served locally, always up). Don't start `php artisan serve`; run `npm run build` after frontend changes if Vite dev isn't running.
 - Format, lint and fix with `npm run check:fix`; type check with `npm run types:check`.
 - Before `migrate:fresh` or any destructive database command, check `fuser database/database.sqlite`. A running `boost:mcp` holds the file locked; reconnect it with `/mcp` first.
 

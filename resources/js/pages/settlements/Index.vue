@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import TransferParties from '@/components/TransferParties.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useI18n } from '@/composables/useI18n';
 import { create, destroy, edit, index } from '@/routes/settlements';
 
@@ -15,6 +14,7 @@ type Settlement = {
     amount: number;
     settled_at: string;
     note: string | null;
+    mine: 'paid' | 'received' | null;
     can: { update: boolean; delete: boolean };
 };
 
@@ -24,16 +24,28 @@ defineOptions({
     },
 });
 
-const props = defineProps<{ month: string; settlements: Settlement[] }>();
+const props = defineProps<{
+    month: string;
+    my_member_id: number | null;
+    totals: { all: number; paid: number | null; received: number | null };
+    settlements: Settlement[];
+}>();
 
 const { t, money } = useI18n();
 
-function changeMonth(event: Event) {
-    const month = (event.target as HTMLInputElement).value;
-
+function goToMonth(month: string) {
     if (month) {
         router.get(index({ query: { month } }), {}, { preserveScroll: true });
     }
+}
+
+/** "2026-12" shifted by `by` months, e.g. -1 -> "2026-11". */
+function shiftMonth(by: number): string {
+    const [year, month] = props.month.split('-').map(Number);
+
+    return new Date(Date.UTC(year, month - 1 + by, 1))
+        .toISOString()
+        .slice(0, 7);
 }
 
 function remove(settlement: Settlement) {
@@ -56,78 +68,163 @@ function remove(settlement: Settlement) {
                     {{ t('settlements.description') }}
                 </p>
             </div>
-            <Button as-child data-test="add-settlement">
+            <Button as-child class="shrink-0" data-test="add-settlement">
                 <Link :href="create()">
                     <Plus />{{ t('settlements.add') }}
                 </Link>
             </Button>
         </div>
 
-        <div class="grid max-w-48 gap-2">
-            <Label for="month">{{ t('settlements.month') }}</Label>
+        <div
+            class="flex items-center gap-1 sm:self-start"
+            role="group"
+            :aria-label="t('settlements.month')"
+        >
+            <Button
+                variant="ghost"
+                size="icon"
+                :aria-label="t('bills.month.prev')"
+                data-test="month-prev"
+                @click="goToMonth(shiftMonth(-1))"
+            >
+                <ChevronLeft class="rtl:-scale-x-100" />
+            </Button>
             <Input
                 id="month"
                 type="month"
-                :model-value="props.month"
-                @change="changeMonth"
+                class="flex-1 sm:w-40 sm:flex-none"
+                dir="ltr"
+                :aria-label="t('settlements.month')"
+                :model-value="month"
+                @update:model-value="goToMonth(String($event))"
             />
+            <Button
+                variant="ghost"
+                size="icon"
+                :aria-label="t('bills.month.next')"
+                data-test="month-next"
+                @click="goToMonth(shiftMonth(1))"
+            >
+                <ChevronRight class="rtl:-scale-x-100" />
+            </Button>
         </div>
 
-        <p
-            v-if="settlements.length === 0"
-            class="text-sm text-muted-foreground"
+        <section
+            class="divide-y rounded-xl border"
+            :aria-label="t('settlements.title')"
         >
-            {{ t('settlements.empty') }}
-        </p>
-
-        <ul v-else class="divide-y rounded-xl border">
-            <li
-                v-for="settlement in settlements"
-                :key="settlement.id"
-                class="flex items-center justify-between gap-3 px-4 py-3"
+            <dl
+                class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-t-xl bg-muted/40 px-4 py-4"
+                data-test="month-totals"
             >
-                <div class="min-w-0">
-                    <p class="truncate font-medium">
-                        <TransferParties
-                            :from="settlement.from"
-                            :to="settlement.to"
-                        />
-                    </p>
-                    <p class="text-sm text-muted-foreground">
-                        <span dir="ltr">{{ settlement.settled_at }}</span>
-                        <template v-if="settlement.note">
-                            · {{ settlement.note }}
-                        </template>
-                    </p>
-                </div>
-                <div class="flex shrink-0 items-center gap-1">
-                    <span class="me-2 font-semibold" dir="ltr">{{
-                        money(settlement.amount)
-                    }}</span>
-                    <Button
-                        v-if="settlement.can.update"
-                        as-child
-                        variant="ghost"
-                        size="icon-sm"
+                <div>
+                    <dt class="text-sm text-muted-foreground">
+                        {{ t('settlements.totals.month') }}
+                    </dt>
+                    <dd
+                        class="text-2xl font-semibold tracking-tight tabular-nums"
                     >
-                        <Link
-                            :href="edit(settlement.id)"
-                            :aria-label="t('settlements.edit')"
+                        <span dir="ltr">{{ money(totals.all) }}</span>
+                    </dd>
+                </div>
+                <div v-if="my_member_id !== null" class="flex gap-6 text-end">
+                    <div>
+                        <dt class="text-sm text-muted-foreground">
+                            {{ t('settlements.totals.paid') }}
+                        </dt>
+                        <dd class="text-lg font-semibold tabular-nums">
+                            <span dir="ltr">{{ money(totals.paid ?? 0) }}</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm text-muted-foreground">
+                            {{ t('settlements.totals.received') }}
+                        </dt>
+                        <dd class="text-lg font-semibold tabular-nums">
+                            <span dir="ltr">{{
+                                money(totals.received ?? 0)
+                            }}</span>
+                        </dd>
+                    </div>
+                </div>
+            </dl>
+
+            <div
+                v-if="settlements.length === 0"
+                class="flex flex-col items-start gap-3 px-4 py-6"
+            >
+                <p class="text-sm text-muted-foreground">
+                    {{ t('settlements.empty') }}
+                </p>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    @click="goToMonth(shiftMonth(-1))"
+                >
+                    {{ t('bills.month.prev') }}
+                </Button>
+            </div>
+
+            <ul v-else class="divide-y">
+                <li
+                    v-for="settlement in settlements"
+                    :key="settlement.id"
+                    class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
+                >
+                    <div class="min-w-32 flex-1">
+                        <p class="truncate font-medium">
+                            <TransferParties
+                                :from="
+                                    settlement.mine === 'paid'
+                                        ? t('settlements.you')
+                                        : settlement.from
+                                "
+                                :to="
+                                    settlement.mine === 'received'
+                                        ? t('settlements.you')
+                                        : settlement.to
+                                "
+                            />
+                        </p>
+                        <p class="truncate text-sm text-muted-foreground">
+                            <span dir="ltr">{{ settlement.settled_at }}</span>
+                            <template v-if="settlement.note">
+                                · {{ settlement.note }}
+                            </template>
+                        </p>
+                    </div>
+                    <div class="ms-auto flex shrink-0 items-center gap-1">
+                        <span
+                            class="me-2 font-semibold tabular-nums"
+                            dir="ltr"
+                            >{{ money(settlement.amount) }}</span
                         >
-                            <Pencil />
-                        </Link>
-                    </Button>
-                    <Button
-                        v-if="settlement.can.delete"
-                        variant="ghost"
-                        size="icon-sm"
-                        :aria-label="t('settlements.delete')"
-                        @click="remove(settlement)"
-                    >
-                        <Trash2 />
-                    </Button>
-                </div>
-            </li>
-        </ul>
+                        <Button
+                            v-if="settlement.can.update"
+                            as-child
+                            variant="ghost"
+                            size="icon-sm"
+                        >
+                            <Link
+                                :href="edit(settlement.id)"
+                                :aria-label="t('settlements.edit')"
+                            >
+                                <Pencil />
+                            </Link>
+                        </Button>
+                        <Button
+                            v-if="settlement.can.delete"
+                            variant="ghost"
+                            size="icon-sm"
+                            class="hover:bg-destructive/10 hover:text-destructive-foreground focus-visible:text-destructive-foreground"
+                            :aria-label="t('settlements.delete')"
+                            @click="remove(settlement)"
+                        >
+                            <Trash2 />
+                        </Button>
+                    </div>
+                </li>
+            </ul>
+        </section>
     </div>
 </template>

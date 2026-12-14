@@ -26,20 +26,35 @@ class SettlementController extends Controller
         }
 
         $user = $request->user();
+        $myId = $user->member?->id;
+
+        $settlements = Settlement::with(['from:id,name', 'to:id,name'])
+            ->inMonth($month)
+            ->orderByDesc('settled_at')->orderByDesc('id')
+            ->get();
 
         return Inertia::render('settlements/Index', [
             'month' => $month,
-            'settlements' => Settlement::with(['from:id,name', 'to:id,name'])
-                ->inMonth($month)
-                ->orderByDesc('settled_at')->orderByDesc('id')
-                ->get()
-                ->map(fn (Settlement $settlement) => [
-                    ...$settlement->toRow(),
-                    'can' => [
-                        'update' => $user->can('update', $settlement),
-                        'delete' => $user->can('delete', $settlement),
-                    ],
-                ]),
+            'my_member_id' => $myId,
+            'totals' => [
+                'all' => (int) $settlements->sum('amount'),
+                'paid' => $myId ? (int) $settlements->where('from_member_id', $myId)->sum('amount') : null,
+                'received' => $myId ? (int) $settlements->where('to_member_id', $myId)->sum('amount') : null,
+            ],
+            'settlements' => $settlements->map(fn (Settlement $settlement) => [
+                ...$settlement->toRow(),
+                // Which side of this Settlement the viewer is on, if any.
+                'mine' => match ($myId) {
+                    null => null,
+                    $settlement->from_member_id => 'paid',
+                    $settlement->to_member_id => 'received',
+                    default => null,
+                },
+                'can' => [
+                    'update' => $user->can('update', $settlement),
+                    'delete' => $user->can('delete', $settlement),
+                ],
+            ]),
         ]);
     }
 
