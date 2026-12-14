@@ -13,7 +13,9 @@ done
 
 status=0
 check() { # pattern, message
-    if grep -rnHF --include='*.vue' --include='*.ts' --exclude-dir=actions --exclude-dir=routes --exclude-dir=wayfinder -- "$1" "${targets[@]}"; then
+    # Comment lines are skipped: the rules govern what renders, not what a comment says.
+    if grep -rnHF --include='*.vue' --include='*.ts' --exclude-dir=actions --exclude-dir=routes --exclude-dir=wayfinder -- "$1" "${targets[@]}" \
+        | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|/?\*|<!--)'; then
         echo "  ^ $2" >&2
         status=1
     fi

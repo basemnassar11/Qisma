@@ -34,7 +34,7 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 
 - Wayfinder output is gitignored. After changing routes, run `php artisan wayfinder:generate --with-form`, otherwise `types:check` cannot see `.form`.
 - Test data: `Bill::factory()->sharedBy($a, $b)` gives Shares that sum to the Bill total. Hand-made `BillShare` rows that do not sum make `transferPlan()` throw, so the Dashboard returns 500.
-- To try the app in a browser, seed a scratch database: `DB_DATABASE=<scratch>.sqlite php artisan migrate:fresh --seeder=DemoSeeder`, then log in as `admin@example.test` / `password`.
+- Browser: http://qisma.test/ is always up; don't start `php artisan serve`. Log in as `admin@example.test` / `password` (DemoSeeder). Run `npm run build` after frontend changes unless Vite dev is running.
 - Format with `npm run check:fix` (Vite+) for the frontend and `vendor/bin/pint` for PHP.
 - `assertInertia` needs the page in the Vite manifest, so run `npm run build` before testing a new page.
 - Mechanical house rules (logical RTL classes, no float maths in `app/`, matching ar/en keys) are enforced by `tests/Unit/ConventionsTest.php`. Judgement rules are in `CODING_STANDARDS.md`.

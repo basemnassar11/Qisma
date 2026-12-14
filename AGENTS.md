@@ -1,6 +1,6 @@
 ## Local dev
 
-- Test in the browser at http://qisma.test/ (served locally, always up). Don't start `php artisan serve`; run `npm run build` after frontend changes if Vite dev isn't running.
+- Browser testing (URL, login): `docs/agents/architecture.md` → Gotchas.
 
 <laravel-boost-guidelines>
 === foundation rules ===
