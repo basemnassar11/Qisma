@@ -51,9 +51,16 @@ test('the category filter narrows the month', function () {
             ->where('filters.category', 'water'));
 });
 
-test('invalid filters are rejected', function () {
+test('a malformed month or unknown category falls back to the unfiltered view', function () {
+    Bill::factory()->create(['category' => 'water', 'bill_date' => '2026-12-02']);
+    Bill::factory()->create(['category' => 'internet', 'bill_date' => '2026-12-03']);
+
     $this->actingAs($this->user)->get(route('bills.index', ['month' => '2026-13', 'category' => 'rent']))
-        ->assertSessionHasErrors(['month', 'category']);
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.month', '2026-12')
+            ->where('filters.category', null)
+            ->has('bills.data', 2));
 });
 
 test('the index paginates', function () {

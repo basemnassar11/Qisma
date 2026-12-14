@@ -15,16 +15,11 @@ use Inertia\Response;
 
 class SettlementController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(MonthFilterRequest $request): Response
     {
         Gate::authorize('viewAny', Settlement::class);
 
-        // Same rule as the other month filters, but a malformed month falls back to the current one instead of erroring.
-        $month = $request->string('month')->toString();
-        if ($month === '' || validator(['month' => $month], ['month' => MonthFilterRequest::MONTH_RULES])->fails()) {
-            $month = now()->format('Y-m');
-        }
-
+        $month = $request->month();
         $user = $request->user();
         $myId = $user->member?->id;
 
