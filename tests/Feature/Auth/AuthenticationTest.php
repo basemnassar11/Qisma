@@ -64,6 +64,8 @@ test('users can logout', function () {
 });
 
 test('users are rate limited', function () {
+    // Frozen so the lockout can't tick from 60 to 59 seconds between the increment and the message.
+    $this->freezeTime();
     $user = User::factory()->create();
 
     RateLimiter::increment('user:'.$user->id.'|127.0.0.1', amount: 5);
