@@ -31,7 +31,7 @@ A cost paid by one **Member** on behalf of the family, divided among its partici
 _Avoid_: Expense, invoice, receipt, payment
 
 **Share**:
-The exact amount of a **Bill** that one **Member** owes. It is fixed when the **Bill** is saved, and the **Shares** of a **Bill** always add up to its total.
+The exact amount of a **Bill** that one **Member** owes. It is fixed when the **Bill** is saved, and the **Shares** of a **Bill** always add up to its total. Editing the **Bill** keeps each participant's percentage unless its **Split Mode** or its participants change; only then are the current **Split Rules** read again.
 _Avoid_: Portion, cut, part
 
 **Split Rule**:
