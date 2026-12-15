@@ -21,6 +21,7 @@ type Transfer = { from: number; to: number; piasters: number };
 type RecentBill = {
     id: number;
     title: string;
+    category: string;
     amount: number;
     bill_date: string;
     payer: string;

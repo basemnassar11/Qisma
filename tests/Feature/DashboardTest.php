@@ -111,6 +111,7 @@ test('the five most recent bills are listed newest first', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->has('recent_bills', 5)
             ->where('recent_bills.0.title', 'Bill 6')
+            ->where('recent_bills.0', Bill::firstWhere('title', 'Bill 6')->toRow())
             ->where('recent_bills.4.title', 'Bill 2'));
 });
 

@@ -28,13 +28,7 @@ class DashboardController extends Controller
             'recent_bills' => Bill::with('payer:id,name')
                 ->orderByDesc('bill_date')->orderByDesc('id')
                 ->limit(5)->get()
-                ->map(fn (Bill $bill) => [
-                    'id' => $bill->id,
-                    'title' => $bill->title,
-                    'amount' => $bill->amount,
-                    'bill_date' => $bill->bill_date->toDateString(),
-                    'payer' => $bill->payer->name,
-                ]),
+                ->map->toRow(),
         ]);
     }
 }
