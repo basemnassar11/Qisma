@@ -1,5 +1,7 @@
 import { expect, test } from 'vite-plus/test';
+import formatCases from '../../../tests/fixtures/format-cases.json';
 import cases from '../../../tests/fixtures/ledger-cases.json';
+import { formatHundredths } from './hundredths';
 import { allocate, splitBps, splitRuleErrors, type SplitMode } from './split';
 
 // Same fixture as tests/Unit/Ledger/LedgerCasesTest.php: both copies of allocate must agree.
@@ -37,3 +39,11 @@ test.each(cases.split)('splitBps: $name', (c) => {
 test.each(cases.splitRules)('splitRuleErrors: $name', ({ members, errors }) => {
     expect(splitRuleErrors(members)).toEqual(errors);
 });
+
+// The server's Hundredths::toDecimal runs the same cases: both formatters must give identical strings.
+test.each(formatCases)(
+    'formatHundredths: $name',
+    ({ value, grouped, text }) => {
+        expect(formatHundredths(value, { group: grouped })).toBe(text);
+    },
+);

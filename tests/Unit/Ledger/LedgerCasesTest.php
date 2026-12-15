@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SplitMode;
+use App\Ledger\Hundredths;
 use App\Ledger\Ledger;
 use App\Ledger\SplitException;
 
@@ -37,5 +38,13 @@ foreach ($cases['split'] as $case) {
 foreach ($cases['splitRules'] as $case) {
     test('splitRuleErrors: '.$case['name'], function () use ($case) {
         expect(Ledger::splitRuleErrors($case['members']))->toBe($case['errors']);
+    });
+}
+
+$formatCases = json_decode(file_get_contents(__DIR__.'/../../fixtures/format-cases.json'), true, flags: JSON_THROW_ON_ERROR);
+
+foreach ($formatCases as $case) {
+    test('toDecimal: '.$case['name'], function () use ($case) {
+        expect(Hundredths::toDecimal($case['value'], $case['grouped']))->toBe($case['text']);
     });
 }
