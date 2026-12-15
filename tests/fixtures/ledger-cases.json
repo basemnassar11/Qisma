@@ -574,5 +574,137 @@
                 "key": "bills.error.custom_total"
             }
         }
+    ],
+    "splitRules": [
+        {
+            "name": "active Members totalling 100% with inactive on 0% is valid",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 6000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 4000,
+                    "is_active": true
+                },
+                {
+                    "id": 3,
+                    "default_bps": 0,
+                    "is_active": false
+                }
+            ],
+            "errors": []
+        },
+        {
+            "name": "a short total reports the total",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 6000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 3000,
+                    "is_active": true
+                }
+            ],
+            "errors": [
+                {
+                    "field": "members",
+                    "key": "splitRules.error.total",
+                    "replace": {
+                        "total": "90.00"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "an over total reports the total",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 6000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 5000,
+                    "is_active": true
+                }
+            ],
+            "errors": [
+                {
+                    "field": "members",
+                    "key": "splitRules.error.total",
+                    "replace": {
+                        "total": "110.00"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "an inactive Member with a percentage is blamed on its own row",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 6000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 2000,
+                    "is_active": false
+                },
+                {
+                    "id": 3,
+                    "default_bps": 4000,
+                    "is_active": true
+                }
+            ],
+            "errors": [
+                {
+                    "field": "members.1.default_bps",
+                    "key": "splitRules.error.redistribute",
+                    "replace": {}
+                }
+            ]
+        },
+        {
+            "name": "an inactive percentage and a wrong total are both reported",
+            "members": [
+                {
+                    "id": 1,
+                    "default_bps": 6000,
+                    "is_active": true
+                },
+                {
+                    "id": 2,
+                    "default_bps": 2000,
+                    "is_active": false
+                },
+                {
+                    "id": 3,
+                    "default_bps": 3000,
+                    "is_active": true
+                }
+            ],
+            "errors": [
+                {
+                    "field": "members.1.default_bps",
+                    "key": "splitRules.error.redistribute",
+                    "replace": {}
+                },
+                {
+                    "field": "members",
+                    "key": "splitRules.error.total",
+                    "replace": {
+                        "total": "90.00"
+                    }
+                }
+            ]
+        }
     ]
 }
