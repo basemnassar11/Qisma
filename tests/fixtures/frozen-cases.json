@@ -1,0 +1,258 @@
+[
+    {
+        "name": "frozen subset: the same participants keep their frozen bps",
+        "mode": "subset",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [1, 2],
+        "custom": [],
+        "frozen": {
+            "mode": "subset",
+            "bps": [
+                [1, 7692],
+                [2, 2308]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 7692],
+            [2, 2308]
+        ],
+        "shares": [
+            [1, 7693],
+            [2, 2308]
+        ]
+    },
+    {
+        "name": "frozen subset: the same participants in any order keep their frozen bps",
+        "mode": "subset",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [2, 1],
+        "custom": [],
+        "frozen": {
+            "mode": "subset",
+            "bps": [
+                [1, 7692],
+                [2, 2308]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 7692],
+            [2, 2308]
+        ],
+        "shares": [
+            [1, 7693],
+            [2, 2308]
+        ]
+    },
+    {
+        "name": "frozen subset: changed participants rescale from the current Split Rules",
+        "mode": "subset",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [1, 3],
+        "custom": [],
+        "frozen": {
+            "mode": "subset",
+            "bps": [
+                [1, 7692],
+                [2, 2308]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 5714],
+            [3, 4286]
+        ],
+        "shares": [
+            [1, 5715],
+            [3, 4286]
+        ]
+    },
+    {
+        "name": "frozen default: the stored bps are kept after the Split Rules change",
+        "mode": "default",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [],
+        "custom": [],
+        "frozen": {
+            "mode": "default",
+            "bps": [
+                [1, 5000],
+                [2, 3000],
+                [3, 2000]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 5000],
+            [2, 3000],
+            [3, 2000]
+        ],
+        "shares": [
+            [1, 5001],
+            [2, 3000],
+            [3, 2000]
+        ]
+    },
+    {
+        "name": "frozen default: a now-inactive frozen participant is kept",
+        "mode": "default",
+        "members": [
+            { "id": 1, "default_bps": 5000, "is_active": true },
+            { "id": 2, "default_bps": 5000, "is_active": true },
+            { "id": 3, "default_bps": 0, "is_active": false }
+        ],
+        "participants": [],
+        "custom": [],
+        "frozen": {
+            "mode": "default",
+            "bps": [
+                [1, 5000],
+                [2, 3000],
+                [3, 2000]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 5000],
+            [2, 3000],
+            [3, 2000]
+        ],
+        "shares": [
+            [1, 5001],
+            [2, 3000],
+            [3, 2000]
+        ]
+    },
+    {
+        "name": "frozen subset: a now-inactive frozen participant is kept",
+        "mode": "subset",
+        "members": [
+            { "id": 1, "default_bps": 6000, "is_active": true },
+            { "id": 2, "default_bps": 0, "is_active": false },
+            { "id": 3, "default_bps": 4000, "is_active": true }
+        ],
+        "participants": [1, 2],
+        "custom": [],
+        "frozen": {
+            "mode": "subset",
+            "bps": [
+                [1, 7692],
+                [2, 2308]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 7692],
+            [2, 2308]
+        ],
+        "shares": [
+            [1, 7693],
+            [2, 2308]
+        ]
+    },
+    {
+        "name": "frozen: a mode change from subset to default reads the Split Rules",
+        "mode": "default",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [],
+        "custom": [],
+        "frozen": {
+            "mode": "subset",
+            "bps": [
+                [1, 7692],
+                [2, 2308]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 4000],
+            [2, 3000],
+            [3, 3000]
+        ],
+        "shares": [
+            [1, 4001],
+            [2, 3000],
+            [3, 3000]
+        ]
+    },
+    {
+        "name": "frozen: a mode change from default to subset reads the Split Rules",
+        "mode": "subset",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [1, 2],
+        "custom": [],
+        "frozen": {
+            "mode": "default",
+            "bps": [
+                [1, 5000],
+                [2, 3000],
+                [3, 2000]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 5714],
+            [2, 4286]
+        ],
+        "shares": [
+            [1, 5715],
+            [2, 4286]
+        ]
+    },
+    {
+        "name": "frozen: Custom ignores the frozen bps and uses its own percentages",
+        "mode": "custom",
+        "members": [
+            { "id": 1, "default_bps": 4000, "is_active": true },
+            { "id": 2, "default_bps": 3000, "is_active": true },
+            { "id": 3, "default_bps": 3000, "is_active": true }
+        ],
+        "participants": [1, 2],
+        "custom": [
+            [1, 6000],
+            [2, 4000]
+        ],
+        "frozen": {
+            "mode": "default",
+            "bps": [
+                [1, 5000],
+                [2, 3000],
+                [3, 2000]
+            ]
+        },
+        "amount": 10001,
+        "bps": [
+            [1, 6000],
+            [2, 4000]
+        ],
+        "shares": [
+            [1, 6001],
+            [2, 4000]
+        ]
+    }
+]
