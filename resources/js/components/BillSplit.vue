@@ -201,9 +201,7 @@ const rows = computed(() =>
                             v-else-if="preview.has(m.id)"
                             class="block text-sm text-muted-foreground tabular-nums"
                         >
-                            <span dir="ltr">{{
-                                money(preview.get(m.id)!)
-                            }}</span>
+                            {{ money(preview.get(m.id)!) }}
                         </span>
                     </span>
                 </component>
@@ -231,7 +229,7 @@ const rows = computed(() =>
                     v-else-if="mode !== 'custom'"
                     class="w-28 shrink-0 text-end font-medium tabular-nums"
                 >
-                    <span v-if="preview.has(m.id)" dir="ltr">{{
+                    <span v-if="preview.has(m.id)">{{
                         money(preview.get(m.id)!)
                     }}</span>
                 </span>

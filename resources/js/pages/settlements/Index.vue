@@ -92,7 +92,7 @@ function remove(settlement: Settlement) {
                     <dd
                         class="text-2xl font-semibold tracking-tight tabular-nums"
                     >
-                        <span dir="ltr">{{ money(totals.all) }}</span>
+                        {{ money(totals.all) }}
                     </dd>
                 </div>
                 <div v-if="my_member_id !== null" class="flex gap-6 text-end">
@@ -101,7 +101,7 @@ function remove(settlement: Settlement) {
                             {{ t('settlements.totals.paid') }}
                         </dt>
                         <dd class="text-lg font-semibold tabular-nums">
-                            <span dir="ltr">{{ money(totals.paid ?? 0) }}</span>
+                            {{ money(totals.paid ?? 0) }}
                         </dd>
                     </div>
                     <div>
@@ -109,9 +109,7 @@ function remove(settlement: Settlement) {
                             {{ t('settlements.totals.received') }}
                         </dt>
                         <dd class="text-lg font-semibold tabular-nums">
-                            <span dir="ltr">{{
-                                money(totals.received ?? 0)
-                            }}</span>
+                            {{ money(totals.received ?? 0) }}
                         </dd>
                     </div>
                 </div>
@@ -163,11 +161,9 @@ function remove(settlement: Settlement) {
                         </p>
                     </div>
                     <div class="ms-auto flex shrink-0 items-center gap-1">
-                        <span
-                            class="me-2 font-semibold tabular-nums"
-                            dir="ltr"
-                            >{{ money(settlement.amount) }}</span
-                        >
+                        <span class="me-2 font-semibold tabular-nums">{{
+                            money(settlement.amount)
+                        }}</span>
                         <Button
                             v-if="settlement.can.update"
                             as-child

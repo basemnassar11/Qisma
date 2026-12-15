@@ -92,7 +92,7 @@ const settlementHref = (transfer: Transfer) =>
                     class="mt-1 text-[clamp(1.75rem,9vw,2.25rem)] font-semibold tracking-tight tabular-nums"
                     :class="myStatus?.text"
                 >
-                    <span dir="ltr">{{ money(props.my_balance) }}</span>
+                    {{ money(props.my_balance) }}
                 </p>
                 <Badge class="mt-2 border-transparent" :class="myStatus?.class">
                     {{ t(myStatus!.label) }}
@@ -133,9 +133,7 @@ const settlementHref = (transfer: Transfer) =>
                                     ).text
                                 "
                             >
-                                <span dir="ltr">{{
-                                    money(transfer.piasters)
-                                }}</span>
+                                {{ money(transfer.piasters) }}
                             </p>
                         </div>
                         <Button
@@ -190,9 +188,7 @@ const settlementHref = (transfer: Transfer) =>
                             />
                         </p>
                         <p class="text-sm text-muted-foreground tabular-nums">
-                            <span dir="ltr">{{
-                                money(transfer.piasters)
-                            }}</span>
+                            {{ money(transfer.piasters) }}
                         </p>
                     </div>
                     <Button
@@ -231,7 +227,6 @@ const settlementHref = (transfer: Transfer) =>
                         <span
                             class="text-sm tabular-nums"
                             :class="balanceStatus(member.balance).text"
-                            dir="ltr"
                         >
                             {{ money(member.balance) }}
                         </span>
@@ -270,10 +265,7 @@ const settlementHref = (transfer: Transfer) =>
                                 }}
                             </p>
                         </div>
-                        <span
-                            class="shrink-0 font-semibold tabular-nums"
-                            dir="ltr"
-                        >
+                        <span class="shrink-0 font-semibold tabular-nums">
                             {{ money(bill.amount) }}
                         </span>
                     </Link>

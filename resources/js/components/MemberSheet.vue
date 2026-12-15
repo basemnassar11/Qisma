@@ -155,7 +155,7 @@ function remove() {
                         class="text-xl font-semibold tabular-nums"
                         :class="status.text"
                     >
-                        <span dir="ltr">{{ money(member.balance) }}</span>
+                        {{ money(member.balance) }}
                     </p>
                 </div>
                 <Badge class="border-transparent" :class="status.class">{{

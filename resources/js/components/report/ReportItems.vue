@@ -41,7 +41,7 @@ const { t, money } = useI18n();
                             }}</span>
                         </p>
                     </div>
-                    <span class="shrink-0 font-semibold tabular-nums" dir="ltr">
+                    <span class="shrink-0 font-semibold tabular-nums">
                         {{ money(bill.amount) }}
                     </span>
                 </li>
@@ -73,7 +73,7 @@ const { t, money } = useI18n();
                             {{ settlement.settled_at }}
                         </p>
                     </div>
-                    <span class="shrink-0 font-semibold tabular-nums" dir="ltr">
+                    <span class="shrink-0 font-semibold tabular-nums">
                         {{ money(settlement.amount) }}
                     </span>
                 </li>

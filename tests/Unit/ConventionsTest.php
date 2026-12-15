@@ -79,6 +79,22 @@ test('every t() key used by the frontend exists', function () {
     expect($missing)->toBe([]);
 });
 
+test('money() is never wrapped in a left-to-right element', function () {
+    // money() isolates its own number; a dir="ltr" wrapper flips Arabic back to "د.أ 100.00".
+    $hits = [];
+
+    foreach (appFrontendFiles()->name('*.vue') as $file) {
+        preg_match_all('/<([\w-]+)\b[^>]*\bdir="ltr"[^>]*>(.*?)<\/\1>/s', $file->getContents(), $m);
+        foreach ($m[2] as $inner) {
+            if (str_contains($inner, 'money(')) {
+                $hits[] = $file->getRelativePathname();
+            }
+        }
+    }
+
+    expect(array_values(array_unique($hits)))->toBe([]);
+});
+
 test('lang files keep bidi isolates escaped', function (string $file) {
     // Raw U+2066–U+2069 are invisible in diffs; re-serialising a lang file with a script unescapes them.
     expect(preg_match('/[\x{2066}-\x{2069}]/u', file_get_contents(repoPath($file))))->toBe(0);

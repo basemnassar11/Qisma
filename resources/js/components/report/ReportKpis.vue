@@ -29,7 +29,7 @@ const { t, money } = useI18n();
                 class="mt-0.5 font-semibold tabular-nums"
                 :data-test="`kpi-${kpi.key}`"
             >
-                <span dir="ltr">{{ money(kpi.value) }}</span>
+                {{ money(kpi.value) }}
             </dd>
         </div>
     </dl>

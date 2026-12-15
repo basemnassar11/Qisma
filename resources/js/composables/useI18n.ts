@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { formatHundredths } from '@/lib/hundredths';
+import { formatHundredths, formatMoney } from '@/lib/hundredths';
 
 /** Translations, locale, money and percentage formatting for the active locale (shared by Inertia). */
 export function useI18n() {
@@ -27,13 +27,9 @@ export function useI18n() {
     /** The Ledger Currency's label in the active locale. */
     const currency = computed(() => currencyLabel(page.props.currency));
 
-    /** Integer hundredths -> "1,234.50 ج.م" (ar) or "EGP 1,234.50" (en), in the Ledger Currency. */
+    /** Integer piasters -> "1,234.50 ج.م" (ar) or "EGP 1,234.50" (en), in the Ledger Currency. Never wrap it in dir="ltr". */
     function money(piasters: number): string {
-        const amount = formatHundredths(piasters, { group: true });
-
-        return locale.value === 'ar'
-            ? `${amount} ${currency.value}`
-            : `${currency.value} ${amount}`;
+        return formatMoney(piasters, currency.value, locale.value);
     }
 
     /** Basis points -> "76.92%" (always two decimals, Latin digits). */

@@ -32,7 +32,7 @@ const names = computed(
                     :to="names.get(transfer.to)"
                 />
             </span>
-            <span class="shrink-0 font-semibold tabular-nums" dir="ltr">
+            <span class="shrink-0 font-semibold tabular-nums">
                 {{ money(transfer.piasters) }}
             </span>
         </li>

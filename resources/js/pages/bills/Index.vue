@@ -130,7 +130,7 @@ function filter(changes: Partial<PeriodQuery & { category: string }>) {
                     <dd
                         class="text-2xl font-semibold tracking-tight tabular-nums"
                     >
-                        <span dir="ltr">{{ money(totals.all) }}</span>
+                        {{ money(totals.all) }}
                     </dd>
                 </div>
                 <div v-if="totals.mine !== null" class="text-end">
@@ -138,7 +138,7 @@ function filter(changes: Partial<PeriodQuery & { category: string }>) {
                         {{ t('bills.totals.mine') }}
                     </dt>
                     <dd class="text-lg font-semibold tabular-nums">
-                        <span dir="ltr">{{ money(totals.mine) }}</span>
+                        {{ money(totals.mine) }}
                     </dd>
                 </div>
             </dl>
@@ -203,7 +203,7 @@ function filter(changes: Partial<PeriodQuery & { category: string }>) {
                         </div>
                         <div class="flex shrink-0 flex-col items-end">
                             <span class="font-medium tabular-nums">
-                                <span dir="ltr">{{ money(bill.amount) }}</span>
+                                {{ money(bill.amount) }}
                             </span>
                             <span
                                 v-if="bill.my_share !== null"
@@ -211,9 +211,7 @@ function filter(changes: Partial<PeriodQuery & { category: string }>) {
                                 data-test="my-share"
                             >
                                 {{ t('bills.my_share') }}
-                                <span dir="ltr">{{
-                                    money(bill.my_share)
-                                }}</span>
+                                {{ money(bill.my_share) }}
                             </span>
                         </div>
                     </Link>

@@ -97,7 +97,7 @@ function remove() {
             <p
                 class="mt-1 text-[clamp(1.75rem,9vw,2.25rem)] font-semibold tracking-tight tabular-nums"
             >
-                <span dir="ltr">{{ money(bill.amount) }}</span>
+                {{ money(bill.amount) }}
             </p>
             <p
                 class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
@@ -167,7 +167,7 @@ function remove() {
                                 : 'font-medium'
                         "
                     >
-                        <span dir="ltr">{{ money(share.amount) }}</span>
+                        {{ money(share.amount) }}
                     </span>
                 </li>
                 <li
@@ -175,7 +175,7 @@ function remove() {
                 >
                     <span>{{ t('bills.detail.total') }}</span>
                     <span class="tabular-nums">
-                        <span dir="ltr">{{ money(bill.amount) }}</span>
+                        {{ money(bill.amount) }}
                     </span>
                 </li>
             </ul>

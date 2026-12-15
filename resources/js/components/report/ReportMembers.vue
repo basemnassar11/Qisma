@@ -55,7 +55,6 @@ const { t, money, percent } = useI18n();
                     <span
                         class="text-lg font-semibold whitespace-nowrap tabular-nums"
                         :class="balanceStatus(member.balance).text"
-                        dir="ltr"
                     >
                         {{ money(member.balance) }}
                     </span>

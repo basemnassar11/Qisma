@@ -150,7 +150,7 @@ const overpayNote = computed(() => {
                         @click="amount = formatHundredths(fullAmount)"
                     >
                         {{ t('settlements.full_amount') }}
-                        <span dir="ltr" class="tabular-nums">{{
+                        <span class="tabular-nums">{{
                             money(fullAmount)
                         }}</span>
                     </Button>
@@ -266,7 +266,6 @@ const overpayNote = computed(() => {
                         <span
                             class="tabular-nums"
                             :class="balanceStatus(row.before).text"
-                            dir="ltr"
                             >{{ money(row.before) }}</span
                         >
                         <ArrowRight
@@ -276,7 +275,6 @@ const overpayNote = computed(() => {
                         <span
                             class="font-semibold tabular-nums"
                             :class="balanceStatus(row.after).text"
-                            dir="ltr"
                             >{{ money(row.after) }}</span
                         >
                         <Badge

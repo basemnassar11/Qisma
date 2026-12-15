@@ -26,3 +26,16 @@ export function formatHundredths(
 
     return `${hundredths < 0 ? '-' : ''}${group ? whole.toLocaleString('en-US') : whole}.${String(abs % 100).padStart(2, '0')}`;
 }
+
+/** Integer piasters + currency label -> "1,234.50 ج.م" (ar: number isolated LTR, then label) or "EGP 1,234.50" (en). */
+export function formatMoney(
+    piasters: number,
+    label: string,
+    locale: string,
+): string {
+    const amount = formatHundredths(piasters, { group: true });
+
+    return locale === 'ar'
+        ? `\u2066${amount}\u2069 ${label}`
+        : `${label} ${amount}`;
+}
