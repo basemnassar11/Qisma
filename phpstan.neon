@@ -11,3 +11,6 @@ parameters:
         - routes/
 
     level: 7
+
+    # Per-checkout cache: parallel worktrees sharing the default /tmp/phpstan made runs flaky.
+    tmpDir: storage/framework/cache/phpstan
