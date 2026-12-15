@@ -185,7 +185,7 @@ Row primary text (names, Bill titles) is Body at weight 500; amounts at the row 
 
 Inputs use 1rem on phones and drop to 0.875rem from `md` up, which stops iOS from zooming on focus.
 
-**The LTR Figures Rule.** Every money amount and date is wrapped in `dir="ltr"`, even inside Arabic text, so the minus sign and digits read correctly.
+**The LTR Figures Rule.** Every date and percentage is wrapped in `dir="ltr"`, even inside Arabic text, so the minus sign and digits read correctly. Money is the exception: `money()` isolates the number itself so Arabic reads number then label ("100.00 د.أ"), and it must never sit inside a `dir="ltr"` wrapper.
 
 ## Layout
 

@@ -47,7 +47,15 @@ const { t, money, percent } = useI18n();
                             class="whitespace-nowrap"
                         >
                             {{ t(`reports.${item.key}`) }}
-                            <span dir="ltr">{{ item.value }}</span>
+                            <!-- money() isolates itself; only the percentage needs the LTR wrapper. -->
+                            <span
+                                :dir="
+                                    item.key === 'default_share'
+                                        ? 'ltr'
+                                        : undefined
+                                "
+                                >{{ item.value }}</span
+                            >
                         </span>
                     </p>
                 </div>
