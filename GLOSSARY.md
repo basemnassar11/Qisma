@@ -71,5 +71,5 @@ _Avoid_: Payoff plan, suggested payments
 ### Reporting
 
 **Period**:
-A calendar month, used to report **Bills**, **Settlements** and closing **Net Balances**.
-_Avoid_: Month, statement, cycle
+An inclusive span of whole days, from a start date to an end date, used to report **Bills**, **Settlements** and the **Net Balances** as they stand on its last day. It is picked as a calendar month, a calendar year, or a custom range; a calendar month is the default.
+_Avoid_: Date range, window, statement, cycle

@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\BillCategory;
 use Illuminate\Validation\Rule;
 
-class FilterBillsRequest extends MonthFilterRequest
+class FilterBillsRequest extends PeriodFilterRequest
 {
     /**
      * @return array<string, array<int, mixed>>

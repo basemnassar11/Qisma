@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\LogsActivity;
+use App\Queries\Period;
 use Database\Factories\SettlementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -54,16 +55,14 @@ class Settlement extends Model
     }
 
     /**
-     * Settlements dated within the calendar month "YYYY-MM".
+     * Settlements dated within the Period, both end days included.
      *
      * @param  Builder<Settlement>  $query
      */
     #[Scope]
-    protected function inMonth(Builder $query, string $month): void
+    protected function inPeriod(Builder $query, Period $period): void
     {
-        $start = Carbon::createFromFormat('!Y-m', $month);
-
-        $query->whereBetween('settled_at', [$start->toDateString(), $start->endOfMonth()->toDateString()]);
+        $query->whereBetween('settled_at', [$period->from->toDateString(), $period->to->toDateString()]);
     }
 
     /**

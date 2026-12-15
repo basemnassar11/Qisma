@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { useI18n } from '@/composables/useI18n';
-import { monthLabel } from '@/lib/month';
 import type { Report } from '@/types/report';
 import ReportMembers from './ReportMembers.vue';
 import ReportPlan from './ReportPlan.vue';
 
 defineProps<{ report: Report }>();
 
-const { t, dir, locale } = useI18n();
+const { t, dir } = useI18n();
 </script>
 
 <template>
@@ -31,7 +30,7 @@ const { t, dir, locale } = useI18n();
             <div class="text-end">
                 <p class="text-xs text-[#ccfbf1]">{{ t('reports.title') }}</p>
                 <h2 class="text-xl font-semibold tracking-tight">
-                    {{ monthLabel(report.month, locale) }}
+                    {{ report.period.label }}
                 </h2>
             </div>
         </header>

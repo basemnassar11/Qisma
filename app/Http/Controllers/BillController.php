@@ -22,13 +22,13 @@ class BillController extends Controller
     {
         Gate::authorize('viewAny', Bill::class);
 
-        $month = $request->month();
+        $period = $request->period();
         $category = $request->validated('category');
 
         $myId = $request->user()->member?->id;
 
         $filtered = Bill::query()
-            ->inMonth($month)
+            ->inPeriod($period)
             ->when($category, fn ($query) => $query->where('category', $category));
 
         $bills = (clone $filtered)
@@ -48,7 +48,8 @@ class BillController extends Controller
                     ->sum('amount') : null,
             ],
             'bills' => $bills,
-            'filters' => ['month' => $month, 'category' => $category],
+            'period' => $period->toArray(),
+            'filters' => ['category' => $category],
             'categories' => $this->categories(),
         ]);
     }

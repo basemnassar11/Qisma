@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from '@/composables/useI18n';
-import { monthLabel } from '@/lib/month';
 import type { Report } from '@/types/report';
 import ReportKpis from './ReportKpis.vue';
 import ReportItems from './ReportItems.vue';
 
 defineProps<{ report: Report }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 </script>
 
 <template>
@@ -24,7 +23,7 @@ const { t, locale } = useI18n();
                 </h1>
                 <p>
                     {{ t('reports.period') }}:
-                    {{ monthLabel(report.month, locale) }}
+                    {{ report.period.label }}
                 </p>
             </header>
 

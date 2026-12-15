@@ -32,9 +32,12 @@ function seedReportFixture(): void
     Settlement::factory()->create(['from_member_id' => $basem->id, 'to_member_id' => $ahmed->id, 'amount' => 1000, 'settled_at' => '2026-12-03']);
 }
 
-function reportPage(string $month): Closure
+/** @param  string|array<string, string>  $period  a "Y-m" month or a query such as ['from' => …, 'to' => …] */
+function reportPage(string|array $period): Closure
 {
-    return fn () => test()->actingAs(User::factory()->create())->get(route('reports.show', ['month' => $month]));
+    $query = is_string($period) ? ['month' => $period] : $period;
+
+    return fn () => test()->actingAs(User::factory()->create())->get(route('reports.show', $query));
 }
 
 test('guests are redirected to login', function () {
@@ -45,13 +48,13 @@ test('the report defaults to the current Period', function () {
     $this->actingAs(User::factory()->create())->get(route('reports.show'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('reports/Show')
-            ->where('report.month', now()->format('Y-m')));
+            ->where('report.period.from', now()->startOfMonth()->toDateString()));
 });
 
 test('a malformed Period falls back to the current Period', function () {
     $this->actingAs(User::factory()->create())->get(route('reports.show', ['month' => 'nope']))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('report.month', now()->format('Y-m')));
+        ->assertInertia(fn (Assert $page) => $page->where('report.period.from', now()->startOfMonth()->toDateString()));
 });
 
 test('the KPI totals match the hand-computed values', function () {
@@ -132,3 +135,35 @@ test('inactive Members show only when they have activity or a balance in the Per
 
     reportPage('2026-11')()->assertInertia(fn (Assert $page) => $page->has('report.members', 2));
 });
+
+test('a from–to report keeps activity inside the range and closes balances as of its last day', function () {
+    seedReportFixture();
+
+    // 5 Nov – 2 Dec: Bills 100.00 + 200.00, Settled 40.00 (the 3 Dec one is after `to`).
+    // Closing on 2 Dec: Ahmed 300+200-150-50-100-40 = +160.00, Basem -160.00.
+    reportPage(['from' => '2026-11-05', 'to' => '2026-12-02'])()->assertInertia(fn (Assert $page) => $page
+        ->where('report.totals', ['bills' => 30000, 'settled' => 4000, 'unsettled' => 16000])
+        ->has('report.bills', 2)
+        ->has('report.settlements', 1)
+        ->where('report.transfers', [['from' => 2, 'to' => 1, 'piasters' => 16000]]));
+});
+
+test('the report label and filename follow the kind of Period', function (array|string $period, string $locale, string $kind, string $label, string $filename) {
+    $user = User::factory()->create(['locale' => $locale]);
+    $query = is_string($period) ? ['month' => $period] : $period;
+
+    $this->actingAs($user)->get(route('reports.show', $query))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('report.period.kind', $kind)
+            ->where('report.period.label', $label)
+            ->where('report.period.filename', $filename));
+})->with([
+    'month' => ['2026-03', 'en', 'month', 'March 2026', 'qisma-2026-03'],
+    'month as from–to' => [['from' => '2026-03-01', 'to' => '2026-03-31'], 'en', 'month', 'March 2026', 'qisma-2026-03'],
+    'month (ar)' => ['2026-03', 'ar', 'month', 'مارس 2026', 'qisma-2026-03'],
+    'year' => [['from' => '2026-01-01', 'to' => '2026-12-31'], 'en', 'year', '2026', 'qisma-2026'],
+    'year (ar)' => [['from' => '2026-01-01', 'to' => '2026-12-31'], 'ar', 'year', '2026', 'qisma-2026'],
+    'range' => [['from' => '2026-08-12', 'to' => '2026-08-20'], 'en', 'range', '12 Aug – 20 Aug 2026', 'qisma-2026-08-12_2026-08-20'],
+    'range (ar)' => [['from' => '2026-08-12', 'to' => '2026-08-20'], 'ar', 'range', '12 أغسطس – 20 أغسطس 2026', 'qisma-2026-08-12_2026-08-20'],
+    'range across years' => [['from' => '2025-12-28', 'to' => '2026-01-03'], 'en', 'range', '28 Dec 2025 – 3 Jan 2026', 'qisma-2025-12-28_2026-01-03'],
+]);

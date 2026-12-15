@@ -7,7 +7,6 @@ use App\Models\Bill;
 use App\Models\BillShare;
 use App\Models\Member;
 use App\Models\Settlement;
-use Illuminate\Support\Carbon;
 
 /**
  * The single props array behind every Period report output (page, PNG card, text summary, printable report).
@@ -16,9 +15,8 @@ use Illuminate\Support\Carbon;
 final class PeriodReport
 {
     /**
-     * @param  string  $month  "Y-m"
      * @return array{
-     *     month: string,
+     *     period: array{from: string, to: string, kind: 'month'|'year'|'range', label: string, filename: string},
      *     totals: array{bills: int, settled: int, unsettled: int},
      *     members: array<int, array{id: int, name: string, is_active: bool, default_bps: int, paid: int, share: int, balance: int}>,
      *     transfers: list<array{from: int, to: int, piasters: int}>,
@@ -26,13 +24,13 @@ final class PeriodReport
      *     settlements: array<int, array{id: int, from: string, to: string, amount: int, settled_at: string, note: string|null}>
      * }
      */
-    public static function for(string $month): array
+    public static function for(Period $period): array
     {
-        $end = Carbon::createFromFormat('!Y-m', $month)->endOfMonth()->toDateString();
+        $end = $period->to->toDateString();
 
-        $bills = Bill::with(['payer:id,name', 'shares'])->inMonth($month)->orderBy('bill_date')->orderBy('id')->get();
+        $bills = Bill::with(['payer:id,name', 'shares'])->inPeriod($period)->orderBy('bill_date')->orderBy('id')->get();
         $settlements = Settlement::with(['from:id,name', 'to:id,name'])
-            ->inMonth($month)
+            ->inPeriod($period)
             ->orderBy('settled_at')->orderBy('id')->get();
 
         $paid = $bills->groupBy('paid_by_member_id')->map->sum('amount');
@@ -40,7 +38,7 @@ final class PeriodReport
         $closing = NetBalances::all(asOf: $end);
 
         return [
-            'month' => $month,
+            'period' => $period->toArray(),
             'totals' => [
                 'bills' => (int) $bills->sum('amount'),
                 'settled' => (int) $settlements->sum('amount'),

@@ -178,7 +178,8 @@ test('the Period filter lists only that Period, newest first', function () {
         ->get(route('settlements.index', ['month' => '2026-12']))
         ->assertInertia(fn (Assert $page) => $page
             ->component('settlements/Index')
-            ->where('month', '2026-12')
+            ->where('period.from', '2026-12-01')
+            ->where('period.to', '2026-12-31')
             ->has('settlements', 2)
             ->where('settlements.0.note', 'dec-late')
             ->where('settlements.1.note', 'dec-early'));
@@ -189,11 +190,25 @@ test('the list defaults to the current Period and ignores a malformed month', fu
     Settlement::factory()->create(['settled_at' => '2026-12-02']);
     Settlement::factory()->create(['settled_at' => '2026-10-02']);
 
-    foreach ([[], ['month' => 'garbage']] as $query) {
+    foreach ([[], ['month' => 'garbage'], ['from' => '2026-12-20', 'to' => '2026-10-01']] as $query) {
         $this->actingAs($this->user)
             ->get(route('settlements.index', $query))
-            ->assertInertia(fn (Assert $page) => $page->where('month', '2026-12')->has('settlements', 1));
+            ->assertInertia(fn (Assert $page) => $page->where('period.from', '2026-12-01')->has('settlements', 1));
     }
+});
+
+test('a from–to Period lists Settlements on both end days and totals them', function () {
+    Settlement::factory()->create(['settled_at' => '2026-08-11', 'amount' => 1]);
+    Settlement::factory()->create(['settled_at' => '2026-08-12', 'amount' => 100]);
+    Settlement::factory()->create(['settled_at' => '2026-08-20', 'amount' => 200]);
+    Settlement::factory()->create(['settled_at' => '2026-08-21', 'amount' => 4]);
+
+    $this->actingAs($this->user)
+        ->get(route('settlements.index', ['from' => '2026-08-12', 'to' => '2026-08-20']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period.kind', 'range')
+            ->has('settlements', 2)
+            ->where('totals.all', 300));
 });
 
 test('list rows tell the viewer what they may do', function () {

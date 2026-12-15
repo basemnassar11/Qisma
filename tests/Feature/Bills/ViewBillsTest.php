@@ -19,7 +19,9 @@ test('the index defaults to the current Period, newest first', function () {
     $this->actingAs($this->user)->get(route('bills.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('bills/Index')
-            ->where('filters.month', '2026-12')
+            ->where('period.from', '2026-12-01')
+            ->where('period.to', '2026-12-31')
+            ->where('period.kind', 'month')
             ->where('filters.category', null)
             ->has('bills.data', 2)
             ->where('bills.data.0.title', 'New')
@@ -58,10 +60,56 @@ test('a malformed Period or unknown category falls back to the unfiltered view',
     $this->actingAs($this->user)->get(route('bills.index', ['month' => '2026-13', 'category' => 'rent']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filters.month', '2026-12')
+            ->where('period.from', '2026-12-01')
             ->where('filters.category', null)
             ->has('bills.data', 2));
 });
+
+test('a from–to Period returns only those days, inclusive of both ends', function () {
+    Bill::factory()->create(['title' => 'First', 'bill_date' => '2026-08-12']);
+    Bill::factory()->create(['title' => 'Last', 'bill_date' => '2026-08-20']);
+    Bill::factory()->create(['title' => 'Before', 'bill_date' => '2026-08-11']);
+    Bill::factory()->create(['title' => 'After', 'bill_date' => '2026-08-21']);
+
+    $this->actingAs($this->user)->get(route('bills.index', ['from' => '2026-08-12', 'to' => '2026-08-20']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period.from', '2026-08-12')
+            ->where('period.to', '2026-08-20')
+            ->where('period.kind', 'range')
+            ->has('bills.data', 2)
+            ->where('bills.data.0.title', 'Last')
+            ->where('bills.data.1.title', 'First'));
+});
+
+test('a year Period combines with the category filter and totals', function () {
+    Bill::factory()->create(['category' => 'water', 'amount' => 1000, 'bill_date' => '2026-01-01']);
+    Bill::factory()->create(['category' => 'water', 'amount' => 2000, 'bill_date' => '2026-12-31']);
+    Bill::factory()->create(['category' => 'water', 'amount' => 4000, 'bill_date' => '2025-12-31']);
+    Bill::factory()->create(['category' => 'internet', 'amount' => 8000, 'bill_date' => '2026-06-01']);
+
+    $this->actingAs($this->user)->get(route('bills.index', ['from' => '2026-01-01', 'to' => '2026-12-31', 'category' => 'water']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period.kind', 'year')
+            ->has('bills.data', 2)
+            ->where('totals.all', 3000));
+});
+
+test('a reversed, half or malformed from–to Period falls back to the current month', function (array $query) {
+    Bill::factory()->create(['bill_date' => '2026-12-02']);
+    Bill::factory()->create(['bill_date' => '2026-08-15']);
+
+    $this->actingAs($this->user)->get(route('bills.index', $query))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period.from', '2026-12-01')
+            ->where('period.to', '2026-12-31')
+            ->has('bills.data', 1));
+})->with([
+    'reversed' => [['from' => '2026-08-20', 'to' => '2026-08-12']],
+    'half' => [['from' => '2026-08-12']],
+    'impossible day' => [['from' => '2026-02-30', 'to' => '2026-08-20']],
+    'garbage' => [['from' => 'x', 'to' => 'y']],
+]);
 
 test('the index paginates', function () {
     Bill::factory()->count(20)->create(['bill_date' => '2026-12-02']);

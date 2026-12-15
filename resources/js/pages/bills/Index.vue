@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
-import MonthStepper from '@/components/MonthStepper.vue';
+import { computed } from 'vue';
 import NativeSelect from '@/components/NativeSelect.vue';
+import PeriodPicker from '@/components/PeriodPicker.vue';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
-import { shiftMonth } from '@/lib/month';
+import type { Period, PeriodQuery } from '@/lib/period';
+import { shiftPeriod } from '@/lib/period';
 import { create, index, show } from '@/routes/bills';
 
 type BillRow = {
@@ -35,20 +37,29 @@ const props = defineProps<{
         next_page_url: string | null;
         links: PageLink[];
     };
-    filters: { month: string; category: string | null };
+    period: Period;
+    filters: { category: string | null };
     categories: string[];
 }>();
 
 const { t, money } = useI18n();
 
+const previous = computed(() => shiftPeriod(props.period, -1));
+
 /** Reload with the changed filter; clears paging by omitting `page`. */
-function filter(changes: Partial<{ month: string; category: string }>) {
-    const next = { ...props.filters, ...changes };
+function filter(changes: Partial<PeriodQuery & { category: string }>) {
+    const next = {
+        from: props.period.from,
+        to: props.period.to,
+        ...props.filters,
+        ...changes,
+    };
 
     router.get(
         index({
             query: {
-                month: next.month || undefined,
+                from: next.from,
+                to: next.to,
                 category: next.category || undefined,
             },
         }),
@@ -79,11 +90,10 @@ function filter(changes: Partial<{ month: string; category: string }>) {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <MonthStepper
-                class="w-full sm:w-auto"
-                :month="filters.month"
+            <PeriodPicker
+                :period="period"
                 :label="t('bills.filter.month')"
-                @change="filter({ month: $event })"
+                @change="filter($event)"
             />
             <NativeSelect
                 id="category"
@@ -146,7 +156,7 @@ function filter(changes: Partial<{ month: string; category: string }>) {
                         )
                     }}
                 </p>
-                <!-- A filtered month may still have bills in other categories: offer those first. -->
+                <!-- A filtered Period may still have bills in other categories: offer those first; a custom range has no previous step. -->
                 <Button
                     v-if="filters.category"
                     variant="outline"
@@ -157,12 +167,19 @@ function filter(changes: Partial<{ month: string; category: string }>) {
                     {{ t('bills.filter.all') }}
                 </Button>
                 <Button
-                    v-else
+                    v-else-if="previous"
                     variant="outline"
                     size="sm"
-                    @click="filter({ month: shiftMonth(filters.month, -1) })"
+                    data-test="previous-period"
+                    @click="filter(previous)"
                 >
-                    {{ t('bills.month.prev') }}
+                    {{
+                        t(
+                            period.kind === 'year'
+                                ? 'period.prev_year'
+                                : 'bills.month.prev',
+                        )
+                    }}
                 </Button>
             </div>
 

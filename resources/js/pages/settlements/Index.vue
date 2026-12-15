@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import MonthStepper from '@/components/MonthStepper.vue';
+import PeriodPicker from '@/components/PeriodPicker.vue';
 import TransferParties from '@/components/TransferParties.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
-import { shiftMonth } from '@/lib/month';
+import type { Period, PeriodQuery } from '@/lib/period';
+import { shiftPeriod } from '@/lib/period';
 import { create, destroy, edit, index } from '@/routes/settlements';
 
 type Settlement = {
@@ -26,7 +27,7 @@ defineOptions({
 });
 
 const props = defineProps<{
-    month: string;
+    period: Period;
     my_member_id: number | null;
     totals: { all: number; paid: number | null; received: number | null };
     settlements: Settlement[];
@@ -34,9 +35,9 @@ const props = defineProps<{
 
 const { t, money } = useI18n();
 
-function goToMonth(month: string) {
-    if (month) {
-        router.get(index({ query: { month } }), {}, { preserveScroll: true });
+function goTo(query: PeriodQuery | null) {
+    if (query) {
+        router.get(index({ query }), {}, { preserveScroll: true });
     }
 }
 
@@ -67,11 +68,10 @@ function remove(settlement: Settlement) {
             </Button>
         </div>
 
-        <MonthStepper
-            class="sm:self-start"
-            :month="month"
+        <PeriodPicker
+            :period="period"
             :label="t('settlements.month')"
-            @change="goToMonth"
+            @change="goTo"
         />
 
         <section
@@ -122,11 +122,18 @@ function remove(settlement: Settlement) {
                     {{ t('settlements.empty') }}
                 </p>
                 <Button
+                    v-if="period.kind !== 'range'"
                     variant="outline"
                     size="sm"
-                    @click="goToMonth(shiftMonth(month, -1))"
+                    @click="goTo(shiftPeriod(period, -1))"
                 >
-                    {{ t('bills.month.prev') }}
+                    {{
+                        t(
+                            period.kind === 'year'
+                                ? 'period.prev_year'
+                                : 'bills.month.prev',
+                        )
+                    }}
                 </Button>
             </div>
 

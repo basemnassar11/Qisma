@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\MonthFilterRequest;
+use App\Http\Requests\PeriodFilterRequest;
 use App\Http\Requests\StoreSettlementRequest;
 use App\Http\Requests\UpdateSettlementRequest;
 use App\Models\Member;
@@ -16,21 +16,21 @@ use Inertia\Response;
 
 class SettlementController extends Controller
 {
-    public function index(MonthFilterRequest $request): Response
+    public function index(PeriodFilterRequest $request): Response
     {
         Gate::authorize('viewAny', Settlement::class);
 
-        $month = $request->month();
+        $period = $request->period();
         $user = $request->user();
         $myId = $user->member?->id;
 
         $settlements = Settlement::with(['from:id,name', 'to:id,name'])
-            ->inMonth($month)
+            ->inPeriod($period)
             ->orderByDesc('settled_at')->orderByDesc('id')
             ->get();
 
         return Inertia::render('settlements/Index', [
-            'month' => $month,
+            'period' => $period->toArray(),
             'my_member_id' => $myId,
             'totals' => [
                 'all' => (int) $settlements->sum('amount'),

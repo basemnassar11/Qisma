@@ -1,6 +1,8 @@
+import type { Period } from '@/lib/period';
+
 /** Props of one Period report; shared by the page, PNG card, text summary and printable report. */
 export type Report = {
-    month: string;
+    period: Period;
     totals: { bills: number; settled: number; unsettled: number };
     members: {
         id: number;

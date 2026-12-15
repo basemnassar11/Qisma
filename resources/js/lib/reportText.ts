@@ -21,7 +21,7 @@ export function buildReportText(
 
     return [
         `*${t('reports.card_title')}*`,
-        `${t('reports.period')}: ${report.month}`,
+        `${t('reports.period')}: ${report.period.label}`,
         '',
         `${t('reports.bills')}: ${money(report.totals.bills)}`,
         `${t('reports.settled')}: ${money(report.totals.settled)}`,

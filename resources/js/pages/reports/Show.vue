@@ -3,7 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import { Download, Ellipsis, FileText, Printer, Share2 } from '@lucide/vue';
 import { onMounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
-import MonthStepper from '@/components/MonthStepper.vue';
+import PeriodPicker from '@/components/PeriodPicker.vue';
 import ReportCard from '@/components/report/ReportCard.vue';
 import ReportMembers from '@/components/report/ReportMembers.vue';
 import ReportPlan from '@/components/report/ReportPlan.vue';
@@ -17,6 +17,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useI18n } from '@/composables/useI18n';
+import type { PeriodQuery } from '@/lib/period';
 import { buildReportText } from '@/lib/reportText';
 import {
     downloadBlob,
@@ -37,7 +38,7 @@ const props = defineProps<{ report: Report }>();
 const { t, money } = useI18n();
 
 const card = ref<InstanceType<typeof ReportCard> | null>(null);
-const filename = () => `qisma-${props.report.month}.png`;
+const filename = () => `${props.report.period.filename}.png`;
 
 // Rendered ahead of the click: navigator.share needs a fresh user gesture, which a slow render would lose (iOS Safari).
 let png: Promise<Blob> | null = null;
@@ -50,7 +51,7 @@ function prepare() {
 }
 
 onMounted(prepare);
-// Replace the promise at once, so a tap before the new card renders waits for this month's image, never the last one.
+// Replace the promise at once, so a tap before the new card renders waits for this Period's image, never the last one.
 watch(
     () => props.report,
     () => {
@@ -109,8 +110,8 @@ async function copyText() {
     }
 }
 
-function pick(month: string) {
-    router.get(show({ query: { month } }), {}, { preserveScroll: true });
+function pick(query: PeriodQuery) {
+    router.get(show({ query }), {}, { preserveScroll: true });
 }
 </script>
 
@@ -164,9 +165,8 @@ function pick(month: string) {
             </div>
         </div>
 
-        <MonthStepper
-            class="sm:self-start"
-            :month="report.month"
+        <PeriodPicker
+            :period="report.period"
             :label="t('reports.period')"
             @change="pick"
         />

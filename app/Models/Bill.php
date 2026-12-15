@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\LogsActivity;
 use App\Enums\BillCategory;
 use App\Enums\SplitMode;
+use App\Queries\Period;
 use Database\Factories\BillFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -89,16 +90,14 @@ class Bill extends Model
     }
 
     /**
-     * Bills dated within the calendar month "YYYY-MM".
+     * Bills dated within the Period, both end days included.
      *
      * @param  Builder<Bill>  $query
      */
     #[Scope]
-    protected function inMonth(Builder $query, string $month): void
+    protected function inPeriod(Builder $query, Period $period): void
     {
-        $start = Carbon::createFromFormat('!Y-m', $month);
-
-        $query->whereBetween('bill_date', [$start->toDateString(), $start->endOfMonth()->toDateString()]);
+        $query->whereBetween('bill_date', [$period->from->toDateString(), $period->to->toDateString()]);
     }
 
     /**
