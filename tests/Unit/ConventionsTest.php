@@ -79,26 +79,45 @@ test('every t() key used by the frontend exists', function () {
     expect($missing)->toBe([]);
 });
 
-test('money() is never wrapped in a left-to-right element', function () {
-    // money() isolates its own number; a dir="ltr" wrapper flips Arabic back to "د.أ 100.00".
+test('left-to-right elements hold only dates, percentages, ids and inputs', function () {
+    // An allow-list, not a money() ban: money() isolates its own number, and a dir="ltr" wrapper flips
+    // Arabic back to "د.أ 100.00" even when the amount arrives through a variable. Extend the list for
+    // a new kind of LTR figure; never add money to it.
+    $allowed = '/^\s*(?:(?:percent|when|pretty|t)\(|[\w.?]+(?:_date|_at|_id)\s*$)/';
     $hits = [];
 
     foreach (appFrontendFiles()->name('*.vue') as $file) {
-        preg_match_all('/<([\w-]+)\b[^>]*\bdir="ltr"[^>]*>(.*?)<\/\1>/s', $file->getContents(), $m);
-        foreach ($m[2] as $inner) {
-            if (str_contains($inner, 'money(')) {
-                $hits[] = $file->getRelativePathname();
+        preg_match_all('/<([\w-]+)\b[^>]*\bdir="ltr"[^>]*>(.*?)<\/\1\s*>/s', $file->getContents(), $elements);
+        foreach ($elements[2] as $inner) {
+            preg_match_all('/\{\{(.*?)\}\}/s', $inner, $mustaches);
+            foreach ($mustaches[1] as $expr) {
+                if (str_contains($expr, 'money(') || ! preg_match($allowed, $expr)) {
+                    $hits[] = $file->getRelativePathname().': {{'.trim($expr).'}}';
+                }
             }
         }
     }
 
-    expect(array_values(array_unique($hits)))->toBe([]);
+    expect($hits)->toBe([]);
 });
 
 test('lang files keep bidi isolates escaped', function (string $file) {
     // Raw U+2066–U+2069 are invisible in diffs; re-serialising a lang file with a script unescapes them.
     expect(preg_match('/[\x{2066}-\x{2069}]/u', file_get_contents(repoPath($file))))->toBe(0);
 })->with(['lang/ar.json', 'lang/en.json', 'lang/account/ar.json', 'lang/account/en.json']);
+
+test('frontend source keeps bidi isolates escaped', function () {
+    // Same reason as the lang files: write \u2066 / \u2069, never the raw invisible character.
+    $raw = [];
+
+    foreach (appFrontendFiles() as $file) {
+        if (preg_match('/[\x{2066}-\x{2069}]/u', $file->getContents())) {
+            $raw[] = $file->getRelativePathname();
+        }
+    }
+
+    expect($raw)->toBe([]);
+});
 
 test('repo paths named in agent docs exist', function (string $doc) {
     preg_match_all('#`((?:app|resources|tests|lang|scripts|docs|database|routes|config)/[^`\s:()]+)#', file_get_contents(repoPath($doc)), $matches);
