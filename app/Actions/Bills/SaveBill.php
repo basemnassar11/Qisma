@@ -14,7 +14,7 @@ use RuntimeException;
 
 /**
  * Write path for creating or editing a Bill: resolve who participates and at what bps, allocate, freeze the Shares.
- * An edit replaces the Bill's Shares, so they are recomputed from the current split.
+ * An edit replaces the Bill's Shares, reallocated with the stored percentages unless the mode or participants change (ADR 0002).
  * A receipt upload replaces the old one and `remove_receipt` drops it; the replaced file is deleted from the private disk.
  */
 class SaveBill
@@ -26,7 +26,7 @@ class SaveBill
     {
         $piasters = Arr::integer($data, 'amount');
         $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
-        $bps = BillForm::bps($mode, $data);
+        $bps = BillForm::bps($mode, $data, $bill);
 
         $oldReceipt = $bill?->receipt_path;
         $before = $bill?->activitySnapshot();
