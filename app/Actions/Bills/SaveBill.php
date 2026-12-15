@@ -3,7 +3,6 @@
 namespace App\Actions\Bills;
 
 use App\Enums\SplitMode;
-use App\Ledger\Hundredths;
 use App\Ledger\Ledger;
 use App\Ledger\SplitException;
 use App\Models\Bill;
@@ -24,11 +23,11 @@ use RuntimeException;
 class SaveBill
 {
     /**
-     * @param  array<string, mixed>  $data  validated input; `amount` is a decimal string
+     * @param  array<string, mixed>  $data  validated input; `amount` is piasters and `percentages` are basis points (see HasTypedFields)
      */
     public function __invoke(array $data, User $user, ?Bill $bill = null): Bill
     {
-        $piasters = Hundredths::fromDecimal(Arr::string($data, 'amount'));
+        $piasters = Arr::integer($data, 'amount');
         $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
         $bps = $this->participants($mode, $data);
 
@@ -91,7 +90,7 @@ class SaveBill
     {
         $members = Member::all()->mapWithKeys(fn (Member $m) => [$m->id => ['default_bps' => $m->default_bps, 'is_active' => $m->is_active]])->all();
         $participants = array_values(array_map('intval', Arr::array($data, 'participants', [])));
-        $custom = array_map(fn ($typed) => Hundredths::fromDecimal((string) $typed), Arr::array($data, 'percentages', []));
+        $custom = Arr::array($data, 'percentages', []);
 
         try {
             return Ledger::splitBps($mode, $members, $participants, $custom);

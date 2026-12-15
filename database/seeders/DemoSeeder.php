@@ -60,14 +60,14 @@ class DemoSeeder extends Seeder
             $saveBill([
                 'title' => $title,
                 'category' => $category->value,
-                'amount' => $amount,
+                'amount' => Hundredths::fromDecimal($amount),
                 'bill_date' => $date($monthsAgo, $day),
                 'notes' => $notes,
                 'paid_by_member_id' => $payer->id,
                 ...match (true) {
                     $split === null => ['split_mode' => SplitMode::Default->value],
                     array_is_list($split) => ['split_mode' => SplitMode::Subset->value, 'participants' => $split],
-                    default => ['split_mode' => SplitMode::Custom->value, 'participants' => array_keys($split), 'percentages' => $split],
+                    default => ['split_mode' => SplitMode::Custom->value, 'participants' => array_keys($split), 'percentages' => array_map(fn (int|string $pct) => Hundredths::fromDecimal((string) $pct), $split)],
                 },
             ], $admin);
         }

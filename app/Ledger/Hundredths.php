@@ -13,6 +13,9 @@ final class Hundredths
     /** Validation regex for a positive money amount: up to 8 integer digits, up to 2 decimals, not zero. */
     public const AMOUNT_RULE = '/^(?!0+(\.0+)?$)\d{1,8}(\.\d{1,2})?$/';
 
+    /** Validation regex for a percentage: 0 to 100.00, up to 2 decimals. */
+    public const PERCENT_RULE = '/^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/';
+
     /**
      * "١٢٠٫٥" -> "120.5": Arabic-Indic and Persian digits and the Arabic decimal separator to ASCII,
      * so an amount typed on an Arabic phone keyboard validates and parses like any other.
