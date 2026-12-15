@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Actions\Bills;
+
+use App\Enums\SplitMode;
+use App\Ledger\Hundredths;
+use App\Ledger\Ledger;
+use App\Ledger\SplitException;
+use App\Models\Bill;
+use App\Models\Member;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Both directions of the Bill form: the Members and a saved Bill's values it is built from (encode),
+ * and the form input turned into each participant's basis points (decode).
+ */
+class BillForm
+{
+    /** @return Collection<int, Member> the Members the create and edit pages offer. */
+    public static function members(): Collection
+    {
+        return Member::orderBy('id')->get(['id', 'name', 'is_active', 'default_bps']);
+    }
+
+    /**
+     * A Bill's values for the edit page, in the format the form posts back.
+     *
+     * @return array<string, mixed>
+     */
+    public static function values(Bill $bill): array
+    {
+        return [
+            'id' => $bill->id,
+            'title' => $bill->title,
+            'category' => $bill->category,
+            'amount' => Hundredths::toDecimal($bill->amount),
+            'bill_date' => $bill->bill_date->toDateString(),
+            'paid_by_member_id' => $bill->paid_by_member_id,
+            'notes' => $bill->notes,
+            'split_mode' => $bill->split_mode,
+            // Default bills have no chosen participants; the form starts from everyone active.
+            'participants' => $bill->split_mode === SplitMode::Default ? [] : $bill->shares->pluck('member_id'),
+            'percentages' => $bill->split_mode === SplitMode::Custom
+                ? $bill->shares->mapWithKeys(fn ($share) => [$share->member_id => Hundredths::toDecimal($share->bps)])
+                : [],
+        ];
+    }
+
+    /**
+     * Each participant's bps (memberId => bps, id order) from the Ledger's Split Mode rules; a rejected split becomes a validation error.
+     *
+     * @param  array<string, mixed>  $data  validated input
+     * @return array<int, int>
+     */
+    public static function bps(SplitMode $mode, array $data): array
+    {
+        $members = Member::all()->mapWithKeys(fn (Member $m) => [$m->id => ['default_bps' => $m->default_bps, 'is_active' => $m->is_active]])->all();
+        $participants = array_values(array_map('intval', Arr::array($data, 'participants', [])));
+        $custom = Arr::array($data, 'percentages', []);
+
+        try {
+            return Ledger::splitBps($mode, $members, $participants, $custom);
+        } catch (SplitException $e) {
+            throw ValidationException::withMessages([$e->field => __($e->key, $e->replace)]);
+        }
+    }
+}

@@ -22,7 +22,8 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 
 ## Writes
 
-- `app/Actions/Bills/SaveBill.php`: the single create/edit Bill path. It takes integers (piasters, basis points) and freezes Shares and delegates the Split Mode rules to `Ledger::splitBps`, turning a `SplitException` into a validation error.
+- `app/Actions/Bills/BillForm.php`: both directions of the Bill form. `members()` is the Members payload for the create and edit pages, `values()` a Bill's values for the edit page, `bps()` the decode from form input to each participant's basis points (via `Ledger::splitBps`, turning a `SplitException` into a validation error on its field). Extend it, don't re-query Members in the controller.
+- `app/Actions/Bills/SaveBill.php`: the single create/edit Bill path. It takes integers (piasters, basis points), asks `BillForm::bps()` for the percentages, and owns persistence, receipts and the audit log.
 - `app/Concerns/LogsActivity.php`: add this trait to any model whose changes belong in the audit log.
 - Policies: `MemberPolicy` is the pattern for admin-only actions. Bills and Settlements can be edited by their creator or an admin.
 
