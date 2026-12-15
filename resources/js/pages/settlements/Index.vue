@@ -3,6 +3,7 @@ import PeriodPicker from '@/components/PeriodPicker.vue';
 import TransferParties from '@/components/TransferParties.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
 import type { Period, PeriodQuery } from '@/lib/period';
@@ -34,6 +35,8 @@ const props = defineProps<{
 }>();
 
 const { t, money } = useI18n();
+
+const previous = computed(() => shiftPeriod(props.period, -1));
 
 function goTo(query: PeriodQuery | null) {
     if (query) {
@@ -122,18 +125,12 @@ function remove(settlement: Settlement) {
                     {{ t('settlements.empty') }}
                 </p>
                 <Button
-                    v-if="period.kind !== 'range'"
+                    v-if="previous"
                     variant="outline"
                     size="sm"
-                    @click="goTo(shiftPeriod(period, -1))"
+                    @click="goTo(previous)"
                 >
-                    {{
-                        t(
-                            period.kind === 'year'
-                                ? 'period.prev_year'
-                                : 'bills.month.prev',
-                        )
-                    }}
+                    {{ t(`period.prev_${period.kind}`) }}
                 </Button>
             </div>
 

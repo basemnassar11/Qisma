@@ -173,13 +173,7 @@ function filter(changes: Partial<PeriodQuery & { category: string }>) {
                     data-test="previous-period"
                     @click="filter(previous)"
                 >
-                    {{
-                        t(
-                            period.kind === 'year'
-                                ? 'period.prev_year'
-                                : 'bills.month.prev',
-                        )
-                    }}
+                    {{ t(`period.prev_${period.kind}`) }}
                 </Button>
             </div>
 

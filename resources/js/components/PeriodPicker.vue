@@ -118,9 +118,7 @@ function pickYear(year: string) {
             <Button
                 variant="ghost"
                 size="icon"
-                :aria-label="
-                    t(mode === 'year' ? 'period.prev_year' : 'bills.month.prev')
-                "
+                :aria-label="t(`period.prev_${mode}`)"
                 data-test="period-prev"
                 @click="step(-1)"
             >
@@ -150,9 +148,7 @@ function pickYear(year: string) {
             <Button
                 variant="ghost"
                 size="icon"
-                :aria-label="
-                    t(mode === 'year' ? 'period.next_year' : 'bills.month.next')
-                "
+                :aria-label="t(`period.next_${mode}`)"
                 data-test="period-next"
                 @click="step(1)"
             >

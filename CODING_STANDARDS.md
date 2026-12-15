@@ -11,7 +11,7 @@ Each of these has exactly one implementation. A second copy is a finding, even w
 - Splitting money into Shares: `Ledger::allocate()`. Shares are always derived from the basis points the Bill stores.
 - Showing a number: `money()` and `percent()` from `useI18n()`.
 - Writing a Bill: `SaveBill`.
-- Filtering by `?month=`: `MonthFilterRequest`.
+- Filtering by Period (`?from=&to=`, legacy `?month=`): `PeriodFilterRequest::period()`.
 - The row shape for a Bill or Settlement: `toRow()`.
 
 ## Money stays integer
