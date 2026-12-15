@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\HasTypedFields;
 use App\Enums\BillCategory;
 use App\Enums\SplitMode;
 use App\Ledger\Hundredths;
@@ -11,24 +12,17 @@ use Illuminate\Validation\Rule;
 
 class StoreBillRequest extends FormRequest
 {
+    use HasTypedFields;
+
     public function authorize(): bool
     {
         return $this->user()->can('create', Bill::class);
     }
 
-    /** Arabic-keyboard digits in the amount and custom percentages become ASCII before validation. */
-    protected function prepareForValidation(): void
+    /** @return array<string, string> */
+    protected function typedFields(): array
     {
-        if (is_string($this->input('amount'))) {
-            $this->merge(['amount' => Hundredths::normalize($this->input('amount'))]);
-        }
-
-        if (is_array($this->input('percentages'))) {
-            $this->merge(['percentages' => array_map(
-                fn ($value) => is_string($value) ? Hundredths::normalize($value) : $value,
-                $this->input('percentages'),
-            )]);
-        }
+        return ['amount' => Hundredths::AMOUNT_RULE, 'percentages.*' => Hundredths::PERCENT_RULE];
     }
 
     /**
@@ -39,8 +33,7 @@ class StoreBillRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::enum(BillCategory::class)],
-            // Positive decimal string, up to 8 integer digits and 2 decimals; parsed to piasters without floats.
-            'amount' => ['required', 'string', 'regex:'.Hundredths::AMOUNT_RULE],
+            'amount' => ['required'],
             'bill_date' => ['required', 'date_format:Y-m-d'],
             'paid_by_member_id' => ['required', 'integer', Rule::exists('members', 'id')],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -52,7 +45,6 @@ class StoreBillRequest extends FormRequest
             'participants' => ['required_if:split_mode,subset,custom', 'array'],
             'participants.*' => ['integer', 'distinct', Rule::exists('members', 'id')],
             'percentages' => ['required_if:split_mode,custom', 'array'],
-            'percentages.*' => ['string', 'regex:/^\d{1,3}(\.\d{1,2})?$/'],
         ];
     }
 

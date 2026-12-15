@@ -1,0 +1,50 @@
+[
+    {
+        "name": "zero",
+        "value": 0,
+        "grouped": false,
+        "text": "0.00"
+    },
+    {
+        "name": "zero grouped",
+        "value": 0,
+        "grouped": true,
+        "text": "0.00"
+    },
+    {
+        "name": "5 piasters",
+        "value": 5,
+        "grouped": false,
+        "text": "0.05"
+    },
+    {
+        "name": "negative 5 piasters",
+        "value": -5,
+        "grouped": false,
+        "text": "-0.05"
+    },
+    {
+        "name": "negative 150 piasters",
+        "value": -150,
+        "grouped": false,
+        "text": "-1.50"
+    },
+    {
+        "name": "negative large grouped",
+        "value": -123456789,
+        "grouped": true,
+        "text": "-1,234,567.89"
+    },
+    {
+        "name": "large value ungrouped",
+        "value": 123456789,
+        "grouped": false,
+        "text": "1234567.89"
+    },
+    {
+        "name": "large value grouped",
+        "value": 123456789,
+        "grouped": true,
+        "text": "1,234,567.89"
+    }
+]

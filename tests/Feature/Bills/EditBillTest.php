@@ -178,3 +178,24 @@ test('a member with no history is deleted by an admin only', function () {
         ->delete(route('members.destroy', $member))->assertRedirect(route('members.index'));
     expect(Member::find($member->id))->toBeNull();
 });
+
+test('editing with Arabic-Indic or Persian digits saves the same piasters as ASCII', function (string $amount, int $piasters) {
+    [$bill, $owner] = billWithOwner();
+
+    $this->actingAs($owner)->put(route('bills.update', $bill), editPayload($bill, ['amount' => $amount]))
+        ->assertSessionHasNoErrors();
+
+    expect($bill->fresh()->amount)->toBe($piasters);
+})->with([
+    'Arabic-Indic digits and decimal separator' => ['١٢٠٫٥٠', 12050],
+    'Persian digits' => ['۱۲۰', 12000],
+]);
+
+test('editing rejects zero and three-decimal amounts', function (string $amount) {
+    [$bill, $owner] = billWithOwner();
+
+    $this->actingAs($owner)->put(route('bills.update', $bill), editPayload($bill, ['amount' => $amount]))
+        ->assertSessionHasErrors('amount');
+
+    expect($bill->fresh()->amount)->toBe(10001);
+})->with(['0', '0.00', '١٫٢٣٤', '1.234']);

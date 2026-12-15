@@ -1,3 +1,5 @@
+import { formatHundredths } from './hundredths';
+
 /** 100% in basis points; mirrors App\Ledger\Ledger::FULL_BPS. */
 export const FULL_BPS = 10000;
 
@@ -45,16 +47,34 @@ export type SplitError = { field: string; key: string };
 export const canJoinSubset = (member: MemberSplitRule) =>
     member.default_bps > 0;
 
+/** An edited Bill's stored Split Mode and bps (Default or Subset); mirrors the `frozen` input of Ledger::splitBps. */
+export type FrozenSplit = { mode: SplitMode; bps: Map<number, number> };
+
 /**
  * Each participant's bps in id order; mirrors App\Ledger\Ledger::splitBps, but returns a SplitError where the server throws.
  * `participants` are the Subset/Custom Member ids; `customBps` is memberId -> bps typed for Custom.
+ * `frozen` is an edited Bill's stored split: kept while the mode and participants are unchanged.
  */
 export function splitBps(
     mode: SplitMode,
     members: MemberSplitRule[],
     participants: number[],
     customBps: Map<number, number>,
+    frozen: FrozenSplit | null = null,
 ): Map<number, number> | SplitError {
+    // Editing keeps the frozen bps while the Split Mode and the participants are unchanged (Default has none to choose).
+    if (frozen && frozen.mode === mode) {
+        const kept = [...frozen.bps].sort((a, b) => a[0] - b[0]);
+        const ids = [...participants].sort((a, b) => a - b);
+        if (
+            mode === 'default' ||
+            (ids.length === kept.length &&
+                kept.every(([id], i) => id === ids[i]))
+        ) {
+            return new Map(kept);
+        }
+    }
+
     if (mode === 'default') {
         const weights = new Map(
             members
@@ -95,4 +115,40 @@ export function splitBps(
     }
 
     return weights;
+}
+
+/** A Split Rules problem: the form field to blame, the translation key and its replacements; mirrors Ledger::splitRuleErrors. */
+export type SplitRuleError = {
+    field: string;
+    key: string;
+    replace: Record<string, string>;
+};
+
+/** The active Members' total in bps (what the Split Rules page shows against 100%). */
+export const activeTotal = (members: MemberSplitRule[]) =>
+    members.reduce((sum, m) => (m.is_active ? sum + m.default_bps : sum), 0);
+
+/** Mirrors App\Ledger\Ledger::splitRuleErrors: inactive Members carry 0%, active Members total FULL_BPS. */
+export function splitRuleErrors(members: MemberSplitRule[]): SplitRuleError[] {
+    const errors: SplitRuleError[] = members.flatMap((m, i) =>
+        !m.is_active && m.default_bps !== 0
+            ? [
+                  {
+                      field: `members.${i}.default_bps`,
+                      key: 'splitRules.error.redistribute',
+                      replace: {},
+                  },
+              ]
+            : [],
+    );
+    const total = activeTotal(members);
+    if (total !== FULL_BPS) {
+        errors.push({
+            field: 'members',
+            key: 'splitRules.error.total',
+            replace: { total: formatHundredths(total) },
+        });
+    }
+
+    return errors;
 }

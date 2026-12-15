@@ -8,6 +8,10 @@ use InvalidArgumentException;
 /**
  * Pure money maths for the family ledger. No database, no floats:
  * money is integer piasters, percentages are integer basis points.
+ *
+ * An edited Bill's stored Split Mode and bps (Default or Subset):
+ *
+ * @phpstan-type FrozenSplit array{mode: SplitMode, bps: array<int, int>}
  */
 final class Ledger
 {
@@ -51,16 +55,27 @@ final class Ledger
      * Each participant's bps for a Bill (memberId => bps, id order), whose Shares are then allocate()d.
      * Default: active Members with bps above 0. Subset: the chosen Members' defaults rescaled to FULL_BPS
      * with largest-remainder, so the recorded bps reproduce the Shares. Custom: every value above 0, totalling FULL_BPS.
+     * Editing keeps $frozen as it is, even for Members now inactive or on 0%, while the Split Mode and the participants
+     * are unchanged (Default has none to choose); otherwise the rules above are read again.
      *
      * @param  array<int, array{default_bps: int, is_active: bool}>  $members  memberId => Member
      * @param  list<int>  $participants  chosen Member ids (Subset and Custom)
      * @param  array<int, int>  $customBps  memberId => bps typed for Custom
+     * @param  FrozenSplit|null  $frozen
      * @return array<int, int>
      *
      * @throws SplitException when the split cannot be saved
      */
-    public static function splitBps(SplitMode $mode, array $members, array $participants, array $customBps): array
+    public static function splitBps(SplitMode $mode, array $members, array $participants, array $customBps, ?array $frozen = null): array
     {
+        if ($frozen !== null && $frozen['mode'] === $mode) {
+            ksort($frozen['bps']);
+            sort($participants);
+            if ($mode === SplitMode::Default || $participants === array_keys($frozen['bps'])) {
+                return $frozen['bps'];
+            }
+        }
+
         if ($mode === SplitMode::Default) {
             $weights = array_map(
                 fn (array $m) => $m['default_bps'],
@@ -97,6 +112,32 @@ final class Ledger
         }
 
         return $weights;
+    }
+
+    /**
+     * Why Split Rules cannot be saved: every inactive Member must carry 0%, and the active Members must total FULL_BPS.
+     * A list, not an exception, because both can hold at once. A field is the request input name, so
+     * "members.{position in $members}.default_bps" blames a row and "members" blames the total.
+     *
+     * @param  list<array{id: int, default_bps: int, is_active: bool}>  $members
+     * @return list<array{field: string, key: string, replace: array<string, string>}>
+     */
+    public static function splitRuleErrors(array $members): array
+    {
+        $errors = [];
+        $total = 0;
+        foreach ($members as $i => $member) {
+            if ($member['is_active']) {
+                $total += $member['default_bps'];
+            } elseif ($member['default_bps'] !== 0) {
+                $errors[] = ['field' => "members.$i.default_bps", 'key' => 'splitRules.error.redistribute', 'replace' => []];
+            }
+        }
+        if ($total !== self::FULL_BPS) {
+            $errors[] = ['field' => 'members', 'key' => 'splitRules.error.total', 'replace' => ['total' => Hundredths::toDecimal($total)]];
+        }
+
+        return $errors;
     }
 
     /**

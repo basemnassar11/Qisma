@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
 import { parseHundredths } from '@/lib/hundredths';
 import { allocate, canJoinSubset, SPLIT_MODES, splitBps } from '@/lib/split';
-import type { MemberSplitRule, SplitMode } from '@/lib/split';
+import type { FrozenSplit, MemberSplitRule, SplitMode } from '@/lib/split';
 
 export type SplitMember = MemberSplitRule & { name: string };
 
@@ -13,6 +13,8 @@ export type SplitValues = {
     split_mode: SplitMode;
     participants: number[];
     percentages: Record<string, string>;
+    /** An edited Default or Subset Bill's saved percentages (memberId -> bps); absent when creating, empty for Custom. */
+    frozen_bps?: Record<string, number>;
 };
 
 const props = defineProps<{
@@ -30,34 +32,53 @@ const percentages = ref<Record<string, string>>({
     ...props.values.percentages,
 });
 
+// The saved percentages of the Bill being edited, kept while the mode and participants are unchanged.
+const frozen: FrozenSplit | null = Object.keys(props.values.frozen_bps ?? {})
+    .length
+    ? {
+          mode: props.values.split_mode,
+          bps: new Map(
+              Object.entries(props.values.frozen_bps!).map(([id, bps]) => [
+                  Number(id),
+                  bps,
+              ]),
+          ),
+      }
+    : null;
+
 // Members that can take part: active ones, plus any already on this Bill (an edit keeps them visible).
 const pickable = computed(() =>
     props.members.filter(
-        (m) => m.is_active || props.values.participants.includes(m.id),
+        (m) =>
+            m.is_active ||
+            props.values.participants.includes(m.id) ||
+            frozen?.bps.has(m.id),
     ),
 );
-/** memberId -> bps for a mode, or null while the choice isn't saveable. */
+/** memberId -> bps (id order) for a mode, or null while the choice isn't saveable. */
 const bpsOrNull = (
     splitMode: SplitMode,
     participants: number[],
     customBps: Map<number, number>,
 ) => {
-    const bps = splitBps(splitMode, props.members, participants, customBps);
+    const bps = splitBps(
+        splitMode,
+        props.members,
+        participants,
+        customBps,
+        frozen,
+    );
 
     return bps instanceof Map ? bps : null;
 };
 
-// The Default mode's fixed set: everyone the Ledger would split between.
-const defaultMembers = computed(() => {
-    const eligible = bpsOrNull('default', [], new Map());
-
-    return props.members.filter((m) => eligible?.has(m.id));
-});
-// A new Bill starts with everyone who has a default percentage ticked.
+// A new Bill, or an edited Default one, starts with everyone the current Split Rules would split Default between ticked
+// (a mode change reads the current rules, not the frozen percentages); an edited Subset or Custom Bill, with its saved participants.
+const currentDefault = splitBps('default', props.members, [], new Map());
 const selected = ref<number[]>(
     props.values.participants.length
         ? [...props.values.participants]
-        : defaultMembers.value.map((m) => m.id),
+        : [...(currentDefault instanceof Map ? currentDefault.keys() : [])],
 );
 
 const customBps = computed(
@@ -88,10 +109,7 @@ const preview = computed<Map<number, number>>(() => {
         return new Map();
     }
 
-    return allocate(
-        total,
-        new Map([...weights.value].sort((a, b) => a[0] - b[0])),
-    );
+    return allocate(total, weights.value);
 });
 
 // Per-item errors arrive keyed "percentages.12" / "participants.0"; show the first one under the list.
@@ -102,9 +120,11 @@ const itemError = computed(
         )?.[1],
 );
 
-/** The rows the list shows: the Default mode's fixed set, or everyone pickable. */
+/** The rows the list shows: the Default mode's fixed set (what the Ledger returned), or everyone pickable. */
 const rows = computed(() =>
-    mode.value === 'default' ? defaultMembers.value : pickable.value,
+    mode.value === 'default'
+        ? props.members.filter((m) => weights.value?.has(m.id))
+        : pickable.value,
 );
 </script>
 
@@ -156,7 +176,12 @@ const rows = computed(() =>
                         type="checkbox"
                         name="participants[]"
                         :value="m.id"
-                        :disabled="mode === 'subset' && !canJoinSubset(m)"
+                        :disabled="
+                            mode === 'subset' &&
+                            !canJoinSubset(m) &&
+                            !selected.includes(m.id) &&
+                            !(frozen?.mode === mode && frozen.bps.has(m.id))
+                        "
                         class="size-4 shrink-0 accent-primary"
                     />
                     <span class="min-w-0">

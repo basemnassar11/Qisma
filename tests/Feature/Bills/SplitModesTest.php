@@ -94,6 +94,49 @@ test('a malformed custom percentage says how to write one, not the raw field nam
     ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')]);
 });
 
+test('a custom percentage above 100 is rejected on its own field', function (string $typed) {
+    [$user, $basem, $mahmoud] = splitFamily();
+
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => $typed, $mahmoud->id => '50'],
+    ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')])
+        ->assertSessionDoesntHaveErrors(['percentages', "percentages.{$mahmoud->id}"]);
+
+    expect(Bill::count())->toBe(0);
+})->with(['250', '100.01', '٢٥٠']);
+
+test('editing: a custom percentage above 100 is rejected on its own field, in ASCII, Arabic or Persian digits', function (string $typed) {
+    [$user, $basem, $mahmoud] = splitFamily();
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id));
+    $bill = Bill::sole();
+
+    $this->actingAs($user)->put(route('bills.update', $bill), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => $typed, $mahmoud->id => '50'],
+    ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')])
+        ->assertSessionDoesntHaveErrors(['percentages', "percentages.{$mahmoud->id}"]);
+
+    expect($bill->fresh()->split_mode)->toBe(SplitMode::Default);
+})->with(['250', '٢٥٠', '۲۵۰']);
+
+test('editing: custom percentages typed with Persian digits are accepted', function () {
+    [$user, $basem, $mahmoud] = splitFamily();
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id));
+    $bill = Bill::sole();
+
+    $this->actingAs($user)->put(route('bills.update', $bill), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => '۶۲٫۵', $mahmoud->id => '۳۷.۵'],
+    ]))->assertSessionHasNoErrors();
+
+    expect($bill->fresh()->shares->pluck('bps', 'member_id')->all())
+        ->toBe([$basem->id => 6250, $mahmoud->id => 3750]);
+});
+
 test('custom mode rejects any other total or a bad percentage', function (array $percentages) {
     [$user, $basem, $mahmoud] = splitFamily();
 
@@ -164,3 +207,30 @@ test('the forms receive each member default percentage for the live preview', fu
     $this->actingAs($user)->get(route('bills.create'))->assertInertia(fn (Assert $page) => $page
         ->where('members.0.default_bps', 5000));
 });
+
+test('posting the edit page values back unchanged leaves the shares identical in every split mode', function (string $mode) {
+    [$user, $basem, $mahmoud, $sara] = splitFamily();
+    $payload = splitPayload($basem->id, [
+        'split_mode' => $mode,
+        ...match ($mode) {
+            'default' => [],
+            'subset' => ['participants' => [$basem->id, $mahmoud->id]],
+            'custom' => ['participants' => [$basem->id, $mahmoud->id, $sara->id], 'percentages' => [$basem->id => '33.33', $mahmoud->id => '33.33', $sara->id => '33.34']],
+        },
+    ]);
+    $this->actingAs($user)->post(route('bills.store'), $payload)->assertSessionHasNoErrors();
+    $bill = Bill::sole();
+    $before = $bill->shares->map->only(['member_id', 'bps', 'amount'])->all();
+
+    $values = [];
+    $this->get(route('bills.edit', $bill))->assertInertia(function (Assert $page) use (&$values) {
+        $values = $page->toArray()['props']['bill'];
+    });
+
+    $this->put(route('bills.update', $bill), [
+        ...collect($values)->only(['title', 'category', 'amount', 'bill_date', 'paid_by_member_id', 'notes', 'split_mode', 'participants'])->all(),
+        'percentages' => $values['percentages'],
+    ])->assertSessionHasNoErrors();
+
+    expect($bill->fresh()->shares->map->only(['member_id', 'bps', 'amount'])->all())->toBe($before);
+})->with(['default', 'subset', 'custom']);

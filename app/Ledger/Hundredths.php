@@ -13,6 +13,9 @@ final class Hundredths
     /** Validation regex for a positive money amount: up to 8 integer digits, up to 2 decimals, not zero. */
     public const AMOUNT_RULE = '/^(?!0+(\.0+)?$)\d{1,8}(\.\d{1,2})?$/';
 
+    /** Validation regex for a percentage: 0 to 100.00, up to 2 decimals. */
+    public const PERCENT_RULE = '/^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/';
+
     /**
      * "١٢٠٫٥" -> "120.5": Arabic-Indic and Persian digits and the Arabic decimal separator to ASCII,
      * so an amount typed on an Arabic phone keyboard validates and parses like any other.
@@ -38,9 +41,14 @@ final class Hundredths
         return (int) $parts[1] * 100 + (int) str_pad($parts[2] ?? '', 2, '0');
     }
 
-    /** 10010 -> "100.10". */
-    public static function toDecimal(int $hundredths): string
+    /** 10010 -> "100.10"; -150 -> "-1.50". With $group, thousands are separated: "1,234.50". */
+    public static function toDecimal(int $hundredths, bool $group = false): string
     {
-        return intdiv($hundredths, 100).'.'.str_pad((string) ($hundredths % 100), 2, '0', STR_PAD_LEFT);
+        $abs = abs($hundredths);
+        $whole = intdiv($abs, 100);
+
+        return ($hundredths < 0 ? '-' : '')
+            .($group ? preg_replace('/\B(?=(\d{3})+$)/', ',', (string) $whole) : $whole)
+            .'.'.str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT);
     }
 }

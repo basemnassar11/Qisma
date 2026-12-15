@@ -16,7 +16,13 @@ export function parseHundredths(value: string): number | null {
         : null;
 }
 
-/** 12345 -> "123.45" (non-negative); the string form the server parses back. */
-export function formatHundredths(hundredths: number): string {
-    return `${Math.floor(hundredths / 100)}.${String(hundredths % 100).padStart(2, '0')}`;
+/** 12345 -> "123.45", -150 -> "-1.50"; `group` adds thousands separators ("1,234.50"). Mirrors App\Ledger\Hundredths::toDecimal. */
+export function formatHundredths(
+    hundredths: number,
+    { group = false }: { group?: boolean } = {},
+): string {
+    const abs = Math.abs(Math.trunc(hundredths));
+    const whole = Math.floor(abs / 100);
+
+    return `${hundredths < 0 ? '-' : ''}${group ? whole.toLocaleString('en-US') : whole}.${String(abs % 100).padStart(2, '0')}`;
 }

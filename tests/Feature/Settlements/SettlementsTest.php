@@ -269,3 +269,13 @@ test('a viewer without a member gets no personal totals', function () {
             ->where('totals', ['all' => 1000, 'paid' => null, 'received' => null])
             ->where('settlements.0.mine', null));
 });
+
+test('updating rejects zero and three-decimal amounts, in any digits', function (string $amount) {
+    $settlement = Settlement::factory()->for($this->user, 'creator')->create(['amount' => 1000]);
+
+    $this->actingAs($this->user)
+        ->put(route('settlements.update', $settlement), settlementPayload($this->basem, $this->mahmoud, ['amount' => $amount]))
+        ->assertSessionHasErrors('amount');
+
+    expect($settlement->fresh()->amount)->toBe(1000);
+})->with(['0', '١٫٢٣٤', '1.234']);
