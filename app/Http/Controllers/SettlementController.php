@@ -74,7 +74,7 @@ class SettlementController extends Controller
     public function store(StoreSettlementRequest $request): RedirectResponse
     {
         $settlement = Settlement::create([
-            ...$request->settlementData(),
+            ...$request->validated(),
             'created_by_user_id' => $request->user()->id,
         ]);
 
@@ -99,7 +99,7 @@ class SettlementController extends Controller
 
     public function update(UpdateSettlementRequest $request, Settlement $settlement): RedirectResponse
     {
-        $settlement->update($request->settlementData());
+        $settlement->update($request->validated());
 
         return $this->saved($settlement);
     }

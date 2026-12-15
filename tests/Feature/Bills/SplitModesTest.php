@@ -94,6 +94,19 @@ test('a malformed custom percentage says how to write one, not the raw field nam
     ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')]);
 });
 
+test('a custom percentage above 100 is rejected on its own field', function (string $typed) {
+    [$user, $basem, $mahmoud] = splitFamily();
+
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => $typed, $mahmoud->id => '50'],
+    ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')])
+        ->assertSessionDoesntHaveErrors(['percentages', "percentages.{$mahmoud->id}"]);
+
+    expect(Bill::count())->toBe(0);
+})->with(['250', '100.01', '٢٥٠']);
+
 test('custom mode rejects any other total or a bad percentage', function (array $percentages) {
     [$user, $basem, $mahmoud] = splitFamily();
 

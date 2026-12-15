@@ -5,7 +5,8 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 ## Money and the Ledger
 
 - `app/Ledger/Ledger.php`: pure PHP, no database. `allocate()` (largest-remainder Shares), `splitBps()` (the Split Mode rules: each participant's bps for Default, Subset or Custom, throwing `SplitException` with the form field and translation key to blame), `balances()`, `transferPlan()`, and `FULL_BPS` (10000, the 100% constant).
-- `app/Ledger/Hundredths.php`: the only decimal-string ↔ integer converter (`fromDecimal`, `toDecimal`), used for both piasters and basis points. `AMOUNT_RULE` validates a typed amount. `normalize` turns Arabic-Indic/Persian digits and `٫` into ASCII first; call it in a request's `prepareForValidation` for any typed amount or percentage.
+- `app/Ledger/Hundredths.php`: the only decimal-string ↔ integer converter (`fromDecimal`, `toDecimal`), used for both piasters and basis points. `AMOUNT_RULE` and `PERCENT_RULE` (0 to 100.00) validate a typed amount or percentage; `normalize` turns Arabic-Indic/Persian digits and `٫` into ASCII.
+- Typed input: `app/Concerns/HasTypedFields.php`. A form request uses the trait and declares each typed field once in `typedFields()` (`'amount' => 'money'`, `'percentages.*' => 'percent'`). The trait normalizes digits, adds the matching rule and makes `validated()` return piasters or basis points; never parse a typed decimal anywhere else.
 - `resources/js/lib/hundredths.ts` (`normalizeDigits`, `parseHundredths`, `formatHundredths`) and `lib/split.ts` (`allocate`, `splitBps`, `FULL_BPS`) mirror these on the frontend. `splitBps` returns a `{ field, key }` error where PHP throws `SplitException`; both run the shared cases in `tests/fixtures/ledger-cases.json`, so the BillSplit preview equals what is saved.
 - Display: `useI18n()` gives `money()` and `percent()`. Use them for every number shown on screen.
 - Ledger Currency (ADR 0004): `app/Enums/Currency.php` lists the supported codes, and `Currency::ledger()` reads the one-row `settings` table. It reaches every page as the `currency` shared prop; `money()` and `useI18n().currency` turn it into the `currency.<CODE>` label. Amounts never carry their own currency. Admins change it on Settings → Ledger currency (the `updateLedgerCurrency` gate in `AppServiceProvider`, since a settings row has no model to hang a policy on).
@@ -17,11 +18,11 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 - `Bill::toRow()` and `Settlement::toRow()`: the one row shape for lists and reports. `inMonth` scopes filter a Period.
 - Rejected twice (#36, #43): a shared Member "standing" module (Members, Net Balances and Transfer Plan in one read). The Dashboard, Period report and Members lists filter differently on purpose, and it would save only about 10 lines per caller. Don't suggest it again.
 - `app/Http/Requests/MonthFilterRequest.php`: `MONTH_RULES` and `month()`, used by every `?month=` filter (a malformed value is dropped, not an error). `FilterBillsRequest` adds the category filter.
-- Form requests: `StoreBillRequest` (`UpdateBillRequest` extends it), `StoreSettlementRequest` (`UpdateSettlementRequest` extends it). Each authorizes through its policy and normalizes digits in `prepareForValidation`; `settlementData()` returns the validated Settlement columns with the amount in piasters.
+- Form requests: `StoreBillRequest` (`UpdateBillRequest` extends it), `StoreSettlementRequest` (`UpdateSettlementRequest` extends it). Each authorizes through its policy and uses `HasTypedFields`, so `validated()` already holds integers.
 
 ## Writes
 
-- `app/Actions/Bills/SaveBill.php`: the single create/edit Bill path. It freezes Shares and delegates the Split Mode rules to `Ledger::splitBps`, turning a `SplitException` into a validation error.
+- `app/Actions/Bills/SaveBill.php`: the single create/edit Bill path. It takes integers (piasters, basis points) and freezes Shares and delegates the Split Mode rules to `Ledger::splitBps`, turning a `SplitException` into a validation error.
 - `app/Concerns/LogsActivity.php`: add this trait to any model whose changes belong in the audit log.
 - Policies: `MemberPolicy` is the pattern for admin-only actions. Bills and Settlements can be edited by their creator or an admin.
 
