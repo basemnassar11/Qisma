@@ -38,9 +38,14 @@ final class Hundredths
         return (int) $parts[1] * 100 + (int) str_pad($parts[2] ?? '', 2, '0');
     }
 
-    /** 10010 -> "100.10". */
-    public static function toDecimal(int $hundredths): string
+    /** 10010 -> "100.10"; -150 -> "-1.50". With $group, thousands are separated: "1,234.50". */
+    public static function toDecimal(int $hundredths, bool $group = false): string
     {
-        return intdiv($hundredths, 100).'.'.str_pad((string) ($hundredths % 100), 2, '0', STR_PAD_LEFT);
+        $abs = abs($hundredths);
+        $whole = intdiv($abs, 100);
+
+        return ($hundredths < 0 ? '-' : '')
+            .($group ? preg_replace('/\B(?=(\d{3})+$)/', ',', (string) $whole) : $whole)
+            .'.'.str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT);
     }
 }

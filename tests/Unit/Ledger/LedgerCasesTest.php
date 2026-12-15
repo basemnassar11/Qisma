@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SplitMode;
+use App\Ledger\Hundredths;
 use App\Ledger\Ledger;
 use App\Ledger\SplitException;
 
@@ -31,5 +32,11 @@ foreach ($cases['split'] as $case) {
         expect($case)->not->toHaveKey('error')
             ->and($bps)->toBe($pairs($case['bps']))
             ->and(Ledger::allocate($case['amount'], $bps))->toBe($pairs($case['shares']));
+    });
+}
+
+foreach ($cases['format'] as $case) {
+    test('toDecimal: '.$case['name'], function () use ($case) {
+        expect(Hundredths::toDecimal($case['value'], $case['grouped']))->toBe($case['text']);
     });
 }
