@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test';
 import cases from '../../../tests/fixtures/ledger-cases.json';
-import { allocate, splitBps, type SplitMode } from './split';
+import { allocate, splitBps, splitRuleErrors, type SplitMode } from './split';
 
 // Same fixture as tests/Unit/Ledger/LedgerCasesTest.php: both copies of allocate must agree.
 // Pairs, not objects: a Map keeps member order where JSON object keys would not.
@@ -32,4 +32,8 @@ test.each(cases.split)('splitBps: $name', (c) => {
     expect([...allocate(c.amount, bps as Map<number, number>)]).toEqual([
         ...pairs(c.shares),
     ]);
+});
+
+test.each(cases.splitRules)('splitRuleErrors: $name', ({ members, errors }) => {
+    expect(splitRuleErrors(members)).toEqual(errors);
 });

@@ -154,3 +154,11 @@ test('the save must include every member exactly once, with sane values', functi
     }],
     'empty payload' => [fn () => []],
 ]);
+
+test('an inactive percentage and a wrong total are both reported at once', function () {
+    [$a, $b, $c] = family();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('split-rules.update'), rules([[$a, 5000], [$b, 3000], [$c, 2000, false]]))
+        ->assertSessionHasErrors(['members.2.default_bps', 'members']);
+});

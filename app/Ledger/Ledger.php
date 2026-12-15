@@ -100,6 +100,32 @@ final class Ledger
     }
 
     /**
+     * Why Split Rules cannot be saved: every inactive Member must carry 0%, and the active Members must total FULL_BPS.
+     * A list, not an exception, because both can hold at once. A field is the request input name, so
+     * "members.{position in $members}.default_bps" blames a row and "members" blames the total.
+     *
+     * @param  list<array{id: int, default_bps: int, is_active: bool}>  $members
+     * @return list<array{field: string, key: string, replace: array<string, string>}>
+     */
+    public static function splitRuleErrors(array $members): array
+    {
+        $errors = [];
+        $total = 0;
+        foreach ($members as $i => $member) {
+            if ($member['is_active']) {
+                $total += $member['default_bps'];
+            } elseif ($member['default_bps'] !== 0) {
+                $errors[] = ['field' => "members.$i.default_bps", 'key' => 'splitRules.error.redistribute', 'replace' => []];
+            }
+        }
+        if ($total !== self::FULL_BPS) {
+            $errors[] = ['field' => 'members', 'key' => 'splitRules.error.total', 'replace' => ['total' => Hundredths::toDecimal($total)]];
+        }
+
+        return $errors;
+    }
+
+    /**
      * Net Balance per member = paid + sent - owed - received.
      * Rows may repeat a member; absent fields count as zero.
      *

@@ -33,3 +33,9 @@ foreach ($cases['split'] as $case) {
             ->and(Ledger::allocate($case['amount'], $bps))->toBe($pairs($case['shares']));
     });
 }
+
+foreach ($cases['splitRules'] as $case) {
+    test('splitRuleErrors: '.$case['name'], function () use ($case) {
+        expect(Ledger::splitRuleErrors($case['members']))->toBe($case['errors']);
+    });
+}
