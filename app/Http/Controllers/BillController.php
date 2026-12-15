@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Bills\BillForm;
 use App\Actions\Bills\SaveBill;
 use App\Enums\BillCategory;
-use App\Enums\SplitMode;
 use App\Http\Requests\FilterBillsRequest;
 use App\Http\Requests\StoreBillRequest;
 use App\Http\Requests\UpdateBillRequest;
-use App\Ledger\Hundredths;
 use App\Models\Bill;
 use App\Models\BillShare;
-use App\Models\Member;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -60,7 +58,7 @@ class BillController extends Controller
         Gate::authorize('create', Bill::class);
 
         return Inertia::render('bills/Create', [
-            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active', 'default_bps']),
+            'members' => BillForm::members(),
             'categories' => $this->categories(),
             'payer_id' => $request->user()->member?->id,
             'today' => now()->toDateString(),
@@ -77,24 +75,8 @@ class BillController extends Controller
         Gate::authorize('update', $bill);
 
         return Inertia::render('bills/Edit', [
-            'bill' => [
-                'id' => $bill->id,
-                'title' => $bill->title,
-                'category' => $bill->category,
-                // Decimal string, the format the form posts back.
-                'amount' => Hundredths::toDecimal($bill->amount),
-                'bill_date' => $bill->bill_date->toDateString(),
-                'paid_by_member_id' => $bill->paid_by_member_id,
-                'notes' => $bill->notes,
-                'split_mode' => $bill->split_mode,
-                'receipt' => $this->receipt($bill),
-                // Default bills have no chosen participants; the form starts from everyone active.
-                'participants' => $bill->split_mode === SplitMode::Default ? [] : $bill->shares->pluck('member_id'),
-                'percentages' => $bill->split_mode === SplitMode::Custom
-                    ? $bill->shares->mapWithKeys(fn ($share) => [$share->member_id => Hundredths::toDecimal($share->bps)])
-                    : [],
-            ],
-            'members' => Member::orderBy('id')->get(['id', 'name', 'is_active', 'default_bps']),
+            'bill' => [...BillForm::values($bill), 'receipt' => $this->receipt($bill)],
+            'members' => BillForm::members(),
             'categories' => $this->categories(),
         ]);
     }

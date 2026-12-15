@@ -177,3 +177,30 @@ test('the forms receive each member default percentage for the live preview', fu
     $this->actingAs($user)->get(route('bills.create'))->assertInertia(fn (Assert $page) => $page
         ->where('members.0.default_bps', 5000));
 });
+
+test('posting the edit page values back unchanged leaves the shares identical in every split mode', function (string $mode) {
+    [$user, $basem, $mahmoud, $sara] = splitFamily();
+    $payload = splitPayload($basem->id, [
+        'split_mode' => $mode,
+        ...match ($mode) {
+            'default' => [],
+            'subset' => ['participants' => [$basem->id, $mahmoud->id]],
+            'custom' => ['participants' => [$basem->id, $mahmoud->id, $sara->id], 'percentages' => [$basem->id => '33.33', $mahmoud->id => '33.33', $sara->id => '33.34']],
+        },
+    ]);
+    $this->actingAs($user)->post(route('bills.store'), $payload)->assertSessionHasNoErrors();
+    $bill = Bill::sole();
+    $before = $bill->shares->map->only(['member_id', 'bps', 'amount'])->all();
+
+    $values = [];
+    $this->get(route('bills.edit', $bill))->assertInertia(function (Assert $page) use (&$values) {
+        $values = $page->toArray()['props']['bill'];
+    });
+
+    $this->put(route('bills.update', $bill), [
+        ...collect($values)->only(['title', 'category', 'amount', 'bill_date', 'paid_by_member_id', 'notes', 'split_mode', 'participants'])->all(),
+        'percentages' => $values['percentages'],
+    ])->assertSessionHasNoErrors();
+
+    expect($bill->fresh()->shares->map->only(['member_id', 'bps', 'amount'])->all())->toBe($before);
+})->with(['default', 'subset', 'custom']);
