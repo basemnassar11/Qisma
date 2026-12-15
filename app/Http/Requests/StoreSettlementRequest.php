@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Concerns\HasTypedFields;
+use App\Ledger\Hundredths;
 use App\Models\Settlement;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -19,7 +20,7 @@ class StoreSettlementRequest extends FormRequest
     /** @return array<string, string> */
     protected function typedFields(): array
     {
-        return ['amount' => 'money'];
+        return ['amount' => Hundredths::AMOUNT_RULE];
     }
 
     /**

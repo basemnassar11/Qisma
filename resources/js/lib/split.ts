@@ -63,7 +63,7 @@ export function splitBps(
     frozen: FrozenSplit | null = null,
 ): Map<number, number> | SplitError {
     // Editing keeps the frozen bps while the Split Mode and the participants are unchanged (Default has none to choose).
-    if (frozen && mode !== 'custom' && frozen.mode === mode) {
+    if (frozen && frozen.mode === mode) {
         const kept = [...frozen.bps].sort((a, b) => a[0] - b[0]);
         const ids = [...participants].sort((a, b) => a - b);
         if (

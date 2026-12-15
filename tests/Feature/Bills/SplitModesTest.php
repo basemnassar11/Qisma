@@ -107,6 +107,36 @@ test('a custom percentage above 100 is rejected on its own field', function (str
     expect(Bill::count())->toBe(0);
 })->with(['250', '100.01', '٢٥٠']);
 
+test('editing: a custom percentage above 100 is rejected on its own field, in ASCII, Arabic or Persian digits', function (string $typed) {
+    [$user, $basem, $mahmoud] = splitFamily();
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id));
+    $bill = Bill::sole();
+
+    $this->actingAs($user)->put(route('bills.update', $bill), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => $typed, $mahmoud->id => '50'],
+    ]))->assertSessionHasErrors(["percentages.{$basem->id}" => __('bills.error.percentage')])
+        ->assertSessionDoesntHaveErrors(['percentages', "percentages.{$mahmoud->id}"]);
+
+    expect($bill->fresh()->split_mode)->toBe(SplitMode::Default);
+})->with(['250', '٢٥٠', '۲۵۰']);
+
+test('editing: custom percentages typed with Persian digits are accepted', function () {
+    [$user, $basem, $mahmoud] = splitFamily();
+    $this->actingAs($user)->post(route('bills.store'), splitPayload($basem->id));
+    $bill = Bill::sole();
+
+    $this->actingAs($user)->put(route('bills.update', $bill), splitPayload($basem->id, [
+        'split_mode' => 'custom',
+        'participants' => [$basem->id, $mahmoud->id],
+        'percentages' => [$basem->id => '۶۲٫۵', $mahmoud->id => '۳۷.۵'],
+    ]))->assertSessionHasNoErrors();
+
+    expect($bill->fresh()->shares->pluck('bps', 'member_id')->all())
+        ->toBe([$basem->id => 6250, $mahmoud->id => 3750]);
+});
+
 test('custom mode rejects any other total or a bad percentage', function (array $percentages) {
     [$user, $basem, $mahmoud] = splitFamily();
 

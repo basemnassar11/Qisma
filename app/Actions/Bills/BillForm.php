@@ -16,6 +16,7 @@ use Illuminate\Validation\ValidationException;
  * Both directions of the Bill form: the Members and a saved Bill's values it is built from (encode),
  * and the form input turned into each participant's basis points (decode).
  */
+/** @phpstan-import-type FrozenSplit from Ledger */
 class BillForm
 {
     /** @return Collection<int, Member> the Members the create and edit pages offer. */
@@ -57,7 +58,7 @@ class BillForm
      * @param  Bill|null  $bill  the Bill being edited: its stored percentages are kept unless the mode or participants change
      * @return array<int, int>
      */
-    public static function bps(SplitMode $mode, array $data, ?Bill $bill = null): array
+    public static function participantBps(SplitMode $mode, array $data, ?Bill $bill = null): array
     {
         $members = Member::all()->mapWithKeys(fn (Member $m) => [$m->id => ['default_bps' => $m->default_bps, 'is_active' => $m->is_active]])->all();
         $participants = array_values(array_map('intval', Arr::array($data, 'participants', [])));
@@ -73,7 +74,7 @@ class BillForm
     /**
      * A Default or Subset Bill's stored mode and percentages (memberId => bps), frozen when it was saved; null for Custom, which sends its own.
      *
-     * @return array{mode: SplitMode, bps: array<int, int>}|null
+     * @return FrozenSplit|null
      */
     private static function frozen(Bill $bill): ?array
     {

@@ -72,11 +72,13 @@ const bpsOrNull = (
     return bps instanceof Map ? bps : null;
 };
 
-// A new Bill starts with everyone the Ledger would split Default between ticked; an edit, with its saved Default set.
+// A new Bill, or an edited Default one, starts with everyone the current Split Rules would split Default between ticked
+// (a mode change reads the current rules, not the frozen percentages); an edited Subset or Custom Bill, with its saved participants.
+const currentDefault = splitBps('default', props.members, [], new Map());
 const selected = ref<number[]>(
     props.values.participants.length
         ? [...props.values.participants]
-        : [...(bpsOrNull('default', [], new Map())?.keys() ?? [])],
+        : [...(currentDefault instanceof Map ? currentDefault.keys() : [])],
 );
 
 const customBps = computed(
@@ -177,7 +179,8 @@ const rows = computed(() =>
                         :disabled="
                             mode === 'subset' &&
                             !canJoinSubset(m) &&
-                            !selected.includes(m.id)
+                            !selected.includes(m.id) &&
+                            !(frozen?.mode === mode && frozen.bps.has(m.id))
                         "
                         class="size-4 shrink-0 accent-primary"
                     />

@@ -26,7 +26,7 @@ class SaveBill
     {
         $piasters = Arr::integer($data, 'amount');
         $mode = SplitMode::from(Arr::string($data, 'split_mode', SplitMode::Default->value));
-        $bps = BillForm::bps($mode, $data, $bill);
+        $bps = BillForm::participantBps($mode, $data, $bill);
 
         $oldReceipt = $bill?->receipt_path;
         $before = $bill?->activitySnapshot();

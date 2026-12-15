@@ -7,13 +7,13 @@ use Illuminate\Support\Arr;
 
 /**
  * Typed money and percentage fields on a form request, declared once in `typedFields()`
- * (`'amount' => 'money'`, `'percentages.*' => 'percent'`). For each declared field this normalizes
- * Arabic-Indic/Persian digits and `٫` before validation, adds the matching Hundredths rule, and makes
+ * (`'amount' => Hundredths::AMOUNT_RULE`, `'percentages.*' => Hundredths::PERCENT_RULE`). For each declared field this normalizes
+ * Arabic-Indic/Persian digits and `٫` before validation, adds its regex rule, and makes
  * `validated()` return integers (piasters for money, basis points for percent), so nothing downstream parses decimals.
  */
 trait HasTypedFields
 {
-    /** @return array<string, 'money'|'percent'> field => kind; `parent.*` covers every entry of an array field */
+    /** @return array<string, string> field => Hundredths regex rule (AMOUNT_RULE or PERCENT_RULE); `parent.*` covers every entry of an array field */
     abstract protected function typedFields(): array;
 
     protected function prepareForValidation(): void
@@ -35,9 +35,8 @@ trait HasTypedFields
     {
         $rules = parent::validationRules();
 
-        foreach ($this->typedFields() as $field => $kind) {
-            $regex = $kind === 'money' ? Hundredths::AMOUNT_RULE : Hundredths::PERCENT_RULE;
-            $rules[$field] = [...Arr::wrap($rules[$field] ?? []), 'string', 'regex:'.$regex];
+        foreach ($this->typedFields() as $field => $regex) {
+            $rules[$field] = [...Arr::wrap($rules[$field] ?? []), 'regex:'.$regex];
         }
 
         return $rules;

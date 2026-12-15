@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Concerns\HasTypedFields;
 use App\Enums\BillCategory;
 use App\Enums\SplitMode;
+use App\Ledger\Hundredths;
 use App\Models\Bill;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ class StoreBillRequest extends FormRequest
     /** @return array<string, string> */
     protected function typedFields(): array
     {
-        return ['amount' => 'money', 'percentages.*' => 'percent'];
+        return ['amount' => Hundredths::AMOUNT_RULE, 'percentages.*' => Hundredths::PERCENT_RULE];
     }
 
     /**

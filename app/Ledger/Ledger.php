@@ -8,6 +8,10 @@ use InvalidArgumentException;
 /**
  * Pure money maths for the family ledger. No database, no floats:
  * money is integer piasters, percentages are integer basis points.
+ *
+ * An edited Bill's stored Split Mode and bps (Default or Subset):
+ *
+ * @phpstan-type FrozenSplit array{mode: SplitMode, bps: array<int, int>}
  */
 final class Ledger
 {
@@ -57,14 +61,14 @@ final class Ledger
      * @param  array<int, array{default_bps: int, is_active: bool}>  $members  memberId => Member
      * @param  list<int>  $participants  chosen Member ids (Subset and Custom)
      * @param  array<int, int>  $customBps  memberId => bps typed for Custom
-     * @param  array{mode: SplitMode, bps: array<int, int>}|null  $frozen  an edited Bill's stored Split Mode and bps (Default or Subset)
+     * @param  FrozenSplit|null  $frozen
      * @return array<int, int>
      *
      * @throws SplitException when the split cannot be saved
      */
     public static function splitBps(SplitMode $mode, array $members, array $participants, array $customBps, ?array $frozen = null): array
     {
-        if ($frozen !== null && $mode !== SplitMode::Custom && $frozen['mode'] === $mode) {
+        if ($frozen !== null && $frozen['mode'] === $mode) {
             ksort($frozen['bps']);
             sort($participants);
             if ($mode === SplitMode::Default || $participants === array_keys($frozen['bps'])) {
