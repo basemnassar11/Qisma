@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/useI18n';
 import { formatHundredths, parseHundredths } from '@/lib/hundredths';
-import { FULL_BPS } from '@/lib/split';
+import { activeTotal, FULL_BPS, splitRuleErrors } from '@/lib/split';
 import { index } from '@/routes/members';
 import { edit, update } from '@/routes/split-rules';
 
@@ -54,23 +54,26 @@ const parsed = computed(() =>
     rows.map((row) => ({ row, bps: toBps(row.text) })),
 );
 
-/** Same rule as the server: active total is exactly FULL_BPS, inactive members carry 0. */
-const total = computed(() =>
-    parsed.value.reduce(
-        (sum, { row, bps }) => (row.is_active ? sum + (bps ?? 0) : sum),
-        0,
-    ),
+/** Each row as the Ledger sees it; an unparsable percentage counts as 0 and blocks saving below. */
+const ruleRows = computed(() =>
+    parsed.value.map(({ row, bps }) => ({
+        id: row.id,
+        default_bps: bps ?? 0,
+        is_active: row.is_active,
+    })),
 );
-const allValid = computed(() =>
-    parsed.value.every(
-        ({ row, bps }) => bps !== null && (row.is_active || bps === 0),
-    ),
+/** The Ledger's verdict, mirrored: the same errors the server would give for these rows. */
+const errors = computed(() => splitRuleErrors(ruleRows.value));
+const total = computed(() => activeTotal(ruleRows.value));
+const canSave = computed(
+    () =>
+        parsed.value.every(({ bps }) => bps !== null) &&
+        errors.value.length === 0,
 );
-const canSave = computed(() => allValid.value && total.value === FULL_BPS);
 /** How far the active total is from 100.00%, in bps: positive is over, negative is short. */
 const gap = computed(() => total.value - FULL_BPS);
 const hasInactiveWithShare = computed(() =>
-    parsed.value.some(({ row, bps }) => !row.is_active && bps !== 0),
+    errors.value.some((e) => e.key === 'splitRules.error.redistribute'),
 );
 
 function setActive(row: (typeof rows)[number], active: boolean) {
@@ -82,11 +85,7 @@ function setActive(row: (typeof rows)[number], active: boolean) {
 }
 
 function save() {
-    form.members = parsed.value.map(({ row, bps }) => ({
-        id: row.id,
-        default_bps: bps ?? 0,
-        is_active: row.is_active,
-    }));
+    form.members = ruleRows.value;
     form.submit(update());
 }
 </script>

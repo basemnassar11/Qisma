@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Ledger\Hundredths;
 use App\Ledger\Ledger;
 use App\Models\Member;
 use Illuminate\Contracts\Validation\Validator;
@@ -47,18 +46,14 @@ class UpdateSplitRulesRequest extends FormRequest
                 return;
             }
 
-            foreach ($rows as $i => $row) {
-                if (! filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN) && (int) $row['default_bps'] !== 0) {
-                    $validator->errors()->add("members.$i.default_bps", __('splitRules.error.redistribute'));
-                }
-            }
+            $members = array_map(fn (array $row) => [
+                'id' => (int) $row['id'],
+                'default_bps' => (int) $row['default_bps'],
+                'is_active' => filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN),
+            ], $rows);
 
-            $total = collect($rows)
-                ->filter(fn (array $row) => filter_var($row['is_active'], FILTER_VALIDATE_BOOLEAN))
-                ->sum(fn (array $row) => (int) $row['default_bps']);
-
-            if ($total !== Ledger::FULL_BPS) {
-                $validator->errors()->add('members', __('splitRules.error.total', ['total' => Hundredths::toDecimal($total)]));
+            foreach (Ledger::splitRuleErrors($members) as $error) {
+                $validator->errors()->add($error['field'], __($error['key'], $error['replace']));
             }
         }];
     }

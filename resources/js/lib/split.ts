@@ -1,3 +1,5 @@
+import { formatHundredths } from './hundredths';
+
 /** 100% in basis points; mirrors App\Ledger\Ledger::FULL_BPS. */
 export const FULL_BPS = 10000;
 
@@ -95,4 +97,40 @@ export function splitBps(
     }
 
     return weights;
+}
+
+/** A Split Rules problem: the form field to blame, the translation key and its replacements; mirrors Ledger::splitRuleErrors. */
+export type SplitRuleError = {
+    field: string;
+    key: string;
+    replace: Record<string, string>;
+};
+
+/** The active Members' total in bps (what the Split Rules page shows against 100%). */
+export const activeTotal = (members: MemberSplitRule[]) =>
+    members.reduce((sum, m) => (m.is_active ? sum + m.default_bps : sum), 0);
+
+/** Mirrors App\Ledger\Ledger::splitRuleErrors: inactive Members carry 0%, active Members total FULL_BPS. */
+export function splitRuleErrors(members: MemberSplitRule[]): SplitRuleError[] {
+    const errors: SplitRuleError[] = members.flatMap((m, i) =>
+        !m.is_active && m.default_bps !== 0
+            ? [
+                  {
+                      field: `members.${i}.default_bps`,
+                      key: 'splitRules.error.redistribute',
+                      replace: {},
+                  },
+              ]
+            : [],
+    );
+    const total = activeTotal(members);
+    if (total !== FULL_BPS) {
+        errors.push({
+            field: 'members',
+            key: 'splitRules.error.total',
+            replace: { total: formatHundredths(total) },
+        });
+    }
+
+    return errors;
 }
