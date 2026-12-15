@@ -14,7 +14,7 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 ## Reads
 
 - `app/Queries/NetBalances.php`: all-time Net Balances, with optional `asOf` and an excluded Settlement.
-- `app/Queries/PeriodReport.php`: `for(Period)` returns the whole report payload. The Dashboard, report page, PNG card, text summary and print view all read it.
+- `app/Queries/PeriodReport.php`: `for(Period)` returns the whole report payload. The report page, PNG card, text summary and print view all read it.
 - `Bill::toRow()` and `Settlement::toRow()`: the one row shape for lists and reports. `inPeriod` scopes filter a Period (`app/Queries/Period.php`: from–to days, kind, server-side label and filename).
 - Rejected twice (#36, #43): a shared Member "standing" module (Members, Net Balances and Transfer Plan in one read). The Dashboard, Period report and Members lists filter differently on purpose, and it would save only about 10 lines per caller. Don't suggest it again.
 - `app/Http/Requests/PeriodFilterRequest.php`: `period()`, used by every Period filter (`?from=…&to=…`, or the legacy `?month=`). A malformed or reversed value is dropped, not an error. `FilterBillsRequest` adds the category filter.
@@ -38,8 +38,9 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 
 - Wayfinder output is gitignored. After changing routes, run `php artisan wayfinder:generate --with-form`, otherwise `types:check` cannot see `.form`.
 - Test data: `Bill::factory()->sharedBy($a, $b)` gives Shares that sum to the Bill total. Hand-made `BillShare` rows that do not sum make `transferPlan()` throw, so the Dashboard returns 500.
-- Browser: http://qisma.test/ is always up; don't start `php artisan serve`. Log in as `admin@example.test` / `password` (DemoSeeder). Take screenshots with the Playwright MCP's `browser_run_code_unsafe` after logging in: `impeccable shot` can't log in, and AppArmor blocks its Chrome ("No usable sandbox"). `viewer@example.test` is the non-admin. Run `npm run build` after frontend changes unless Vite dev is running.
+- Browser: http://qisma.test/ is always up; don't start `php artisan serve`. Log in as `admin@example.test` / `password` (DemoSeeder). Take screenshots with the Playwright MCP's `browser_run_code_unsafe` after logging in: `impeccable shot` can't log in, and AppArmor blocks its Chrome ("No usable sandbox"). `viewer@example.test` is the non-admin. Run `npm run build` after frontend changes unless Vite dev is running. After an Inertia visit, wait with `page.waitForURL(...)` or a prop-driven selector; `networkidle` returns before the page swaps.
+- `components/ui/input/Input.vue` passes its value to the parent's `v-model` one tick late: react to `@update:model-value`, since a native `@change` on `<Input>` still sees the old value.
 - New git worktree (parallel agents): run `scripts/worktree-setup.sh` from its root before any test or check.
 - Format with `npm run check:fix` (Vite+) for the frontend and `vendor/bin/pint` for PHP.
 - `assertInertia` needs the page in the Vite manifest, so run `npm run build` before testing a new page.
-- Mechanical house rules (logical RTL classes, no float maths in `app/`, matching ar/en keys) are enforced by `tests/Unit/ConventionsTest.php`. Judgement rules are in `CODING_STANDARDS.md`.
+- Mechanical house rules (logical RTL classes, no float maths in `app/`, matching ar/en keys, escaped bidi isolates, doc references that resolve) are enforced by `tests/Unit/ConventionsTest.php`. Judgement rules are in `CODING_STANDARDS.md`.

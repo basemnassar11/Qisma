@@ -4,15 +4,15 @@ Judgement calls for review. Mechanical rules are enforced by `tests/Unit/Convent
 
 ## One home per concern
 
-Each of these has exactly one implementation. A second copy is a finding, even when it is small or local:
+Each of these has exactly one implementation, named in `docs/agents/architecture.md`. A second copy is a finding, even when it is small or local:
 
-- Converting a decimal string to an integer (or back): `Hundredths` in PHP, `lib/hundredths.ts` in the frontend.
-- The 100% total: `Ledger::FULL_BPS` / `FULL_BPS`. A literal `10000` is a finding.
-- Splitting money into Shares: `Ledger::allocate()`. Shares are always derived from the basis points the Bill stores.
-- Showing a number: `money()` and `percent()` from `useI18n()`.
-- Writing a Bill: `SaveBill`.
-- Filtering by Period (`?from=&to=`, legacy `?month=`): `PeriodFilterRequest::period()`.
-- The row shape for a Bill or Settlement: `toRow()`.
+- Converting a decimal string to an integer (or back), in PHP and in the frontend.
+- The 100% total in basis points. A literal `10000` is a finding.
+- Splitting money into Shares. Shares are always derived from the basis points the Bill stores.
+- Showing a number (money or a percentage).
+- Writing a Bill.
+- Reading a Period filter from the query string.
+- The row shape for a Bill or Settlement.
 
 ## Money stays integer
 

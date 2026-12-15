@@ -78,3 +78,16 @@ test('every t() key used by the frontend exists', function () {
 
     expect($missing)->toBe([]);
 });
+
+test('lang files keep bidi isolates escaped', function (string $file) {
+    // Raw U+2066–U+2069 are invisible in diffs; re-serialising a lang file with a script unescapes them.
+    expect(preg_match('/[\x{2066}-\x{2069}]/u', file_get_contents(repoPath($file))))->toBe(0);
+})->with(['lang/ar.json', 'lang/en.json', 'lang/account/ar.json', 'lang/account/en.json']);
+
+test('repo paths named in agent docs exist', function (string $doc) {
+    preg_match_all('#`((?:app|resources|tests|lang|scripts|docs|database|routes|config)/[^`\s:()]+)#', file_get_contents(repoPath($doc)), $matches);
+
+    $missing = array_values(array_filter(array_unique($matches[1]), fn (string $ref) => ! glob(repoPath(rtrim($ref, '/.')), GLOB_BRACE)));
+
+    expect($missing)->toBe([]);
+})->with(['CLAUDE.md', 'CODING_STANDARDS.md', 'docs/agents/architecture.md', 'docs/agents/domain.md', 'docs/agents/issue-tracker.md']);
