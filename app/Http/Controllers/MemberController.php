@@ -26,7 +26,7 @@ class MemberController extends Controller
                     'name' => $member->name,
                     'default_bps' => $member->default_bps,
                     'is_active' => $member->is_active,
-                    'balance' => $balances[$member->id] ?? 0,
+                    'balance' => $balances[$member->id],
                     'has_user' => $member->user_id !== null,
                     'is_admin' => (bool) $member->user?->is_admin,
                     'invitation_expires_at' => $member->pendingInvitation?->expires_at->toIso8601String(),

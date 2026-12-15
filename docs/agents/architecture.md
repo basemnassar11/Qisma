@@ -16,6 +16,7 @@ Where each concern lives. Before writing a helper, query, form, or page, find it
 - `app/Queries/NetBalances.php`: all-time Net Balances, with optional `asOf` and an excluded Settlement.
 - `app/Queries/PeriodReport.php`: `for('Y-m')` returns the whole report payload. The Dashboard, report page, PNG card, text summary and print view all read it.
 - `Bill::toRow()` and `Settlement::toRow()`: the one row shape for lists and reports. `inMonth` scopes filter a Period.
+- Rejected twice (#36, #43): a shared Member "standing" module (Members, Net Balances and Transfer Plan in one read). The Dashboard, Period report and Members lists filter differently on purpose, and it would save only about 10 lines per caller. Don't suggest it again.
 - `app/Http/Requests/MonthFilterRequest.php`: `MONTH_RULES` and `month()`, used by every `?month=` filter (a malformed value is dropped, not an error). `FilterBillsRequest` adds the category filter.
 - Form requests: `StoreBillRequest` (`UpdateBillRequest` extends it), `StoreSettlementRequest` (`UpdateSettlementRequest` extends it). Each authorizes through its policy and uses `HasTypedFields`, so `validated()` already holds integers.
 
